@@ -2,45 +2,47 @@
 
 > Documento vivo. Describe la arquitectura **tal como está implementada**. Se actualiza en cada cambio que añada, quite o reorganice módulos, interfaces, entidades o reglas. La especificación de producto está en [PANOPLIA_SPEC.md](PANOPLIA_SPEC.md), el registro de trabajo en [HANDOFF.md](HANDOFF.md) y las decisiones puntuales en [docs/decisions.md](docs/decisions.md).
 
-Última actualización: 2026-12-20 (Fase 0 completada).
+Última actualización: 2026-12-20 (Fase 1 verificada en emulador; correcciones de recursos, fechas, tema e intervalos).
 
 ## 1. Principios
 
 1. **Modularidad estricta.** Cada funcionalidad es un módulo Gradle con una frontera clara. Una feature se puede añadir, cambiar o quitar sin tocar las demás.
-2. **Dominio puro.** Las reglas (repaso espaciado, racha, XP, niveles) son Kotlin sin Android, probadas con pruebas unitarias.
+2. **Dominio puro.** Las reglas (repaso espaciado, ejercicios de recuerdo, plan de lectura, racha, meta semanal; en el futuro XP y niveles) son Kotlin sin Android, probadas con pruebas unitarias.
 3. **Comunicación por contratos.** Los módulos se hablan mediante interfaces y eventos definidos en `:core:model`, nunca con referencias directas entre features.
-4. **Un solo ensamblador.** `:app` es el único módulo que conoce las implementaciones concretas y las conecta con Hilt.
-5. **Local y privado.** Sin red, cuentas ni analítica. Room (SQLite) es el único almacenamiento.
-6. **Configuración, no constantes.** Los valores de balance (intervalos, metas, congelaciones, XP) viven en objetos `*Config` que se inyectan desde `:app`.
+4. **Un solo ensamblador.** `:app` es el único módulo que conoce las implementaciones concretas, las conecta con Hilt y decide la navegación entre features.
+5. **Local y privado.** Sin red, cuentas ni analítica. Room (SQLite) es el único almacenamiento; el respaldo es un JSON que el usuario guarda donde quiera.
+6. **Configuración, no constantes.** Los valores de balance (intervalos, metas, congelaciones, pasos de aprendizaje) viven en objetos `*Config` que se inyectan desde `:app`.
 
 ## 2. Mapa de módulos
 
 ```
 panoplia_app/
-├── app/                    :app
+├── app/                      :app
 ├── core/
-│   ├── model/              :core:model         Kotlin puro
-│   ├── common/             :core:common        Kotlin puro
-│   ├── database/           :core:database      Android (Room)
-│   └── ui/                 :core:ui            Android (Compose)
+│   ├── model/                :core:model          Kotlin puro
+│   ├── common/               :core:common         Kotlin puro
+│   ├── testing/              :core:testing        Kotlin puro (solo pruebas)
+│   ├── database/             :core:database       Android (Room)
+│   └── ui/                   :core:ui             Android (Compose)
 ├── domain/
-│   ├── srs/                :domain:srs         Kotlin puro
-│   └── progression/        :domain:progression Kotlin puro
+│   ├── srs/                  :domain:srs          Kotlin puro
+│   ├── reading/              :domain:reading      Kotlin puro
+│   └── progression/          :domain:progression  Kotlin puro
 ├── feature/
-│   ├── today/              :feature:today      Implementado (Fase 0)
-│   ├── reading/            :feature:reading    Vacío (Fase 1)
-│   ├── memorization/       :feature:memorization Vacío (Fase 1)
-│   ├── settings/           :feature:settings   Vacío (Fase 1)
-│   ├── progress/           :feature:progress   Vacío (Fase 1/3)
-│   ├── prayer/             :feature:prayer     Vacío (Fase 2)
-│   ├── armor/              :feature:armor      Vacío (Fase 2)
-│   └── monkmode/           :feature:monkmode   Vacío (Fase 1.5)
+│   ├── today/                :feature:today        Implementado
+│   ├── reading/              :feature:reading      Implementado (Fase 1)
+│   ├── memorization/         :feature:memorization Implementado (Fase 1)
+│   ├── settings/             :feature:settings     Implementado (Fase 1; recordatorio pendiente)
+│   ├── progress/             :feature:progress     Vacío (Fase 3)
+│   ├── prayer/               :feature:prayer       Vacío (Fase 2)
+│   ├── armor/                :feature:armor        Vacío (Fase 2)
+│   └── monkmode/             :feature:monkmode     Vacío (Fase 1.5)
 ├── platform/
-│   └── blocker/            :platform:blocker   Vacío (Fase 1.5)
+│   └── blocker/              :platform:blocker     Vacío (Fase 1.5)
 ├── tests/
-│   └── architecture/       :tests:architecture Kotlin puro (solo pruebas)
-├── build-logic/            Convention plugins (build incluido)
-├── gradle/libs.versions.toml  Catálogo de versiones
+│   └── architecture/         :tests:architecture   Kotlin puro (solo pruebas)
+├── build-logic/              Convention plugins (build incluido)
+├── gradle/libs.versions.toml Catálogo de versiones
 └── docs/decisions.md
 ```
 
@@ -48,16 +50,21 @@ panoplia_app/
 
 | Módulo | Tipo | Responsabilidad | Contenido actual |
 | --- | --- | --- | --- |
-| `:app` | Android app | Punto de entrada, navegación, ensamblado de DI. Sin lógica de negocio. | `PanopliaApplication`, `MainActivity`, `PanopliaNavHost` (ruta `today`), módulos Hilt `DatabaseModule`, `RepositoryModule`, `DomainModule`, `CommonModule` |
-| `:core:model` | JVM | Modelos de dominio, eventos, interfaces de repositorio y de extensión | `Verse`, `VerseCategory`, `ArmorPieceId`, `Card`, `CardStage`, `Grade`, `RecallMode`, `ReviewLog`, `ReadingLog`; `event/ProgressEvent`, `ProgressEventSink`; `extension/CircuitStep`, `BlockerController`, `LockState`, `VerseSource`; `repository/VerseRepository`, `ReviewLogRepository`, `ReadingRepository` |
-| `:core:common` | JVM | Utilidades transversales inyectables | `TimeProvider` / `SystemTimeProvider`, `DispatcherProvider` / `DefaultDispatcherProvider` |
-| `:core:database` | Android lib | Room: entidades, DAOs, migraciones e implementaciones de repositorio | `PanopliaDatabase` (v1), `PanopliaMigrations`, 4 entidades, 3 DAOs, `Mappers.kt`, `RoomVerseRepository`, `RoomReviewLogRepository`, `RoomReadingRepository` |
-| `:core:ui` | Android lib + Compose | Tema intercambiable y componentes reutilizables | `PanopliaTheme`, `PanopliaVisualStyle` (`SOBER`, `SOLO_LEVELING`); `MissionCard`, `StatPill`, `CompletionIndicator` |
-| `:domain:srs` | JVM | Repaso espaciado y control de carga | `Scheduler`, `Sm2Scheduler`, `Sm2Config`, `isDue()`, `becameMastered()`, `NewVersePolicy`, `NewVersePolicyConfig`, `NewVerseDecision` |
-| `:domain:progression` | JVM | Racha; en la Fase 2, XP, niveles, rangos y reglas de XP | `StreakCalculator`, `StreakConfig`, `Streak` |
-| `:feature:today` | Android feature | Pantalla Hoy y misiones del día | `TodayRoute`, `TodayScreen`, `TodayViewModel`, `TodayUiState`, `ObserveTodayUseCase`, `TodaySummary`, strings |
-| `:feature:*` (resto) | Android feature | Ver tabla de fases en el spec | Solo `build.gradle.kts` |
-| `:platform:blocker` | Android lib | Servicio de accesibilidad, overlay, alarmas. Implementa `BlockerController`. | Solo `build.gradle.kts` |
+| `:app` | Android app | Punto de entrada, navegación entre features, ensamblado de DI. Sin lógica de negocio. | `PanopliaApplication`, `MainActivity`, `MainViewModel` (destino inicial), `navigation/PanopliaApp` (NavHost, barra inferior, snackbar), `di/` (`DatabaseModule`, `RepositoryModule`, `DomainModule`, `CommonModule`) |
+| `:core:model` | JVM | Modelos, eventos, interfaces de repositorio y de extensión | Modelos: `Verse`, `VerseCategory`, `ArmorPieceId`, `Card` (con `learnedAt`), `CardStage`, `Grade`, `RecallMode`, `ReviewLog`, `ReadingLog`, `VerseWithCard`, `AppSettings`, `ReadingPlanConfig`, `ReadingPlanType`. `event/`: `ProgressEvent`, `ProgressEventSink`. `extension/`: `CircuitStep`, `BlockerController`, `LockState`, `VerseSource`. `repository/`: `VerseRepository`, `ReviewLogRepository`, `ReadingRepository`, `SettingsRepository`, `WeeklyGoalRepository`, `BackupRepository` + `InvalidBackupException` |
+| `:core:common` | JVM | Utilidades transversales inyectables | `TimeProvider` / `SystemTimeProvider`, `DispatcherProvider` / `DefaultDispatcherProvider`, `LocalDate.weekStart()` / `weekEnd()` (semanas de lunes a domingo) |
+| `:core:testing` | JVM | Dobles de prueba compartidos por las features | `FakeVerseRepository`, `FakeReadingRepository`, `FakeSettingsRepository`, `FakeWeeklyGoalRepository`, `FakeReviewLogRepository`, `FakeBackupRepository`, `FakeProgressEventSink`, `FixedTimeProvider`, `MainDispatcherRule` |
+| `:core:database` | Android lib | Room, implementaciones de repositorio, respaldo JSON | `PanopliaDatabase` (v2), `PanopliaMigrations`, 7 entidades + `VerseWithCardRelation`, 7 DAOs, `Mappers.kt`, `repository/` (`RoomVerseRepository`, `RoomReviewLogRepository`, `RoomReadingRepository`, `RoomSettingsRepository`, `RoomWeeklyGoalRepository`, `RoomProgressEventSink`), `backup/` (`BackupFormat.kt`, `RoomBackupRepository`) |
+| `:core:ui` | Android lib + Compose | Tema intercambiable y componentes reutilizables | `PanopliaTheme`, `PanopliaVisualStyle` (`SOBER`, `SOLO_LEVELING`, con colores de contenedor propios); `MissionCard`, `StatPill`, `CompletionIndicator`, `ScreenHeader`, `InfoCard`, `formatDate()` / `rememberAppLocale()` (fechas en el idioma de la app) |
+| `:domain:srs` | JVM | Repaso espaciado, control de carga, ejercicios de recuerdo | `Scheduler`, `Sm2Scheduler`, `Sm2Config`, `isDue()`, `becameMastered()`; `NewVersePolicy`, `NewVersePolicyConfig`, `NewVerseDecision`; `ObserveWeeklyGoalStatus` + `WeeklyGoalStatus`; `recall/`: `VerseTokens`, `ClozeGenerator`, `ClozeSegment`, `FirstLetters`, `TextComparator`, `ComparisonResult`, `WordStatus`, `LearningStep`, `LearningConfig`, `RecallModePicker` |
+| `:domain:reading` | JVM | Plan de lectura | `BibleBooks` (66 libros, 1189 capítulos), `BibleBook`, `ChapterRef`, `ReadingPlanner`, `PlanSuggestion`, `PassageRange` |
+| `:domain:progression` | JVM | Racha; en la Fase 2, XP, niveles, rangos | `StreakCalculator`, `StreakConfig`, `Streak` |
+| `:feature:today` | Android feature | Pantalla Hoy, misiones del día y siguiente paso | `todayScreen()`, `TODAY_ROUTE`, `TodayRoute`, `TodayScreen`, `TodayViewModel`, `TodayUiState`, `TodayAction`, `ObserveTodayUseCase`, `TodaySummary` |
+| `:feature:reading` | Android feature | Lectura diaria con plan, temporizador y nota | `readingScreen()`, `READING_ROUTE`, `ReadingRoute`, `ReadingScreen`, `ReadingViewModel`, `ReadingUiState` |
+| `:feature:memorization` | Android feature | Biblioteca, editor, aprendizaje y repaso | `memorizationGraph()`, `MemorizationDestinations`, `navigateToReview/VerseEditor/Learn`; `library/`, `editor/`, `learn/` (`CompleteLearningUseCase`), `review/` (`GradeReviewUseCase`), `common/` (etiquetas, `ComparisonText`) |
+| `:feature:settings` | Android feature | Ajustes, respaldo y flujo de primera vez | `settingsScreen()`, `onboardingScreen()`, `SETTINGS_ROUTE`, `ONBOARDING_ROUTE`, `SettingsViewModel`, `OnboardingViewModel`, `PlanPicker`, `GoalStepper`, `PlanRules` |
+| `:feature:*` (resto) | Android feature | Ver fases en el spec | Solo `build.gradle.kts` |
+| `:platform:blocker` | Android lib | Servicio de accesibilidad, overlay, alarmas. Implementará `BlockerController`. | Solo `build.gradle.kts` |
 | `:tests:architecture` | JVM | Verificación automática de las reglas de dependencia | `ModuleDependencyRulesTest` |
 
 ### 2.2 Grafo de dependencias actual
@@ -66,65 +73,75 @@ panoplia_app/
 graph TD
     app[":app"]
     today[":feature:today"]
-    otherFeatures[":feature:* (vacíos)"]
+    reading[":feature:reading"]
+    memo[":feature:memorization"]
+    settings[":feature:settings"]
     db[":core:database"]
     ui[":core:ui"]
     model[":core:model"]
     common[":core:common"]
     srs[":domain:srs"]
+    dreading[":domain:reading"]
     prog[":domain:progression"]
-    blocker[":platform:blocker"]
 
     app --> today
+    app --> reading
+    app --> memo
+    app --> settings
     app --> db
-    app --> ui
     app --> srs
+    app --> dreading
     app --> prog
-    app --> model
-    app --> common
 
-    today --> model
-    today --> common
-    today --> ui
     today --> prog
-    otherFeatures --> model
-    otherFeatures --> common
-    otherFeatures --> ui
+    today --> srs
+    reading --> dreading
+    memo --> srs
+    settings --> dreading
+    settings --> srs
+
+    today & reading & memo & settings --> ui
+    today & reading & memo & settings --> model
+    today & reading & memo & settings --> common
 
     db --> model
     srs --> model
+    srs --> common
+    dreading --> model
     prog --> model
-    blocker --> model
 ```
 
-`:app` todavía no depende de `:platform:blocker` ni de las features vacías; se añadirán al conectarlas.
+No se dibujan: `:core:testing` (solo `testImplementation` de las features y de `:app`), `:platform:blocker` y las features vacías, que aún no están conectadas a `:app`.
 
 ## 3. Reglas de dependencia (permanentes)
 
 | # | Regla | Cómo se hace cumplir |
 | --- | --- | --- |
 | 1 | `:feature:*` solo depende de `:core:*` y `:domain:*`. Nunca de otro `:feature:*`. | `ModuleDependencyRulesTest` |
-| 2 | `:domain:*` es Kotlin puro: sin plugins ni imports de Android, Room, Compose, Hilt o KSP. Solo puede depender de `:core:model`, `:core:common` y otros `:domain:*`. | `ModuleDependencyRulesTest` |
+| 2 | `:domain:*` es Kotlin puro: sin plugins ni imports de Android, Room, Compose, Hilt, Dagger o KSP. Solo puede depender de `:core:model`, `:core:common` y otros `:domain:*`. `javax.inject.Inject` está permitido (D-016). | `ModuleDependencyRulesTest` |
 | 3 | `:core:model` y `:core:common` no usan Android. | `ModuleDependencyRulesTest` |
 | 4 | `:core:*` no depende de `:feature:*`, `:platform:*` ni `:app`. | `ModuleDependencyRulesTest` |
 | 5 | Solo `:app` depende de `:platform:*`. Las features usan `BlockerController`. | `ModuleDependencyRulesTest` |
 | 6 | Todo módulo en disco está declarado en `settings.gradle.kts`. | `ModuleDependencyRulesTest` |
 | 7 | Solo `:app` conoce implementaciones concretas y declara módulos Hilt de enlace. | Revisión de código |
+| 8 | Una feature solo navega dentro de su propio grafo; lo que cruza features es un callback que resuelve `:app`. | Revisión de código |
+| 9 | Ningún recurso (string, plurals, color…) se define con el mismo nombre en dos módulos; los genéricos llevan el prefijo del módulo (`settings_action_back`). | `ModuleDependencyRulesTest` |
 
-La prueba lee los `build.gradle.kts` y reconoce `project(":a:b")` y los accesores `projects.a.b`. Las dependencias que añaden los convention plugins (por ejemplo, feature → core) no aparecen en esos archivos y están permitidas por diseño. Si una regla falla, la solución es mover la abstracción a `:core:model` (interfaz o evento), no relajar la regla.
+La prueba lee los `build.gradle.kts` y reconoce `project(":a:b")` y los accesores `projects.a.b`. Las dependencias que añaden los convention plugins (feature → core) no aparecen en esos archivos y están permitidas por diseño. Si una regla falla, la solución es mover la abstracción a `:core:model` (interfaz o evento) o a un caso de uso de `:domain:*`, no relajar la regla.
 
 ## 4. Mecanismos de extensión
 
 | Mecanismo | Contrato | Productor | Consumidor | Estado |
 | --- | --- | --- | --- | --- |
-| Eventos de progreso | `ProgressEvent` (`ReadingCompleted`, `ReviewGraded`, `VerseLearned`, `VerseMastered`, `PrayerLogged`), `ProgressEventSink` | Cada feature | `:domain:progression` → `XpEvent` | Contrato definido; sin implementación del sink (Fase 1/2) |
-| Reglas de XP declarativas | `xp_rules` (configuración) | — | `:domain:progression` | Pendiente (Fase 2) |
-| Circuito del día | `CircuitStep { id; isCompleted(): Flow<Boolean> }` | Cada feature registra su paso (multibinding Hilt en `:app`) | Modo Monje | Contrato definido; sin pasos registrados |
-| Bloqueo | `BlockerController { state: Flow<LockState>; reevaluate() }` | `:platform:blocker` | `:feature:monkmode` | Contrato definido |
-| Piezas de la armadura | `ArmorPieceId` (value class; las piezas son datos) | Datos | Progresión | Ids definidos; `ArmorPiece` pendiente (Fase 2) |
-| Fuente de texto bíblico | `VerseSource { id; lookup(reference) }` | Fuente manual (Fase 1) | Memorización | Contrato definido |
-| Tema visual | `PanopliaVisualStyle` en `PanopliaTheme` | `:core:ui` | Toda la UI | Implementado (sobrio y Solo Leveling) |
-| Algoritmo de repaso | `Scheduler` | `Sm2Scheduler` (FSRS en Fase 4) | Memorización | Implementado |
+| Eventos de progreso | `ProgressEvent` (`ReadingCompleted`, `ReviewGraded`, `VerseLearned`, `VerseMastered`, `PrayerLogged`), `ProgressEventSink` | Leer (`ReadingCompleted`), Memorizar (`VerseLearned`, `ReviewGraded`, `VerseMastered`) | `RoomProgressEventSink` → tabla `progress_events`; en la Fase 2, `:domain:progression` → XP | **Emitiendo y persistiendo** |
+| Reglas de XP declarativas | `xp_rules` | — | `:domain:progression` | Pendiente (Fase 2) |
+| Circuito del día | `CircuitStep` | Cada feature (multibinding en `:app`) | Modo Monje | Contrato definido; sin pasos registrados (Fase 1.5) |
+| Bloqueo | `BlockerController` | `:platform:blocker` | `:feature:monkmode` | Contrato definido (Fase 1.5) |
+| Piezas de la armadura | `ArmorPieceId` (value class) | Datos | Progresión | Ids definidos; cada versículo guarda su pieza; `ArmorPiece` pendiente (Fase 2) |
+| Fuente de texto bíblico | `VerseSource` | — | Memorización | Contrato definido; la Fase 1 usa entrada manual directa en el editor |
+| Tema visual | `PanopliaVisualStyle` | `:core:ui` | Toda la UI | Implementado; la app usa `SOBER` |
+| Algoritmo de repaso | `Scheduler` | `Sm2Scheduler` | `CompleteLearningUseCase`, `GradeReviewUseCase` | Implementado |
+| Plan de lectura | `ReadingPlanConfig` + `ReadingPlanner` | `:domain:reading` | Leer, Ajustes | Implementado |
 
 ## 5. Patrón dentro de cada feature
 
@@ -135,36 +152,67 @@ UI (Compose)  →  ViewModel  →  UseCase  →  Repository (interfaz en :core:m
    ↑ StateFlow<UiState>                       ↓ implementación en :core:database, enlazada en :app
 ```
 
-- **Route + Screen.** `XxxRoute` obtiene el ViewModel con `hiltViewModel()` y recoge el estado con `collectAsStateWithLifecycle()`. `XxxScreen` es sin estado (recibe `UiState` y lambdas) y tiene `@Preview`.
-- **Estado.** Un único objeto inmutable (`sealed interface XxxUiState` con `Loading` / `Ready`) expuesto como `StateFlow` mediante `stateIn(viewModelScope, WhileSubscribed(5_000), Loading)`.
-- **UseCase.** Clase con `@Inject constructor` y `operator fun invoke()`. Combina repositorios y servicios de dominio.
-- **Navegación.** La feature expone solo su `Route` con callbacks (`onOpenReading`, etc.). `:app` decide a dónde lleva cada callback, así ninguna feature conoce a otra.
-- **Textos.** Siempre en `res/values/strings.xml` del módulo (español), con `plurals` cuando haya cantidades.
-- **Pruebas.** ViewModel con repositorios falsos (`MutableStateFlow`), `UnconfinedTestDispatcher` como `Main` y Turbine.
+- **Navegación.** La feature expone constantes de ruta y una extensión `NavGraphBuilder.xxxScreen(callbacks…)` o `xxxGraph(navController)`. Dentro de su grafo navega libremente; hacia fuera solo llama callbacks que `:app` conecta en `PanopliaApp`.
+- **Route + Screen.** `XxxRoute` obtiene el ViewModel con `hiltViewModel()` (`androidx.hilt.lifecycle.viewmodel.compose`) y recoge el estado con `collectAsStateWithLifecycle()`. `XxxScreen` es sin estado (recibe `UiState` y lambdas) y tiene `@Preview` cuando aporta.
+- **Estado.** Un único objeto inmutable expuesto como `StateFlow`: `sealed interface` con `Loading`/`Ready`, o `data class` con `loading`. Los argumentos de ruta llegan por `SavedStateHandle`.
+- **Eventos de una vez** (navegar tras guardar, mensajes): campo en el estado (`event`, `message`) que la pantalla consume con `LaunchedEffect` y luego avisa al ViewModel (`onEventHandled()`, `onMessageShown()`).
+- **UseCase.** Clase con `@Inject constructor` y `operator fun invoke()`. Si dos features lo necesitan, va a `:domain:*` (D-016).
+- **E/S de Android en UI.** Lo que necesita `Context` o `ActivityResult` (archivos del respaldo) se hace en el `Route`; el ViewModel recibe y entrega texto.
+- **Textos.** En `res/values/strings.xml` del módulo (español), con `plurals` cuando hay cantidades. Nombres únicos en todo el proyecto: los genéricos llevan el prefijo del módulo (regla 9). Fechas siempre con `formatDate()` de `:core:ui`.
+- **Pruebas.** ViewModels y casos de uso con los dobles de `:core:testing` y `MainDispatcherRule`; Turbine para flujos.
 
-Ejemplo de referencia: `:feature:today` (`ObserveTodayUseCase` combina `ReadingRepository`, `VerseRepository`, `StreakCalculator` y `TimeProvider`).
+### 5.1 Flujo de navegación
+
+```mermaid
+graph LR
+    start{{"¿Primera vez?"}} -->|sí| onboarding["onboarding (Ajustes)"]
+    start -->|no| today["today"]
+    onboarding -->|terminar| today
+    onboarding -->|y abre| editor["memorization/editor (learnAfterSave)"]
+    editor -->|guardar| learn["memorization/learn/{id}"]
+    today -->|Leer| reading["reading"]
+    today -->|Repasar| review["memorization/review"]
+    today -->|Versículo nuevo| library["memorization"]
+    library --> editor
+    library --> learn
+    library --> review
+```
+
+Barra inferior (oculta en primera vez, editor, aprendizaje y repaso): Hoy, Leer, Memorizar, Ajustes.
 
 ## 6. Capa de datos
 
-### 6.1 Base de datos (`PanopliaDatabase`, versión 1)
+### 6.1 Base de datos (`PanopliaDatabase`, versión 2)
 
-| Tabla | Entidad | Columnas | Relaciones e índices |
-| --- | --- | --- | --- |
-| `verses` | `VerseEntity` | `id`, `reference`, `text`, `version`, `category`, `armor_piece_id`, `created_at` | — |
-| `cards` | `CardEntity` | `id`, `verse_id`, `stage`, `due_date`, `interval_days`, `ease_factor`, `repetitions`, `lapses` | FK `verse_id` → `verses.id` (CASCADE); índice único `verse_id`; índice `due_date` |
-| `review_logs` | `ReviewLogEntity` | `id`, `card_id`, `reviewed_at`, `grade`, `recall_mode`, `duration_millis` | FK `card_id` → `cards.id` (CASCADE); índice `card_id` |
-| `reading_logs` | `ReadingLogEntity` | `id`, `date`, `passage`, `minutes`, `note` | índice `date` |
+| Tabla | Entidad | Columnas | Relaciones e índices | Desde |
+| --- | --- | --- | --- | --- |
+| `verses` | `VerseEntity` | `id`, `reference`, `text`, `version`, `category`, `armor_piece_id`, `created_at` | — | v1 |
+| `cards` | `CardEntity` | `id`, `verse_id`, `stage`, `due_date`, `interval_days`, `ease_factor`, `repetitions`, `lapses`, `learned_at` | FK `verse_id` → `verses.id` (CASCADE); índices: único `verse_id`, `due_date`, `learned_at` | v1 (`learned_at` v2) |
+| `review_logs` | `ReviewLogEntity` | `id`, `card_id`, `reviewed_at`, `grade`, `recall_mode`, `duration_millis` | FK `card_id` → `cards.id` (CASCADE); índice `card_id` | v1 |
+| `reading_logs` | `ReadingLogEntity` | `id`, `date`, `passage`, `minutes`, `note` | índice `date` | v1 |
+| `settings` | `SettingsEntity` | `id` (=1), `bible_version`, `plan_type`, `plan_book_id`, `plan_start_date`, `weekly_goal_default`, `onboarding_completed` | fila única | v2 |
+| `weekly_goals` | `WeeklyGoalEntity` | `week_start` (PK, lunes), `target`, `service_action_done` | — | v2 |
+| `progress_events` | `ProgressEventEntity` | `id`, `date`, `type`, `verse_id`, `minutes`, `grade`, `has_note`, `armor_piece_id`, `created_at` | índice `date`; solo se agrega | v2 |
 
-Pendientes según el spec: `PrayerLog`, `HabitRule`, `HabitCheck`, `WeeklyGoal`, `XpEvent`, `BlockRule`, `BlockAttempt`, `Settings`.
+Pendientes según el spec: `PrayerLog`, `HabitRule`, `HabitCheck`, `XpEvent`, `BlockRule`, `BlockAttempt`.
+
+Historial de migraciones: v1 → v2 `AutoMigration` (añade `cards.learned_at` y las tres tablas nuevas), probada en `MigrationTest`.
 
 ### 6.2 Convenciones
 
-- Enums guardados por nombre; si el valor no se reconoce al leer, se usa uno por defecto (`enumValueOrDefault`).
-- Fechas de calendario como `epochDay` (`LocalDate.toEpochDay()`); instantes como milisegundos.
+- Enums guardados por nombre; si no se reconoce al leer, se usa uno por defecto (`enumValueOrDefault`).
+- Fechas de calendario como `epochDay`; instantes como milisegundos.
 - Un versículo tiene exactamente una tarjeta: `VerseDao.insertVerseWithCard` las crea en una transacción.
-- Las entidades no salen de `:core:database`: los repositorios devuelven modelos de `:core:model` (ver `Mappers.kt`).
-- Esquemas exportados en `core/database/schemas/` (se suben al repositorio).
-- Migraciones: cada cambio de esquema sube `PanopliaDatabase.VERSION` y añade una `Migration` en `PanopliaMigrations.ALL`. Prohibido `fallbackToDestructiveMigration`.
+- Las entidades no salen de `:core:database`: los repositorios devuelven modelos de `:core:model` (`Mappers.kt`).
+- Las operaciones de leer y escribir en un paso (ajustes, meta semanal) usan `db.withTransaction`.
+- Esquemas exportados en `core/database/schemas/` (se suben al repositorio). Una regla en `core/database/build.gradle.kts` hace que los assets de prueba se copien después de que KSP genere el esquema.
+- Migraciones: subir `PanopliaDatabase.VERSION`; `AutoMigration` si Room puede deducirla, si no `Migration` en `PanopliaMigrations.ALL`; siempre con prueba. Prohibido `fallbackToDestructiveMigration`.
+
+### 6.3 Respaldo JSON
+
+- Formato `{"format": "panoplia-backup", "version": 1, "exportedAtEpochMillis", "settings", "verses", "cards", "reviewLogs", "readingLogs", "weeklyGoals", "progressEvents"}`.
+- DTOs propios (`BackupFormat.kt`), independientes de las entidades. Campos nuevos siempre opcionales; un cambio incompatible sube `version`.
+- Importar: valida formato, versión (≤ la actual) y claves foráneas; luego borra y reinserta todo en una transacción. Si algo falla, lanza `InvalidBackupException` y no cambia nada.
 
 ## 7. Dominio
 
@@ -177,14 +225,31 @@ Etapas: `NEW → LEARNING → REVIEW → MASTERED`.
 | `completeLearning` | NEW/LEARNING → REVIEW, intervalo 1 día |
 | `review(AGAIN)` | Intervalo 1 día, facilidad −0,20, repeticiones 0, fallos +1 |
 | `review(HARD)` | Intervalo × 1,2, facilidad −0,15 |
-| `review(GOOD)` | Intervalo × facilidad |
-| `review(EASY)` | Facilidad +0,15; intervalo × facilidad × 1,3 |
-| Límites | Siempre crece ≥ 1 día (salvo AGAIN); facilidad 1,3–3,5; intervalo ≤ 365 |
+| `review(GOOD)` | Intervalo × facilidad (al menos Difícil + 1) |
+| `review(EASY)` | Facilidad +0,15; intervalo × facilidad × 1,3 (al menos Bien + 1) |
+| Límites | Siempre crece ≥ 1 día (salvo AGAIN); Difícil < Bien < Fácil; facilidad 1,3–3,5; intervalo ≤ 365 |
 | Dominado | Intervalo ≥ 60 días. AGAIN sobre una tarjeta dominada la devuelve a REVIEW |
 
-`NewVersePolicy`: meta semanal limitada a 1–5 (por defecto 2); con más de 20 repasos pendientes devuelve `TOO_MANY_PENDING_REVIEWS`.
+- `NewVersePolicy`: meta 1–5 (por defecto 2); con más de 20 repasos pendientes devuelve `TOO_MANY_PENDING_REVIEWS`; con la meta cumplida, `WEEKLY_GOAL_REACHED`.
+- `ObserveWeeklyGoalStatus`: meta de la semana (o la de los ajustes), aprendidos esta semana (`learned_at`), repasos pendientes y decisión.
 
-### 7.2 Racha (`:domain:progression`)
+### 7.2 Ejercicios de recuerdo (`:domain:srs/recall`)
+
+| Pieza | Comportamiento |
+| --- | --- |
+| `VerseTokens` | Separa palabras (letras, números, apóstrofos) y separadores sin perder texto; `normalize` quita mayúsculas y tildes |
+| `ClozeGenerator` | Oculta una de cada N palabras (4 → 25 %, 2 → 50 %) con desplazamiento; siempre al menos una; `isCorrect` ignora mayúsculas y tildes |
+| `FirstLetters` | Primera letra de cada palabra, conservando la puntuación |
+| `TextComparator` | Alineación por subsecuencia común más larga; estados `CORRECT`, `TYPO` (1 error en palabras de 5+ letras), `MISSING`; palabras de más restan 0,5; `accuracy` de 0 a 1 |
+| `LearningStep` | `READ_ALOUD` (×3), `CLOZE_25`, `CLOZE_50`, `FIRST_LETTERS`, `WRITE_FROM_MEMORY` |
+| `RecallModePicker` | Texto → referencia una de cada tres veces con 2+ repasos; si no, referencia → texto |
+
+### 7.3 Plan de lectura (`:domain:reading`)
+
+- Libre: sin sugerencia. Por libro: un capítulo por día de avance. Biblia en un año: los 1189 capítulos en 365 porciones contiguas de 3 o 4 capítulos.
+- El avance es el número de días con lectura desde el inicio del plan, sin contar hoy (D-022).
+
+### 7.4 Racha (`:domain:progression`)
 
 - Hoy sin actividad no rompe la racha.
 - Una congelación por semana (lunes a domingo) cubre un día fallado aislado.
@@ -195,16 +260,16 @@ Etapas: `NEW → LEARNING → REVIEW → MASTERED`.
 
 | Módulo Hilt | Provee |
 | --- | --- |
-| `DatabaseModule` | `PanopliaDatabase` (singleton, con `PanopliaMigrations.ALL`), `VerseDao`, `ReviewLogDao`, `ReadingLogDao` |
-| `RepositoryModule` | `VerseRepository` → `RoomVerseRepository`, `ReviewLogRepository` → `RoomReviewLogRepository`, `ReadingRepository` → `RoomReadingRepository` |
-| `DomainModule` | `Scheduler` (`Sm2Scheduler(Sm2Config())`), `NewVersePolicy`, `StreakCalculator` |
+| `DatabaseModule` | `PanopliaDatabase` (singleton, con `PanopliaMigrations.ALL`), `VerseDao`, `ReviewLogDao`, `ReadingLogDao`, `ProgressEventDao` |
+| `RepositoryModule` | `VerseRepository`, `ReviewLogRepository`, `ReadingRepository`, `SettingsRepository`, `WeeklyGoalRepository`, `BackupRepository`, `ProgressEventSink` → sus implementaciones `Room*` |
+| `DomainModule` | `Scheduler` (`Sm2Scheduler(Sm2Config())`), `NewVersePolicy`, `StreakCalculator`, `ReadingPlanner(365)`, `LearningConfig` |
 | `CommonModule` | `TimeProvider` → `SystemTimeProvider`, `DispatcherProvider` → `DefaultDispatcherProvider` |
 
-Las implementaciones fuera de `:app` usan solo `@Inject constructor` (javax.inject), sin anotaciones de Hilt.
+Las implementaciones fuera de `:app` usan solo `@Inject constructor` (javax.inject). `RoomSettingsRepository`, `RoomWeeklyGoalRepository` y `RoomBackupRepository` reciben la `PanopliaDatabase` para usar transacciones.
 
 ## 9. Sistema de build
 
-- **Catálogo:** `gradle/libs.versions.toml`. Versiones: Gradle 8.14.3, AGP 8.13.2, Kotlin 2.2.21, KSP 2.2.21-2.0.5, Hilt 2.57.2, Room 2.7.2, Compose BOM 2025.10.01, compileSdk/targetSdk 36, minSdk 26, bytecode JVM 17.
+- **Catálogo:** `gradle/libs.versions.toml`. Gradle 8.14.3, AGP 8.13.2, Kotlin 2.2.21, KSP 2.2.21-2.0.5, Hilt 2.57.2, Room 2.7.2, Compose BOM 2025.10.01, kotlinx.serialization 1.9.0, compileSdk/targetSdk 36, minSdk 26, bytecode JVM 17.
 - **Convention plugins** (`build-logic/convention`):
 
 | Plugin | Aplica |
@@ -212,33 +277,37 @@ Las implementaciones fuera de `:app` usan solo `@Inject constructor` (javax.inje
 | `panoplia.jvm.library` | Kotlin JVM, JVM 17, JUnit, coroutines-test, Turbine |
 | `panoplia.android.library` | Android library, Kotlin Android, SDKs, dependencias de prueba |
 | `panoplia.android.compose` | Plugin de Compose, BOM, `ui`, `material3`, tooling |
-| `panoplia.android.feature` | library + compose + hilt; `:core:model`, `:core:common`, `:core:ui`, lifecycle, `hilt-lifecycle-viewmodel-compose`, coroutines |
+| `panoplia.android.feature` | library + compose + hilt; `:core:model`, `:core:common`, `:core:ui`, lifecycle, `hilt-lifecycle-viewmodel-compose`, `navigation-compose`, coroutines; `testImplementation(:core:testing)` |
 | `panoplia.android.application` | Android app, targetSdk |
 | `panoplia.android.room` | Plugin Room, KSP, esquemas en `schemas/`, runtime, ktx, testing |
 | `panoplia.hilt` | KSP + Hilt + compilador |
 
-- **Accesores tipados:** `TYPESAFE_PROJECT_ACCESSORS` activo (`projects.core.model`).
+- **Accesores tipados:** `TYPESAFE_PROJECT_ACCESSORS` (`projects.core.model`).
 - **SDK opcional:** sin Android SDK, `settings.gradle.kts` incluye solo los módulos JVM (D-004).
 
 ## 10. Pruebas
 
 | Módulo | Pruebas | Herramientas |
 | --- | --- | --- |
-| `:domain:srs` | `Sm2SchedulerTest` (21), `NewVersePolicyTest` (5) | JUnit |
+| `:domain:srs` | `Sm2SchedulerTest` (23), `NewVersePolicyTest` (5), `ObserveWeeklyGoalStatusTest` (4), `recall/RecallTest` (19) | JUnit, coroutines-test |
+| `:domain:reading` | `ReadingPlannerTest` (7) | JUnit |
 | `:domain:progression` | `StreakCalculatorTest` (10) | JUnit |
-| `:core:database` | `VerseDaoTest` (3) | Robolectric, Room en memoria |
-| `:feature:today` | `TodayViewModelTest` (2) | Repositorios falsos, coroutines-test, Turbine |
-| `:tests:architecture` | `ModuleDependencyRulesTest` (9) | JUnit sobre archivos del repositorio |
+| `:core:database` | `VerseDaoTest` (3), `RepositoriesTest` (8), `MigrationTest` (1) | Robolectric, Room en memoria, `MigrationTestHelper` |
+| `:feature:today` | `TodayViewModelTest` (3) | `:core:testing`, Turbine |
+| `:feature:reading` | `ReadingViewModelTest` (7) | `:core:testing`, `StandardTestDispatcher` (temporizador) |
+| `:feature:memorization` | `MemorizationTest` (9) | `:core:testing` |
+| `:feature:settings` | `SettingsTest` (7) | `:core:testing` |
+| `:tests:architecture` | `ModuleDependencyRulesTest` (10) | JUnit sobre archivos del repositorio |
 
-Total: 50. Comando: `./gradlew test`.
+Total: 116. Comando: `./gradlew test`. No hay todavía pruebas de UI (Compose) ni instrumentadas; la UI se verifica a mano en el emulador `panoplia` con `tools/emulator-shot.sh` (D-032).
 
 ## 11. Receta: añadir una feature nueva
 
 1. Crear `feature/<nombre>/build.gradle.kts` con `alias(libs.plugins.panoplia.android.feature)` y `namespace = "com.panoplia.feature.<nombre>"`.
 2. Declararla en `settings.gradle.kts` (bloque Android).
-3. Si necesita datos nuevos: modelo e interfaz de repositorio en `:core:model`; entidad, DAO, migración e implementación en `:core:database`; `@Binds` en `RepositoryModule`.
+3. Si necesita datos nuevos: modelo e interfaz de repositorio en `:core:model`; entidad, DAO, migración (con prueba) e implementación en `:core:database`; añadir la tabla al respaldo (`BackupFormat.kt` y `RoomBackupRepository`); `@Binds` en `RepositoryModule`; doble en `:core:testing`.
 4. Si genera progreso: emitir `ProgressEvent` por `ProgressEventSink`; no tocar el XP.
 5. Si forma parte del circuito diario: implementar `CircuitStep` y registrarlo con multibinding en `:app`.
-6. Exponer `XxxRoute` y conectarla en `PanopliaNavHost`; añadir `implementation(projects.feature.<nombre>)` en `:app`.
-7. Pruebas de ViewModel con repositorios falsos. Ejecutar `./gradlew test` (incluye la prueba de arquitectura).
+6. Exponer rutas y `NavGraphBuilder.xxxScreen(callbacks)`; conectarla en `PanopliaApp` y añadir `implementation(projects.feature.<nombre>)` en `:app`.
+7. Pruebas de ViewModel con `:core:testing`. Ejecutar `./gradlew test` (incluye la prueba de arquitectura).
 8. Actualizar este documento y `HANDOFF.md`.

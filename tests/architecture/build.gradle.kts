@@ -7,7 +7,7 @@ tasks.test {
     systemProperty("panoplia.rootDir", rootDir.absolutePath)
     inputs.files(
         fileTree(rootDir) {
-            include("**/build.gradle.kts", "**/src/main/**/*.kt", "settings.gradle.kts")
+            include("**/build.gradle.kts", "**/src/main/**/*.kt", "**/src/main/res/**/*.xml", "settings.gradle.kts")
             exclude("**/build/**", "build-logic/**", ".gradle/**")
         },
     ).withPathSensitivity(PathSensitivity.RELATIVE)

@@ -4,15 +4,24 @@ import android.content.Context
 import androidx.room.Room
 import com.panoplia.core.database.PanopliaDatabase
 import com.panoplia.core.database.PanopliaMigrations
+import com.panoplia.core.database.backup.RoomBackupRepository
+import com.panoplia.core.database.dao.ProgressEventDao
 import com.panoplia.core.database.dao.ReadingLogDao
 import com.panoplia.core.database.dao.ReviewLogDao
 import com.panoplia.core.database.dao.VerseDao
+import com.panoplia.core.database.repository.RoomProgressEventSink
 import com.panoplia.core.database.repository.RoomReadingRepository
 import com.panoplia.core.database.repository.RoomReviewLogRepository
+import com.panoplia.core.database.repository.RoomSettingsRepository
 import com.panoplia.core.database.repository.RoomVerseRepository
+import com.panoplia.core.database.repository.RoomWeeklyGoalRepository
+import com.panoplia.core.model.event.ProgressEventSink
+import com.panoplia.core.model.repository.BackupRepository
 import com.panoplia.core.model.repository.ReadingRepository
 import com.panoplia.core.model.repository.ReviewLogRepository
+import com.panoplia.core.model.repository.SettingsRepository
 import com.panoplia.core.model.repository.VerseRepository
+import com.panoplia.core.model.repository.WeeklyGoalRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -41,6 +50,9 @@ object DatabaseModule {
 
     @Provides
     fun provideReadingLogDao(db: PanopliaDatabase): ReadingLogDao = db.readingLogDao()
+
+    @Provides
+    fun provideProgressEventDao(db: PanopliaDatabase): ProgressEventDao = db.progressEventDao()
 }
 
 @Module
@@ -54,4 +66,16 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindReadingRepository(impl: RoomReadingRepository): ReadingRepository
+
+    @Binds
+    abstract fun bindSettingsRepository(impl: RoomSettingsRepository): SettingsRepository
+
+    @Binds
+    abstract fun bindWeeklyGoalRepository(impl: RoomWeeklyGoalRepository): WeeklyGoalRepository
+
+    @Binds
+    abstract fun bindBackupRepository(impl: RoomBackupRepository): BackupRepository
+
+    @Binds
+    abstract fun bindProgressEventSink(impl: RoomProgressEventSink): ProgressEventSink
 }

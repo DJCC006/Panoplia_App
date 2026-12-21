@@ -9,8 +9,8 @@ android {
 
     defaultConfig {
         applicationId = "com.panoplia.app"
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -30,11 +30,19 @@ dependencies {
     implementation(projects.core.ui)
     implementation(projects.domain.srs)
     implementation(projects.domain.progression)
+    implementation(projects.domain.reading)
     implementation(projects.feature.today)
+    implementation(projects.feature.reading)
+    implementation(projects.feature.memorization)
+    implementation(projects.feature.settings)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.room.runtime)
+
+    testImplementation(projects.core.testing)
 }

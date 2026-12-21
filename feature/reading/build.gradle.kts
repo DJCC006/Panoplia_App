@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "com.panoplia.feature.reading"
 }
+
+dependencies {
+    implementation(projects.domain.reading)
+}

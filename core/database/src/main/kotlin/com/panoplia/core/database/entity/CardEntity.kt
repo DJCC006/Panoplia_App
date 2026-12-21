@@ -16,7 +16,7 @@ import androidx.room.PrimaryKey
             onDelete = ForeignKey.CASCADE,
         ),
     ],
-    indices = [Index(value = ["verse_id"], unique = true), Index(value = ["due_date"])],
+    indices = [Index(value = ["verse_id"], unique = true), Index(value = ["due_date"]), Index(value = ["learned_at"])],
 )
 data class CardEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -29,4 +29,6 @@ data class CardEntity(
     @ColumnInfo(name = "ease_factor") val easeFactor: Double,
     val repetitions: Int,
     val lapses: Int,
+    /** Día (epochDay) en que terminó el aprendizaje. Añadido en la versión 2. */
+    @ColumnInfo(name = "learned_at") val learnedEpochDay: Long? = null,
 )

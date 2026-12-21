@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_action_back">Atrás</string>
+    <string name="settings_action_cancel">Cancelar</string>
+    <string name="settings_action_continue">Continuar</string>
+
+    <string name="plan_free">Libre</string>
+    <string name="plan_free_description">Eliges el pasaje cada día.</string>
+    <string name="plan_book">Por libro</string>
+    <string name="plan_book_description">Un capítulo por día de un libro.</string>
+    <string name="plan_one_year">Biblia en un año</string>
+    <string name="plan_one_year_description">De 3 a 4 capítulos por día, de Génesis a Apocalipsis.</string>
+    <string name="plan_book_selected">%1$s (%2$d capítulos)</string>
+    <string name="goal_unit">versículos por semana</string>
+
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_plan">Plan de lectura</string>
+    <string name="settings_plan_started">Empezado el %1$s. Avanza un paso por cada día leído.</string>
+    <string name="settings_plan_restart">Reiniciar</string>
+    <string name="settings_goal">Meta semanal</string>
+    <string name="settings_goal_description">Versículos nuevos que quieres aprender esta semana. Se usará también en las siguientes.</string>
+    <string name="settings_version">Versión bíblica por defecto</string>
+    <string name="settings_version_hint">Se propone al añadir versículos.</string>
+    <string name="settings_backup">Respaldo</string>
+    <string name="settings_backup_description">Guarda todos tus datos en un archivo JSON o restaúralos desde uno.</string>
+    <string name="settings_export">Exportar</string>
+    <string name="settings_import">Importar</string>
+    <string name="settings_privacy">Tus datos se guardan solo en este teléfono. Panoplia no usa internet.</string>
+
+    <string name="backup_exported">Respaldo guardado.</string>
+    <string name="backup_export_failed">No se pudo guardar el respaldo.</string>
+    <string name="backup_imported">Datos restaurados.</string>
+    <string name="backup_import_invalid">El archivo no es un respaldo válido de Panoplia. No se cambió nada.</string>
+    <string name="backup_import_failed">No se pudo leer el archivo.</string>
+    <string name="backup_import_confirm_title">¿Restaurar respaldo?</string>
+    <string name="backup_import_confirm_message">Se reemplazarán todos los datos actuales por los del archivo. No se puede deshacer.</string>
+    <string name="backup_import_confirm">Restaurar</string>
+
+    <string name="onboarding_welcome_title">Panoplia</string>
+    <string name="onboarding_welcome_verse">«Vestíos de toda la armadura de Dios.» Efesios 6:11</string>
+    <string name="onboarding_welcome_body">Cada día: leer, repasar tus versículos y orar. Unos 15 minutos. Vamos a prepararlo en tres pasos.</string>
+    <string name="onboarding_start">Empezar</string>
+    <string name="onboarding_plan_title">Plan de lectura</string>
+    <string name="onboarding_plan_body">El plan solo sugiere el pasaje del día. Puedes cambiarlo cuando quieras.</string>
+    <string name="onboarding_goal_title">Meta semanal</string>
+    <string name="onboarding_goal_body">¿Cuántos versículos nuevos quieres aprender por semana? Empezar con 2 es lo recomendado.</string>
+    <string name="onboarding_goal_next">Ahora añadirás tu primer versículo y harás su sesión de aprendizaje.</string>
+    <string name="onboarding_add_first_verse">Añadir mi primer versículo</string>
+</resources>

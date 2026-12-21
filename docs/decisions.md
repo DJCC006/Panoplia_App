@@ -14,18 +14,60 @@ Decisiones no cubiertas por `PANOPLIA_SPEC.md`. Regla: la opción más simple qu
 
 **D-005. Módulos Hilt de datos en `:app`.** La base de datos, los DAOs y los `@Binds` de repositorios se declaran en `app/.../di`. `:core:database` solo usa `@Inject` (javax.inject), sin Hilt. Cumple la regla 2.2.4: solo `:app` conoce las implementaciones concretas.
 
-**D-006. Almacenamiento en Room.** Los enums se guardan por nombre (texto) y, al leer, un valor desconocido cae a un valor por defecto. Las fechas de calendario se guardan como `epochDay` (Long); los instantes, como milisegundos. Esquemas exportados en `core/database/schemas` (subirlos al repositorio). Nunca `fallbackToDestructiveMigration`: cada cambio de esquema sube la versión y agrega una `Migration` en `PanopliaMigrations`.
+**D-006. Almacenamiento en Room.** Los enums se guardan por nombre (texto) y, al leer, un valor desconocido cae a un valor por defecto. Las fechas de calendario se guardan como `epochDay` (Long); los instantes, como milisegundos. Esquemas exportados en `core/database/schemas` (subirlos al repositorio). Nunca `fallbackToDestructiveMigration`: cada cambio de esquema sube la versión y agrega una migración (ver D-017).
 
 **D-007. Prueba de arquitectura.** Módulo JVM `:tests:architecture` (añadido a la estructura de la sección 2.1). Lee los `build.gradle.kts` y las fuentes y falla si: una feature depende de otra feature o de algo que no sea `:core:*`/`:domain:*`; un módulo `:domain:*` usa plugins o imports de Android, Room, Compose, Hilt; `:core:model`/`:core:common` dependen de Android; `:core:*` depende de features/plataforma/app; alguien que no sea `:app` usa `:platform:*`; o un módulo no está declarado en `settings.gradle.kts`. Se ejecuta con `./gradlew test`.
 
-**D-008. SM-2 simplificado, detalles.** Fórmulas en `Sm2Scheduler`: Otra vez → 1 día, facilidad −0,20, repeticiones a 0, +1 fallo. Difícil → intervalo × 1,2, facilidad −0,15. Bien → intervalo × facilidad. Fácil → facilidad +0,15 y intervalo × facilidad × 1,3. Siempre crece al menos un día (salvo Otra vez). Facilidad entre 1,3 y 3,5; intervalo máximo 365 días. Dominado con intervalo ≥ 60 días; un "Otra vez" sobre una tarjeta dominada la devuelve a Repaso. Todo está en `Sm2Config`.
+**D-008. SM-2 simplificado, detalles.** Fórmulas en `Sm2Scheduler`: Otra vez → 1 día, facilidad −0,20, repeticiones a 0, +1 fallo. Difícil → intervalo × 1,2, facilidad −0,15. Bien → intervalo × facilidad. Fácil → facilidad +0,15 y intervalo × facilidad × 1,3. Siempre crece al menos un día (salvo Otra vez) y se garantiza Difícil < Bien < Fácil, cada uno al menos un día más que el anterior (ver D-030). Facilidad entre 1,3 y 3,5; intervalo máximo 365 días. Dominado con intervalo ≥ 60 días; un "Otra vez" sobre una tarjeta dominada la devuelve a Repaso. Todo está en `Sm2Config`.
 
 **D-009. Racha congelada.** Una congelación por semana (lunes a domingo) cubre un día fallado aislado, rodeado de días con lectura. Dos días fallados seguidos rompen la racha. Si ayer se falló y hoy aún no hay lectura, ayer cuenta como congelado de forma provisional: leer hoy salva la racha (principio 3: sin castigos). Configurable en `StreakConfig`.
 
 **D-010. Pantalla Hoy en la Fase 0.** Muestra lectura y repaso con datos reales (Room) y la oración deshabilitada ("Fase 2"). El contador es "x/2 misiones" hasta que exista la oración. El XP del día se añade en la Fase 2. La pantalla aún no navega a Leer ni Memorizar (Fase 1).
 
-**D-011. Iconos.** Material3 1.4 ya no incluye `material-icons-core`; los indicadores de estado se dibujan con `Canvas` en `:core:ui` para no sumar la librería de iconos.
+**D-011. Iconos.** Material3 1.4 ya no incluye `material-icons-core`; los indicadores de estado se dibujan con `Canvas` en `:core:ui`. Para la barra inferior, `:app` añade `material-icons-core` (gestionado por el BOM); no se usa `material-icons-extended` por su tamaño (D-025).
 
 **D-012. Copia de seguridad.** `android:allowBackup="false"`: los datos no salen del dispositivo por la copia automática de Google. El respaldo será el JSON versionado de Ajustes (Fase 1).
 
 **D-013. Firma.** El build `release` se firma con la clave de depuración mientras la instalación sea personal por APK.
+
+## Fase 1
+
+**D-014. Módulo `:domain:reading`.** El plan de lectura (libre, por libro, Biblia en un año) y la tabla de los 66 libros con sus capítulos son Kotlin puro y no encajan en `:domain:srs` ni en `:domain:progression`, así que tienen módulo propio. Los nombres de los libros son datos de referencia (no texto bíblico).
+
+**D-015. Ejercicios de recuerdo en `:domain:srs`.** Cloze, primeras letras, comparación de texto, pasos de aprendizaje y elección del modo de repaso viven en `com.panoplia.domain.srs.recall`. Son lógica de memorización pura, probada sin Android.
+
+**D-016. Casos de uso de dominio con repositorios.** Cuando dos features necesitan el mismo cálculo (por ejemplo, el estado de la meta semanal en Hoy y en Memorizar), el caso de uso vive en `:domain:*` y recibe las interfaces de repositorio de `:core:model` (Kotlin puro). Se permite `javax.inject.Inject` en `:domain:*` (es una anotación Java sin Android); Dagger y Hilt siguen prohibidos.
+
+**D-017. Migraciones automáticas.** Si Room puede deducir el cambio (tablas nuevas, columnas anulables), se declara `AutoMigration` en `@Database`; si no, se escribe una `Migration` en `PanopliaMigrations`. Toda migración tiene prueba con `MigrationTestHelper` (Robolectric) contra los esquemas exportados. v1 → v2 es automática.
+
+**D-018. Módulo `:core:testing`.** Repositorios falsos en memoria, `FixedTimeProvider` y `MainDispatcherRule`, compartidos por las pruebas de todas las features (`testImplementation`, añadido por el convention plugin de features). Los módulos `:domain:*` no lo usan: su regla de pureza solo permite `:core:model` y `:core:common`, así que sus pruebas tienen dobles propios.
+
+**D-019. Navegación por feature.** Cada feature expone constantes de ruta y extensiones `NavGraphBuilder.xxxScreen(...)` o `xxxGraph(navController)`. La navegación interna de una feature (por ejemplo, biblioteca → editor → aprendizaje) se resuelve dentro de su grafo. Todo lo que cruza features llega como callback y lo decide `:app` en `PanopliaApp`. Rutas con texto (no rutas tipadas) por simplicidad.
+
+**D-020. Respaldo JSON.** Formato `panoplia-backup` versión 1, independiente de las entidades (DTOs con kotlinx.serialization en `:core:database/backup`). Importar valida formato, versión y claves foráneas antes de tocar la base; después reemplaza todo en una transacción. La lectura y escritura del archivo (Storage Access Framework) ocurre en la capa de UI de Ajustes; el ViewModel solo maneja texto y es probable sin Android.
+
+**D-021. Meta semanal.** `weekly_goals` guarda la meta de cada semana (lunes). Los versículos logrados no se guardan: se cuentan con `cards.learned_at`. Cambiar la meta en Ajustes fija la de esta semana y la meta por defecto de las siguientes. Una semana sin fila usa la meta por defecto.
+
+**D-022. Avance del plan de lectura.** El plan avanza por días con lectura desde su inicio, no por calendario, y sin contar hoy: un día sin leer no hace saltar el plan y la sugerencia de hoy no cambia al registrar la lectura. Cambiar de tipo de plan o de libro lo reinicia desde hoy.
+
+**D-023. Repaso.** El usuario puede escribir su respuesta (opcional) o decirla en voz alta; al mostrar la respuesta se compara si escribió algo. Se califica siempre a mano (Otra vez, Difícil, Bien, Fácil), con el intervalo resultante en cada botón. La cola es una instantánea al empezar: "Otra vez" programa para mañana y no vuelve a aparecer en la misma sesión. El sentido inverso (texto → referencia) sale una de cada tres veces cuando la tarjeta tiene dos repasos o más.
+
+**D-024. Sesión de aprendizaje.** Abrir la sesión pasa la tarjeta de NEW a LEARNING (se puede salir y continuar). Ningún paso bloquea el avance: los cloze se comprueban y muestran la respuesta correcta; en "escribir de memoria" el umbral del 90 % solo informa. Al terminar se programa el primer repaso (mañana), se guarda `learned_at` y se emite `VerseLearned`. Repetir la sesión con un versículo que ya está en repaso es una práctica que no cambia su programación.
+
+**D-025. Pantalla inicial.** `MainViewModel` lee una sola vez si el flujo de primera vez está completo y elige el destino inicial. Terminar la primera vez lleva a Hoy y abre el editor del primer versículo, que al guardar va directo a su sesión de aprendizaje.
+
+**D-026. Eventos de progreso persistidos desde la Fase 1.** `RoomProgressEventSink` guarda cada `ProgressEvent` en `progress_events` (solo se agrega). Así, al llegar la Fase 2, el XP se podrá calcular también sobre la historia previa.
+
+**D-027. Recordatorio pospuesto.** El recordatorio diario (sección 6) necesita alarmas y notificaciones (permiso `POST_NOTIFICATIONS`, receptor de arranque). Se deja para un bloque propio dentro de la Fase 1, probablemente en un módulo `:platform:notifications`, en lugar de mezclarlo con Ajustes.
+
+## Verificación en emulador (Fase 1)
+
+**D-028. Prefijo de recursos por módulo.** Al fusionar recursos en `:app`, dos módulos con un string del mismo nombre se pisan sin aviso (pasó con `action_back`: "Atrás" salía como "Volver"). Regla: todo recurso genérico lleva el nombre del módulo como prefijo (`settings_action_back`, `memorization_action_back`). `ModuleDependencyRulesTest` falla si dos módulos definen el mismo recurso.
+
+**D-029. Fechas en el idioma de la app.** Las fechas se formatean con `formatDate()` de `:core:ui`, que usa el idioma declarado en el recurso `core_ui_locale_tag` (`es`), no el del sistema. Así no se mezclan idiomas si el teléfono está en inglés. Una traducción futura define su propio `core_ui_locale_tag`.
+
+**D-030. Intervalos estrictamente crecientes.** Con intervalos cortos, "Bien" y "Fácil" redondeaban al mismo número de días (2,5 → 3 y 3,45 → 3), así que "Fácil" no tenía efecto. Ahora Bien ≥ Difícil + 1 y Fácil ≥ Bien + 1 (tope común de 365 días). Tras el aprendizaje: Difícil 2, Bien 3, Fácil 4 días.
+
+**D-031. Colores de contenedor en el tema.** Material 3 usa `surfaceContainer*` en la barra inferior, tarjetas y diálogos; sin definirlos, aparecían los lilas por defecto. Los tres esquemas (sobrio claro, sobrio oscuro, Solo Leveling) definen ahora `surfaceDim/Bright`, `surfaceContainerLowest…Highest` y `tertiary*`.
+
+**D-032. Emulador de desarrollo.** AVD `panoplia` con la imagen AOSP `system-images;android-36;default;x86_64` (sin servicios de Google, que la app no necesita; permite `adb root` para cambiar la fecha y probar repasos). Aceleración WHPX. El AVD se creó escribiendo sus archivos en `C:\Users\David\.android\avd` porque `avdmanager.bat` falla con los `;` del nombre del paquete. `tools/emulator-shot.sh` captura pantalla y lista los textos visibles con coordenadas para navegar con `adb shell input tap`.

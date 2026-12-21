@@ -2,16 +2,16 @@ package com.panoplia.feature.today
 
 import com.panoplia.core.common.TimeProvider
 import com.panoplia.core.model.repository.ReadingRepository
-import com.panoplia.core.model.repository.VerseRepository
 import com.panoplia.domain.progression.StreakCalculator
+import com.panoplia.domain.srs.ObserveWeeklyGoalStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import javax.inject.Inject
 
-/** Combina lectura, repasos pendientes y racha en el resumen del día. */
+/** Combina lectura, racha, repasos pendientes y meta semanal en el resumen del día. */
 class ObserveTodayUseCase @Inject constructor(
     private val readingRepository: ReadingRepository,
-    private val verseRepository: VerseRepository,
+    private val observeWeeklyGoalStatus: ObserveWeeklyGoalStatus,
     private val streakCalculator: StreakCalculator,
     private val timeProvider: TimeProvider,
 ) {
@@ -20,16 +20,19 @@ class ObserveTodayUseCase @Inject constructor(
         return combine(
             readingRepository.observeLog(today),
             readingRepository.observeReadingDates(),
-            verseRepository.observeDueCount(today),
-        ) { log, readingDates, dueCount ->
+            observeWeeklyGoalStatus(),
+        ) { log, readingDates, weekly ->
             val streak = streakCalculator.calculate(readingDates, today)
             TodaySummary(
                 date = today,
                 readingDone = log != null,
                 readingPassage = log?.passage,
-                dueReviews = dueCount,
+                dueReviews = weekly.pendingReviews,
                 streakDays = streak.days,
                 streakAtRisk = !streak.activeToday && streak.days > 0,
+                weeklyTarget = weekly.target,
+                weeklyLearned = weekly.learned,
+                newVerseDecision = weekly.decision,
             )
         }
     }

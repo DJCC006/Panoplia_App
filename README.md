@@ -4,14 +4,10 @@ App personal para Android que une lectura diaria, memorización de versículos y
 
 ## Estado
 
-Fase 0 (diseño y estructura):
+- **Fase 0** (estructura, dominio SM-2, Room, pantalla Hoy): completada.
+- **Fase 1** (MVP): lectura con plan y racha, biblioteca de versículos, sesión de aprendizaje, repaso SM-2, meta semanal, ajustes, respaldo JSON y flujo de primera vez. Falta el recordatorio diario.
 
-- [x] Proyecto Kotlin + Compose con los módulos de la sección 2.1
-- [x] Hilt, Room y catálogo de versiones (`gradle/libs.versions.toml`, convention plugins en `build-logic/`)
-- [x] Prueba de arquitectura (`:tests:architecture`)
-- [x] `:domain:srs`: SM-2 simplificado y política de versículos nuevos, con pruebas
-- [x] Modelo de datos inicial (Verse, Card, ReviewLog, ReadingLog), Room v1 con esquema exportado
-- [x] Pantalla *Hoy* (Compose, con datos reales de lectura, repasos y racha)
+El detalle está en [HANDOFF.md](HANDOFF.md).
 
 ## Requisitos
 
@@ -32,12 +28,17 @@ Fase 0 (diseño y estructura):
 | --- | --- |
 | `:app` | Punto de entrada, navegación, ensamblado Hilt |
 | `:core:model` | Modelos, eventos de progreso, interfaces de repositorio y de extensión |
+| `:core:testing` | Dobles de prueba compartidos |
 | `:core:common` | Reloj y dispatchers inyectables |
 | `:core:database` | Room: entidades, DAOs, repositorios |
 | `:core:ui` | Tema intercambiable (sobrio / Solo Leveling) y componentes |
-| `:domain:srs` | SM-2 detrás de `Scheduler`, meta semanal y control de carga |
-| `:domain:progression` | Racha (Fase 1); XP, niveles y rangos (Fase 2) |
+| `:domain:srs` | SM-2 detrás de `Scheduler`, meta semanal, ejercicios de recuerdo |
+| `:domain:reading` | Plan de lectura y libros de la Biblia |
+| `:domain:progression` | Racha; XP, niveles y rangos (Fase 2) |
 | `:feature:today` | Pantalla Hoy |
+| `:feature:reading` | Lectura diaria |
+| `:feature:memorization` | Biblioteca, aprendizaje y repaso |
+| `:feature:settings` | Ajustes, respaldo y primera vez |
 | `:feature:*` (resto) | Vacíos hasta su fase |
 | `:platform:blocker` | Vacío hasta la Fase 1.5 |
 | `:tests:architecture` | Reglas de dependencia entre módulos |

@@ -1,0 +1,159 @@
+package com.panoplia.feature.reading
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.panoplia.core.common.TimeProvider
+import com.panoplia.core.model.ReadingLog
+import com.panoplia.core.model.ReadingPlanConfig
+import com.panoplia.core.model.event.ProgressEvent
+import com.panoplia.core.model.event.ProgressEventSink
+import com.panoplia.core.model.repository.ReadingRepository
+import com.panoplia.core.model.repository.SettingsRepository
+import com.panoplia.domain.reading.PlanSuggestion
+import com.panoplia.domain.reading.ReadingPlanner
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import javax.inject.Inject
+
+enum class ReadingError { PASSAGE_REQUIRED, MINUTES_INVALID }
+
+data class ReadingUiState(
+    val loading: Boolean = true,
+    val suggestion: PlanSuggestion = PlanSuggestion.Free,
+    /** Lectura ya registrada hoy, si la hay. */
+    val todayLog: ReadingLog? = null,
+    val passage: String = "",
+    val minutes: String = "",
+    val note: String = "",
+    val timerRunning: Boolean = false,
+    val elapsedSeconds: Long = 0,
+    val saving: Boolean = false,
+    val error: ReadingError? = null,
+) {
+    val isDone: Boolean get() = todayLog != null
+}
+
+@HiltViewModel
+class ReadingViewModel @Inject constructor(
+    private val readingRepository: ReadingRepository,
+    private val settingsRepository: SettingsRepository,
+    private val progressEventSink: ProgressEventSink,
+    private val planner: ReadingPlanner,
+    private val timeProvider: TimeProvider,
+) : ViewModel() {
+
+    private val today: LocalDate = timeProvider.today()
+    private val _state = MutableStateFlow(ReadingUiState())
+    val state: StateFlow<ReadingUiState> = _state.asStateFlow()
+
+    private var passageEdited = false
+    private var minutesEdited = false
+    private var timerJob: Job? = null
+
+    init {
+        viewModelScope.launch {
+            combine(
+                settingsRepository.observe(),
+                readingRepository.observeReadingDates(),
+                readingRepository.observeLog(today),
+            ) { settings, dates, log ->
+                suggestionFor(settings.readingPlan, dates) to log
+            }.collect { (suggestion, log) ->
+                _state.update { current ->
+                    val suggestedPassage = (suggestion as? PlanSuggestion.Read)?.passage?.label()
+                    current.copy(
+                        loading = false,
+                        suggestion = suggestion,
+                        todayLog = log,
+                        passage = if (!passageEdited && suggestedPassage != null) suggestedPassage else current.passage,
+                    )
+                }
+            }
+        }
+    }
+
+    /** El avance cuenta días con lectura desde el inicio del plan, sin contar hoy. */
+    private fun suggestionFor(plan: ReadingPlanConfig, dates: Set<LocalDate>): PlanSuggestion {
+        val completed = dates.count { date ->
+            date.isBefore(today) && (plan.startDate == null || !date.isBefore(plan.startDate))
+        }
+        return planner.suggestion(plan, completed)
+    }
+
+    fun onPassageChange(value: String) {
+        passageEdited = true
+        _state.update { it.copy(passage = value, error = null) }
+    }
+
+    fun onMinutesChange(value: String) {
+        minutesEdited = true
+        _state.update { it.copy(minutes = value.filter(Char::isDigit).take(3), error = null) }
+    }
+
+    fun onNoteChange(value: String) {
+        // Nota de una línea (sección 6).
+        _state.update { it.copy(note = value.replace('\n', ' ').take(NOTE_MAX_LENGTH)) }
+    }
+
+    fun toggleTimer() {
+        if (timerJob?.isActive == true) {
+            timerJob?.cancel()
+            _state.update { it.copy(timerRunning = false) }
+            return
+        }
+        _state.update { it.copy(timerRunning = true) }
+        timerJob = viewModelScope.launch {
+            while (isActive) {
+                delay(1_000)
+                _state.update { current ->
+                    val elapsed = current.elapsedSeconds + 1
+                    current.copy(
+                        elapsedSeconds = elapsed,
+                        minutes = if (minutesEdited) current.minutes else minutesFor(elapsed).toString(),
+                    )
+                }
+            }
+        }
+    }
+
+    fun markAsRead() {
+        val current = _state.value
+        if (current.saving || current.isDone) return
+        val passage = current.passage.trim()
+        val minutes = current.minutes.toIntOrNull()
+        val error = when {
+            passage.isEmpty() -> ReadingError.PASSAGE_REQUIRED
+            minutes == null || minutes !in 1..MAX_MINUTES -> ReadingError.MINUTES_INVALID
+            else -> null
+        }
+        if (error != null) {
+            _state.update { it.copy(error = error) }
+            return
+        }
+        timerJob?.cancel()
+        _state.update { it.copy(saving = true, timerRunning = false) }
+        viewModelScope.launch {
+            val note = current.note.trim().ifEmpty { null }
+            readingRepository.log(ReadingLog(date = today, passage = passage, minutes = minutes!!, note = note))
+            progressEventSink.emit(ProgressEvent.ReadingCompleted(date = today, minutes = minutes, hasNote = note != null))
+            _state.update { it.copy(saving = false) }
+        }
+    }
+
+    companion object {
+        const val NOTE_MAX_LENGTH = 140
+        const val MAX_MINUTES = 600
+
+        /** Minutos redondeados hacia arriba, al menos 1. */
+        fun minutesFor(elapsedSeconds: Long): Int = maxOf(1, ((elapsedSeconds + 59) / 60).toInt())
+    }
+}

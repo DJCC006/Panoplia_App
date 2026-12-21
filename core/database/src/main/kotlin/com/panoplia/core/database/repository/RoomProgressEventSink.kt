@@ -1,0 +1,36 @@
+package com.panoplia.core.database.repository
+
+import com.panoplia.core.database.dao.ProgressEventDao
+import com.panoplia.core.database.entity.ProgressEventEntity
+import com.panoplia.core.model.event.ProgressEvent
+import com.panoplia.core.model.event.ProgressEventSink
+import javax.inject.Inject
+
+/** Guarda cada evento de progreso en el registro (solo se agrega). */
+class RoomProgressEventSink @Inject constructor(
+    private val dao: ProgressEventDao,
+) : ProgressEventSink {
+
+    override suspend fun emit(event: ProgressEvent) {
+        dao.insert(event.toEntity(System.currentTimeMillis()))
+    }
+}
+
+internal object ProgressEventTypes {
+    const val READING_COMPLETED = "reading_completed"
+    const val REVIEW_GRADED = "review_graded"
+    const val VERSE_LEARNED = "verse_learned"
+    const val VERSE_MASTERED = "verse_mastered"
+    const val PRAYER_LOGGED = "prayer_logged"
+}
+
+internal fun ProgressEvent.toEntity(createdAt: Long): ProgressEventEntity {
+    val base = ProgressEventEntity(date = date.toEpochDay(), type = "", createdAtEpochMillis = createdAt)
+    return when (this) {
+        is ProgressEvent.ReadingCompleted -> base.copy(type = ProgressEventTypes.READING_COMPLETED, minutes = minutes, hasNote = hasNote)
+        is ProgressEvent.ReviewGraded -> base.copy(type = ProgressEventTypes.REVIEW_GRADED, verseId = verseId, grade = grade.name)
+        is ProgressEvent.VerseLearned -> base.copy(type = ProgressEventTypes.VERSE_LEARNED, verseId = verseId)
+        is ProgressEvent.VerseMastered -> base.copy(type = ProgressEventTypes.VERSE_MASTERED, verseId = verseId, armorPieceId = armorPieceId?.value)
+        is ProgressEvent.PrayerLogged -> base.copy(type = ProgressEventTypes.PRAYER_LOGGED, minutes = minutes)
+    }
+}

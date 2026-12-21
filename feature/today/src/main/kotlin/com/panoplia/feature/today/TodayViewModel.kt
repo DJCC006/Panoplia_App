@@ -2,6 +2,7 @@ package com.panoplia.feature.today
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.panoplia.domain.srs.NewVerseDecision
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -15,6 +16,18 @@ sealed interface TodayUiState {
         /** Misiones del MVP completadas (lectura y repaso; la oración llega en la Fase 2). */
         val completedMissions: Int
             get() = listOf(summary.readingDone, summary.dueReviews == 0).count { it }
+
+        /** Se ofrece un versículo nuevo solo si no se llegó a la meta y no hay exceso de repasos. */
+        val offerNewVerse: Boolean get() = summary.newVerseDecision == NewVerseDecision.ALLOWED
+
+        /** Lo que hace "Empezar sesión": el primer paso pendiente, o null si el día está completo. */
+        val nextAction: TodayAction?
+            get() = when {
+                !summary.readingDone -> TodayAction.READ
+                summary.dueReviews > 0 -> TodayAction.REVIEW
+                offerNewVerse -> TodayAction.LEARN_NEW
+                else -> null
+            }
     }
 }
 

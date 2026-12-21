@@ -16,6 +16,8 @@ data class Card(
     val easeFactor: Double = DEFAULT_EASE,
     val repetitions: Int = 0,
     val lapses: Int = 0,
+    /** Día en que terminó la sesión de aprendizaje (cuenta para la meta semanal). */
+    val learnedAt: LocalDate? = null,
 ) {
     companion object {
         const val DEFAULT_EASE = 2.5

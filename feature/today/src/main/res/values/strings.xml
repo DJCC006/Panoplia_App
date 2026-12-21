@@ -27,4 +27,10 @@
     <string name="today_state_pending">Pendiente</string>
     <string name="today_state_unavailable">No disponible todavía</string>
     <string name="today_start_session">Empezar sesión</string>
+    <string name="today_all_done">Todo listo por hoy</string>
+    <string name="today_weekly_goal_label">meta semanal</string>
+    <string name="today_mission_new_verse">Versículo nuevo (opcional)</string>
+    <string name="today_mission_new_verse_detail">Meta semanal: %1$d de %2$d</string>
+    <string name="today_state_optional">Opcional</string>
+    <string name="today_new_verse_paused">Versículos nuevos en pausa: ponte al día con los repasos.</string>
 </resources>

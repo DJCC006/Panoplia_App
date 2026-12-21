@@ -1,0 +1,49 @@
+package com.panoplia.core.database
+
+import androidx.room.testing.MigrationTestHelper
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class MigrationTest {
+
+    private val dbName = "migration-test.db"
+
+    @get:Rule
+    val helper = MigrationTestHelper(
+        InstrumentationRegistry.getInstrumentation(),
+        PanopliaDatabase::class.java,
+    )
+
+    @Test
+    fun migrate1To2_conservaLosDatos() {
+        helper.createDatabase(dbName, 1).apply {
+            execSQL("INSERT INTO verses (id, reference, text, version, category, armor_piece_id, created_at) VALUES (1, 'Juan 3:16', 'Porque de tal manera…', 'RVR1960', 'PROMISE', 'shield_of_faith', 0)")
+            execSQL("INSERT INTO cards (id, verse_id, stage, due_date, interval_days, ease_factor, repetitions, lapses) VALUES (1, 1, 'REVIEW', 20000, 3, 2.5, 1, 0)")
+            execSQL("INSERT INTO reading_logs (id, date, passage, minutes, note) VALUES (1, 20000, 'Juan 3', 10, NULL)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 2, true, *PanopliaMigrations.ALL)
+
+        db.query("SELECT verse_id, stage, learned_at FROM cards").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(1L, c.getLong(0))
+            assertEquals("REVIEW", c.getString(1))
+            assertTrue(c.isNull(2))
+        }
+        db.query("SELECT COUNT(*) FROM reading_logs").use { c ->
+            c.moveToFirst()
+            assertEquals(1, c.getInt(0))
+        }
+        db.query("SELECT COUNT(*) FROM settings").use { c ->
+            c.moveToFirst()
+            assertEquals(0, c.getInt(0))
+        }
+    }
+}

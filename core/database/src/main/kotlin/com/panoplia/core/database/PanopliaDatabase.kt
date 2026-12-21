@@ -1,20 +1,33 @@
 package com.panoplia.core.database
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
+import com.panoplia.core.database.dao.BackupDao
+import com.panoplia.core.database.dao.ProgressEventDao
 import com.panoplia.core.database.dao.ReadingLogDao
 import com.panoplia.core.database.dao.ReviewLogDao
+import com.panoplia.core.database.dao.SettingsDao
 import com.panoplia.core.database.dao.VerseDao
+import com.panoplia.core.database.dao.WeeklyGoalDao
 import com.panoplia.core.database.entity.CardEntity
+import com.panoplia.core.database.entity.ProgressEventEntity
 import com.panoplia.core.database.entity.ReadingLogEntity
 import com.panoplia.core.database.entity.ReviewLogEntity
+import com.panoplia.core.database.entity.SettingsEntity
 import com.panoplia.core.database.entity.VerseEntity
+import com.panoplia.core.database.entity.WeeklyGoalEntity
 
 /**
  * Base de datos local. Los esquemas se exportan a core/database/schemas en cada build:
- * súbelos al repositorio. Cada cambio de esquema sube la versión y agrega una Migration
- * en [PanopliaMigrations] (nunca fallbackToDestructiveMigration).
+ * súbelos al repositorio. Cada cambio de esquema sube la versión y agrega una migración:
+ * automática si Room puede deducirla, o manual en [PanopliaMigrations]. Nunca
+ * fallbackToDestructiveMigration.
+ *
+ * Historial:
+ * - v1: verses, cards, review_logs, reading_logs.
+ * - v2: cards.learned_at; settings, weekly_goals, progress_events (AutoMigration).
  */
 @Database(
     entities = [
@@ -22,22 +35,32 @@ import com.panoplia.core.database.entity.VerseEntity
         CardEntity::class,
         ReviewLogEntity::class,
         ReadingLogEntity::class,
+        SettingsEntity::class,
+        WeeklyGoalEntity::class,
+        ProgressEventEntity::class,
     ],
     version = PanopliaDatabase.VERSION,
     exportSchema = true,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+    ],
 )
 abstract class PanopliaDatabase : RoomDatabase() {
     abstract fun verseDao(): VerseDao
     abstract fun reviewLogDao(): ReviewLogDao
     abstract fun readingLogDao(): ReadingLogDao
+    abstract fun settingsDao(): SettingsDao
+    abstract fun weeklyGoalDao(): WeeklyGoalDao
+    abstract fun progressEventDao(): ProgressEventDao
+    abstract fun backupDao(): BackupDao
 
     companion object {
-        const val VERSION = 1
+        const val VERSION = 2
         const val NAME = "panoplia.db"
     }
 }
 
 object PanopliaMigrations {
-    /** Migraciones manuales en orden. Vacío mientras la versión sea 1. */
+    /** Migraciones manuales en orden (las automáticas se declaran en @Database). */
     val ALL: Array<Migration> = emptyArray()
 }

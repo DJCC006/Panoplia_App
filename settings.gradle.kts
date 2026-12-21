@@ -22,8 +22,10 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 include(
     ":core:model",
     ":core:common",
+    ":core:testing",
     ":domain:srs",
     ":domain:progression",
+    ":domain:reading",
     ":tests:architecture",
 )
 

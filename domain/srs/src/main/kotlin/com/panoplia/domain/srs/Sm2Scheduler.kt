@@ -12,7 +12,8 @@ import kotlin.math.roundToInt
  * SM-2 simplificado (sección 5):
  * - "Otra vez" reinicia el intervalo a [Sm2Config.againIntervalDays] y baja la facilidad.
  * - "Difícil", "Bien" y "Fácil" multiplican el intervalo (por 1.2, por la facilidad de la
- *   tarjeta y por facilidad × bonus, respectivamente). Siempre crece al menos un día.
+ *   tarjeta y por facilidad × bonus, respectivamente). Siempre crece al menos un día y se
+ *   garantiza Difícil < Bien < Fácil, para que cada botón signifique algo distinto.
  * - Con un intervalo de [Sm2Config.masteredIntervalDays] o más, la tarjeta queda Dominada.
  */
 class Sm2Scheduler(private val config: Sm2Config = Sm2Config()) : Scheduler {
@@ -45,22 +46,19 @@ class Sm2Scheduler(private val config: Sm2Config = Sm2Config()) : Scheduler {
                 lapses = card.lapses + 1,
             )
             Grade.HARD -> card.copy(
-                intervalDays = grow(base, config.hardMultiplier),
+                intervalDays = intervals(base, ease).hard,
                 easeFactor = clampEase(ease - config.hardEasePenalty),
                 repetitions = card.repetitions + 1,
             )
             Grade.GOOD -> card.copy(
-                intervalDays = grow(base, ease),
+                intervalDays = intervals(base, ease).good,
                 repetitions = card.repetitions + 1,
             )
-            Grade.EASY -> {
-                val newEase = clampEase(ease + config.easyEaseBonus)
-                card.copy(
-                    intervalDays = grow(base, newEase * config.easyBonus),
-                    easeFactor = newEase,
-                    repetitions = card.repetitions + 1,
-                )
-            }
+            Grade.EASY -> card.copy(
+                intervalDays = intervals(base, ease).easy,
+                easeFactor = clampEase(ease + config.easyEaseBonus),
+                repetitions = card.repetitions + 1,
+            )
         }
         return next.copy(
             stage = stageFor(next.intervalDays),
@@ -68,9 +66,19 @@ class Sm2Scheduler(private val config: Sm2Config = Sm2Config()) : Scheduler {
         )
     }
 
-    private fun grow(base: Int, multiplier: Double): Int {
-        val grown = max(base + 1, (base * multiplier).roundToInt())
-        return min(grown, config.maxIntervalDays)
+    private data class Intervals(val hard: Int, val good: Int, val easy: Int)
+
+    /**
+     * Intervalos de Difícil, Bien y Fácil. Siempre Difícil < Bien < Fácil (cada uno al menos un
+     * día más que el anterior), salvo cuando todos llegan al máximo configurado.
+     */
+    private fun intervals(base: Int, ease: Double): Intervals {
+        val hard = max(base + 1, (base * config.hardMultiplier).roundToInt())
+        val good = max(hard + 1, (base * ease).roundToInt())
+        val easyEase = clampEase(ease + config.easyEaseBonus)
+        val easy = max(good + 1, (base * easyEase * config.easyBonus).roundToInt())
+        val cap = config.maxIntervalDays
+        return Intervals(min(hard, cap), min(good, cap), min(easy, cap))
     }
 
     private fun clampEase(value: Double): Double = value.coerceIn(config.minEase, config.maxEase)

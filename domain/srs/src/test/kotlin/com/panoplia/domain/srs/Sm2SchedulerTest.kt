@@ -115,6 +115,27 @@ class Sm2SchedulerTest {
     }
 
     @Test
+    fun `los intervalos crecen estrictamente de dificil a bien a facil`() {
+        for (interval in listOf(1, 2, 3, 5, 8, 13, 40)) {
+            for (ease in listOf(1.3, 1.8, 2.5, 3.5)) {
+                val card = reviewCard(interval = interval, ease = ease)
+                val hard = scheduler.review(card, Grade.HARD, today).intervalDays
+                val good = scheduler.review(card, Grade.GOOD, today).intervalDays
+                val easy = scheduler.review(card, Grade.EASY, today).intervalDays
+                assertTrue("intervalo $interval, facilidad $ease: $hard < $good < $easy", hard < good && good < easy)
+            }
+        }
+    }
+
+    @Test
+    fun `tras el aprendizaje facil da mas dias que bien`() {
+        val learned = scheduler.completeLearning(Card(verseId = 1), today)
+        assertEquals(2, scheduler.review(learned, Grade.HARD, today).intervalDays)
+        assertEquals(3, scheduler.review(learned, Grade.GOOD, today).intervalDays)
+        assertEquals(4, scheduler.review(learned, Grade.EASY, today).intervalDays)
+    }
+
+    @Test
     fun `primer repaso tras el aprendizaje con bien da tres dias`() {
         val learned = scheduler.completeLearning(Card(verseId = 1), today)
         val result = scheduler.review(learned, Grade.GOOD, today.plusDays(1))

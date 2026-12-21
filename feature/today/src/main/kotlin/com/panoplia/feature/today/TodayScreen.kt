@@ -27,29 +27,44 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.compose.composable
+import com.panoplia.domain.srs.NewVerseDecision
 import com.panoplia.core.ui.component.MissionCard
 import com.panoplia.core.ui.component.StatPill
+import com.panoplia.core.ui.component.formatDate
 import com.panoplia.core.ui.theme.PanopliaTheme
 import com.panoplia.core.ui.theme.PanopliaVisualStyle
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-/** Punto de entrada de la feature para la navegación de :app. */
-@Composable
-fun TodayRoute(
-    onStartSession: () -> Unit,
+const val TODAY_ROUTE = "today"
+
+/** :app decide a dónde lleva cada acción; la feature no conoce las otras pantallas. */
+fun NavGraphBuilder.todayScreen(
     onOpenReading: () -> Unit,
     onOpenReview: () -> Unit,
+    onLearnNew: () -> Unit,
+) {
+    composable(TODAY_ROUTE) {
+        TodayRoute(onOpenReading = onOpenReading, onOpenReview = onOpenReview, onLearnNew = onLearnNew)
+    }
+}
+
+@Composable
+fun TodayRoute(
+    onOpenReading: () -> Unit,
+    onOpenReview: () -> Unit,
+    onLearnNew: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TodayViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     TodayScreen(
         state = state,
-        onStartSession = onStartSession,
         onOpenReading = onOpenReading,
         onOpenReview = onOpenReview,
+        onLearnNew = onLearnNew,
         modifier = modifier,
     )
 }
@@ -57,25 +72,25 @@ fun TodayRoute(
 @Composable
 fun TodayScreen(
     state: TodayUiState,
-    onStartSession: () -> Unit,
     onOpenReading: () -> Unit,
     onOpenReview: () -> Unit,
+    onLearnNew: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (state) {
         TodayUiState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
-        is TodayUiState.Ready -> TodayContent(state, onStartSession, onOpenReading, onOpenReview, modifier)
+        is TodayUiState.Ready -> TodayContent(state, onOpenReading, onOpenReview, onLearnNew, modifier)
     }
 }
 
 @Composable
 private fun TodayContent(
     state: TodayUiState.Ready,
-    onStartSession: () -> Unit,
     onOpenReading: () -> Unit,
     onOpenReview: () -> Unit,
+    onLearnNew: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val summary = state.summary
@@ -95,7 +110,7 @@ private fun TodayContent(
             modifier = Modifier.semantics { heading() },
         )
         Text(
-            text = summary.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)),
+            text = formatDate(summary.date, FormatStyle.FULL),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -112,6 +127,11 @@ private fun TodayContent(
             StatPill(
                 value = "${state.completedMissions}/$MVP_MISSIONS",
                 label = stringResource(R.string.today_missions_label),
+                modifier = Modifier.weight(1f),
+            )
+            StatPill(
+                value = "${summary.weeklyLearned}/${summary.weeklyTarget}",
+                label = stringResource(R.string.today_weekly_goal_label),
                 modifier = Modifier.weight(1f),
             )
         }
@@ -159,12 +179,37 @@ private fun TodayContent(
             enabled = false,
         )
 
+        if (state.offerNewVerse) {
+            MissionCard(
+                title = stringResource(R.string.today_mission_new_verse),
+                detail = stringResource(R.string.today_mission_new_verse_detail, summary.weeklyLearned, summary.weeklyTarget),
+                done = false,
+                stateDescription = stringResource(R.string.today_state_optional),
+                onClick = onLearnNew,
+            )
+        } else if (summary.newVerseDecision == NewVerseDecision.TOO_MANY_PENDING_REVIEWS) {
+            Text(
+                text = stringResource(R.string.today_new_verse_paused),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
         Spacer(Modifier.height(8.dp))
+        val next = state.nextAction
         Button(
-            onClick = onStartSession,
+            onClick = {
+                when (next) {
+                    TodayAction.READ -> onOpenReading()
+                    TodayAction.REVIEW -> onOpenReview()
+                    TodayAction.LEARN_NEW -> onLearnNew()
+                    null -> Unit
+                }
+            },
+            enabled = next != null,
             modifier = Modifier.fillMaxWidth().height(52.dp),
         ) {
-            Text(stringResource(R.string.today_start_session))
+            Text(stringResource(if (next == null) R.string.today_all_done else R.string.today_start_session))
         }
     }
 }

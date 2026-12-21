@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Acciones comunes -->
+    <string name="memorization_action_back">Volver</string>
+    <string name="memorization_action_cancel">Cancelar</string>
+    <string name="memorization_action_continue">Continuar</string>
+    <string name="memorization_action_check">Comprobar</string>
+    <string name="memorization_action_done">Listo</string>
+
+    <!-- Categorías -->
+    <string name="category_truth">Verdad</string>
+    <string name="category_righteousness">Justicia</string>
+    <string name="category_peace">Paz</string>
+    <string name="category_promise">Promesa</string>
+    <string name="category_identity">Identidad</string>
+    <string name="category_hope">Esperanza</string>
+    <string name="category_prayer">Oración</string>
+    <string name="category_other">Otra</string>
+
+    <!-- Etapas -->
+    <string name="stage_new">Nuevo</string>
+    <string name="stage_learning">Aprendiendo</string>
+    <string name="stage_review">En repaso</string>
+    <string name="stage_mastered">Dominado</string>
+
+    <!-- Calificaciones -->
+    <string name="grade_again">Otra vez</string>
+    <string name="grade_hard">Difícil</string>
+    <string name="grade_good">Bien</string>
+    <string name="grade_easy">Fácil</string>
+
+    <string name="next_review_today">Repaso hoy</string>
+    <string name="next_review_tomorrow">Repaso mañana</string>
+    <plurals name="next_review_in_days">
+        <item quantity="one">Repaso en %1$d día</item>
+        <item quantity="other">Repaso en %1$d días</item>
+    </plurals>
+    <plurals name="interval_days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+
+    <!-- Comparación -->
+    <string name="comparison_accuracy">Precisión: %1$d %%</string>
+    <string name="comparison_extra_words">Palabras de más: %1$s</string>
+    <string name="comparison_legend">Tachado: faltó o estaba mal. Subrayado: pequeño error de escritura.</string>
+
+    <!-- Biblioteca -->
+    <string name="library_title">Memorizar</string>
+    <string name="library_add">Añadir</string>
+    <string name="library_empty">Aún no tienes versículos. Añade el primero y haz su sesión de aprendizaje.</string>
+    <string name="library_verses_heading">Biblioteca</string>
+    <string name="library_review_none">Al día: no hay repasos pendientes</string>
+    <plurals name="library_review_due">
+        <item quantity="one">%1$d versículo por repasar</item>
+        <item quantity="other">%1$d versículos por repasar</item>
+    </plurals>
+    <string name="library_review_start">Repasar ahora</string>
+    <string name="weekly_goal_progress">Meta semanal: %1$d de %2$d versículos nuevos</string>
+    <string name="weekly_goal_allowed">Puedes aprender un versículo nuevo.</string>
+    <string name="weekly_goal_reached">Meta cumplida esta semana. Aprender más es opcional.</string>
+    <string name="weekly_goal_paused">Tienes más de 20 repasos pendientes: ponte al día antes de aprender versículos nuevos.</string>
+    <string name="library_learn">Aprender</string>
+    <string name="library_continue_learning">Continuar aprendizaje</string>
+    <string name="library_learn_paused">En pausa: muchos repasos</string>
+
+    <!-- Editor -->
+    <string name="editor_title_new">Nuevo versículo</string>
+    <string name="editor_title_edit">Editar versículo</string>
+    <string name="editor_subtitle">Escribe o pega el texto de tu Biblia.</string>
+    <string name="editor_reference">Referencia</string>
+    <string name="editor_reference_placeholder">Filipenses 4:13</string>
+    <string name="editor_text">Texto</string>
+    <string name="editor_version">Versión</string>
+    <string name="editor_category">Categoría</string>
+    <string name="editor_required">Obligatorio</string>
+    <string name="editor_save">Guardar</string>
+    <string name="editor_delete">Eliminar versículo</string>
+    <string name="editor_delete_title">¿Eliminar versículo?</string>
+    <string name="editor_delete_message">Se borrarán el versículo y todo su historial de repasos. No se puede deshacer.</string>
+    <string name="editor_delete_confirm">Eliminar</string>
+
+    <!-- Aprendizaje -->
+    <string name="learn_not_found">No se encontró el versículo.</string>
+    <string name="learn_exit">Salir (podrás continuar después)</string>
+    <string name="learn_step_counter">Paso %1$d de %2$d · %3$s</string>
+    <string name="learn_step_read">Leer en voz alta</string>
+    <string name="learn_step_cloze25">Completar (25 %)</string>
+    <string name="learn_step_cloze50">Completar (50 %)</string>
+    <string name="learn_step_first_letters">Primeras letras</string>
+    <string name="learn_step_write">Escribir de memoria</string>
+    <string name="learn_read_instructions">Lee en voz alta el versículo y su referencia.</string>
+    <string name="learn_read_count">Lecturas: %1$d de %2$d</string>
+    <string name="learn_read_done">Lo leí en voz alta</string>
+    <string name="learn_cloze_instructions">Completa las palabras que faltan.</string>
+    <string name="learn_cloze_blank">Palabra %1$d</string>
+    <string name="learn_cloze_correct">Correcto</string>
+    <string name="learn_cloze_answer">Era: %1$s</string>
+    <string name="learn_first_letters_instructions">Recita el versículo completo viendo solo la primera letra de cada palabra.</string>
+    <string name="learn_show_text">Ver texto</string>
+    <string name="learn_hide_text">Ocultar texto</string>
+    <string name="learn_write_instructions">Escribe el versículo entero de memoria.</string>
+    <string name="learn_write_label">Versículo</string>
+    <string name="learn_write_passed">¡Muy bien!</string>
+    <string name="learn_write_failed">Casi: revisa las palabras marcadas.</string>
+    <string name="learn_write_retry">Reintentar</string>
+    <string name="learn_finish">Terminar</string>
+    <string name="learn_finished_title">¡Versículo aprendido!</string>
+    <string name="learn_finished_next">Primer repaso: %1$s</string>
+    <string name="learn_finished_practice">Práctica terminada. Su repaso sigue programado.</string>
+
+    <!-- Repaso -->
+    <string name="review_title">Repaso</string>
+    <string name="review_exit">Salir del repaso</string>
+    <string name="review_counter">%1$d de %2$d</string>
+    <string name="review_prompt_text">Recuerda el versículo. Puedes escribirlo o decirlo en voz alta.</string>
+    <string name="review_prompt_reference">¿Qué referencia tiene este versículo?</string>
+    <string name="review_answer_label">Tu respuesta (opcional)</string>
+    <string name="review_hint">Pista</string>
+    <string name="review_reveal">Mostrar respuesta</string>
+    <string name="review_grade_question">¿Cómo lo recordaste?</string>
+    <string name="review_nothing_due">No hay repasos pendientes hoy.</string>
+    <string name="review_done_title">Repaso terminado</string>
+    <plurals name="review_done_count">
+        <item quantity="one">Repasaste %1$d versículo</item>
+        <item quantity="other">Repasaste %1$d versículos</item>
+    </plurals>
+    <plurals name="review_mastered">
+        <item quantity="one">%1$d versículo dominado</item>
+        <item quantity="other">%1$d versículos dominados</item>
+    </plurals>
+</resources>

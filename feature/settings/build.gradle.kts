@@ -5,3 +5,9 @@ plugins {
 android {
     namespace = "com.panoplia.feature.settings"
 }
+
+dependencies {
+    implementation(projects.domain.reading)
+    implementation(projects.domain.srs)
+    implementation(libs.androidx.activity.compose)
+}

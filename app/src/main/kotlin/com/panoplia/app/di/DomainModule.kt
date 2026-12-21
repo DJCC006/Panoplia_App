@@ -6,11 +6,13 @@ import com.panoplia.core.common.SystemTimeProvider
 import com.panoplia.core.common.TimeProvider
 import com.panoplia.domain.progression.StreakCalculator
 import com.panoplia.domain.progression.StreakConfig
+import com.panoplia.domain.reading.ReadingPlanner
 import com.panoplia.domain.srs.NewVersePolicy
 import com.panoplia.domain.srs.NewVersePolicyConfig
 import com.panoplia.domain.srs.Scheduler
 import com.panoplia.domain.srs.Sm2Config
 import com.panoplia.domain.srs.Sm2Scheduler
+import com.panoplia.domain.srs.recall.LearningConfig
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -36,6 +38,13 @@ object DomainModule {
     @Provides
     @Singleton
     fun provideStreakCalculator(): StreakCalculator = StreakCalculator(StreakConfig())
+
+    @Provides
+    @Singleton
+    fun provideReadingPlanner(): ReadingPlanner = ReadingPlanner(oneYearDays = 365)
+
+    @Provides
+    fun provideLearningConfig(): LearningConfig = LearningConfig()
 }
 
 @Module

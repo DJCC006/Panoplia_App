@@ -154,6 +154,25 @@ class ModuleDependencyRulesTest {
         assertNoViolations("Módulos sin declarar en settings.gradle.kts", missing)
     }
 
+    @Test
+    fun `ningun recurso se define con el mismo nombre en dos modulos`() {
+        // Al fusionar recursos en :app, un nombre repetido hace que un módulo pise el texto
+        // del otro sin aviso. Cada módulo usa su propio prefijo (por ejemplo, settings_action_back).
+        val resourceRegex = Regex("""<(string|plurals|string-array|color|dimen|style)\s+name="([^"]+)"""")
+        val owners = mutableMapOf<String, MutableSet<String>>()
+        modules.forEach { module ->
+            File(module.dir, "src/main/res").walkTopDown()
+                .filter { it.isFile && it.extension == "xml" && it.parentFile.name.startsWith("values") }
+                .forEach { file ->
+                    resourceRegex.findAll(file.readText()).forEach { m ->
+                        owners.getOrPut("${m.groupValues[1]}/${m.groupValues[2]}") { mutableSetOf() } += module.path
+                    }
+                }
+        }
+        val violations = owners.filter { it.value.size > 1 }.map { (name, mods) -> "$name en ${mods.sorted().joinToString()}" }
+        assertNoViolations("Recursos con el mismo nombre en varios módulos", violations)
+    }
+
     private fun assertNoViolations(rule: String, violations: List<String>) {
         if (violations.isNotEmpty()) {
             fail("$rule:\n" + violations.joinToString("\n") { "  - $it" })

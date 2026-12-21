@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Idioma de los textos de la app. Las fechas se formatean con él para que no se mezclen
+         idiomas si el teléfono está en otro. Cada traducción futura define el suyo. -->
+    <string name="core_ui_locale_tag" translatable="false">es</string>
+</resources>
