@@ -1,0 +1,200 @@
+package com.panoplia.feature.today
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.panoplia.core.ui.component.MissionCard
+import com.panoplia.core.ui.component.StatPill
+import com.panoplia.core.ui.theme.PanopliaTheme
+import com.panoplia.core.ui.theme.PanopliaVisualStyle
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+
+/** Punto de entrada de la feature para la navegación de :app. */
+@Composable
+fun TodayRoute(
+    onStartSession: () -> Unit,
+    onOpenReading: () -> Unit,
+    onOpenReview: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: TodayViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    TodayScreen(
+        state = state,
+        onStartSession = onStartSession,
+        onOpenReading = onOpenReading,
+        onOpenReview = onOpenReview,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun TodayScreen(
+    state: TodayUiState,
+    onStartSession: () -> Unit,
+    onOpenReading: () -> Unit,
+    onOpenReview: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    when (state) {
+        TodayUiState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        is TodayUiState.Ready -> TodayContent(state, onStartSession, onOpenReading, onOpenReview, modifier)
+    }
+}
+
+@Composable
+private fun TodayContent(
+    state: TodayUiState.Ready,
+    onStartSession: () -> Unit,
+    onOpenReading: () -> Unit,
+    onOpenReview: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val summary = state.summary
+    val doneLabel = stringResource(R.string.today_state_done)
+    val pendingLabel = stringResource(R.string.today_state_pending)
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.today_title),
+            style = MaterialTheme.typography.headlineLarge,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            text = summary.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            StatPill(
+                value = summary.streakDays.toString(),
+                label = pluralStringResource(R.plurals.today_streak_label, summary.streakDays),
+                modifier = Modifier.weight(1f),
+            )
+            StatPill(
+                value = "${state.completedMissions}/$MVP_MISSIONS",
+                label = stringResource(R.string.today_missions_label),
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        if (summary.streakAtRisk) {
+            Text(
+                text = stringResource(R.string.today_streak_at_risk),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+
+        Text(
+            text = stringResource(R.string.today_missions_heading),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+        )
+
+        MissionCard(
+            title = stringResource(R.string.today_mission_read),
+            detail = summary.readingPassage
+                ?.let { stringResource(R.string.today_mission_read_done, it) }
+                ?: stringResource(R.string.today_mission_read_pending),
+            done = summary.readingDone,
+            stateDescription = if (summary.readingDone) doneLabel else pendingLabel,
+            onClick = onOpenReading,
+        )
+        MissionCard(
+            title = stringResource(R.string.today_mission_review),
+            detail = if (summary.dueReviews == 0) {
+                stringResource(R.string.today_mission_review_done)
+            } else {
+                pluralStringResource(R.plurals.today_mission_review_pending, summary.dueReviews, summary.dueReviews)
+            },
+            done = summary.dueReviews == 0,
+            stateDescription = if (summary.dueReviews == 0) doneLabel else pendingLabel,
+            onClick = onOpenReview,
+        )
+        MissionCard(
+            title = stringResource(R.string.today_mission_pray),
+            detail = stringResource(R.string.today_mission_pray_soon),
+            done = false,
+            stateDescription = stringResource(R.string.today_state_unavailable),
+            onClick = {},
+            enabled = false,
+        )
+
+        Spacer(Modifier.height(8.dp))
+        Button(
+            onClick = onStartSession,
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+        ) {
+            Text(stringResource(R.string.today_start_session))
+        }
+    }
+}
+
+/** Lectura y repaso. La oración se suma en la Fase 2. */
+private const val MVP_MISSIONS = 2
+
+private fun previewState(readingDone: Boolean, due: Int, streak: Int) = TodayUiState.Ready(
+    TodaySummary(
+        date = LocalDate.of(2026, 12, 20),
+        readingDone = readingDone,
+        readingPassage = if (readingDone) "Efesios 6:10-18" else null,
+        dueReviews = due,
+        streakDays = streak,
+        streakAtRisk = !readingDone && streak > 0,
+    ),
+)
+
+@Preview(name = "Hoy - pendiente", showBackground = true)
+@Composable
+private fun TodayPendingPreview() {
+    PanopliaTheme(darkTheme = false) {
+        TodayScreen(previewState(readingDone = false, due = 4, streak = 6), {}, {}, {})
+    }
+}
+
+@Preview(name = "Hoy - completado (Solo Leveling)", showBackground = true)
+@Composable
+private fun TodayDonePreview() {
+    PanopliaTheme(style = PanopliaVisualStyle.SOLO_LEVELING) {
+        TodayScreen(previewState(readingDone = true, due = 0, streak = 7), {}, {}, {})
+    }
+}

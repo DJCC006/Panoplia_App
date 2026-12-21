@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_title">Hoy</string>
+    <string name="today_missions_heading">Misiones del día</string>
+    <string name="today_missions_label">misiones</string>
+    <plurals name="today_streak_label">
+        <item quantity="one">día de racha</item>
+        <item quantity="other">días de racha</item>
+    </plurals>
+    <string name="today_streak_at_risk">Lee hoy para mantener tu racha.</string>
+
+    <string name="today_mission_read">Leer</string>
+    <string name="today_mission_read_pending">Pasaje del día pendiente</string>
+    <string name="today_mission_read_done">Leído: %1$s</string>
+
+    <string name="today_mission_review">Repasar</string>
+    <string name="today_mission_review_done">Al día: no hay repasos pendientes</string>
+    <plurals name="today_mission_review_pending">
+        <item quantity="one">%1$d versículo por repasar</item>
+        <item quantity="other">%1$d versículos por repasar</item>
+    </plurals>
+
+    <string name="today_mission_pray">Orar</string>
+    <string name="today_mission_pray_soon">Disponible en la Fase 2</string>
+
+    <string name="today_state_done">Hecho</string>
+    <string name="today_state_pending">Pendiente</string>
+    <string name="today_state_unavailable">No disponible todavía</string>
+    <string name="today_start_session">Empezar sesión</string>
+</resources>
