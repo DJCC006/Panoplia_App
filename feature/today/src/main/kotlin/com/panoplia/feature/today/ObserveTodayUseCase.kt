@@ -4,8 +4,10 @@ import com.panoplia.core.common.TimeProvider
 import com.panoplia.core.model.repository.ReadingRepository
 import com.panoplia.domain.progression.StreakCalculator
 import com.panoplia.domain.srs.ObserveWeeklyGoalStatus
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import javax.inject.Inject
 
 /** Combina lectura, racha, repasos pendientes y meta semanal en el resumen del día. */
@@ -15,9 +17,9 @@ class ObserveTodayUseCase @Inject constructor(
     private val streakCalculator: StreakCalculator,
     private val timeProvider: TimeProvider,
 ) {
-    operator fun invoke(): Flow<TodaySummary> {
-        val today = timeProvider.today()
-        return combine(
+    @OptIn(ExperimentalCoroutinesApi::class)
+    operator fun invoke(): Flow<TodaySummary> = timeProvider.observeToday().flatMapLatest { today ->
+        combine(
             readingRepository.observeLog(today),
             readingRepository.observeReadingDates(),
             observeWeeklyGoalStatus(),

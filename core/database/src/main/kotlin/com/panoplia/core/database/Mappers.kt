@@ -15,11 +15,13 @@ import com.panoplia.core.model.ReadingLog
 import com.panoplia.core.model.ReadingPlanConfig
 import com.panoplia.core.model.ReadingPlanType
 import com.panoplia.core.model.RecallMode
+import com.panoplia.core.model.ReminderConfig
 import com.panoplia.core.model.ReviewLog
 import com.panoplia.core.model.Verse
 import com.panoplia.core.model.VerseCategory
 import com.panoplia.core.model.VerseWithCard
 import java.time.LocalDate
+import java.time.LocalTime
 
 internal fun VerseEntity.toModel() = Verse(
     id = id,
@@ -109,6 +111,12 @@ internal fun SettingsEntity.toModel() = AppSettings(
     ),
     weeklyGoalDefault = weeklyGoalDefault,
     onboardingCompleted = onboardingCompleted,
+    reminder = ReminderConfig(
+        enabled = reminderEnabled,
+        // Un respaldo editado a mano podría traer un valor fuera de rango.
+        time = LocalTime.MIN.plusMinutes(reminderMinuteOfDay.coerceIn(0, 24 * 60 - 1).toLong()),
+        habit = reminderHabit,
+    ),
 )
 
 internal fun AppSettings.toEntity() = SettingsEntity(
@@ -118,6 +126,9 @@ internal fun AppSettings.toEntity() = SettingsEntity(
     planStartEpochDay = readingPlan.startDate?.toEpochDay(),
     weeklyGoalDefault = weeklyGoalDefault,
     onboardingCompleted = onboardingCompleted,
+    reminderEnabled = reminder.enabled,
+    reminderMinuteOfDay = reminder.time.hour * 60 + reminder.time.minute,
+    reminderHabit = reminder.habit,
 )
 
 internal inline fun <reified E : Enum<E>> enumValueOrDefault(name: String, default: E): E =

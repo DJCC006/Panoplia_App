@@ -35,7 +35,9 @@ class ReadingViewModelTest {
     private val settings = FakeSettingsRepository()
     private val sink = FakeProgressEventSink()
 
-    private fun viewModel() = ReadingViewModel(reading, settings, sink, ReadingPlanner(), FixedTimeProvider(today))
+    private val time = FixedTimeProvider(today)
+
+    private fun viewModel() = ReadingViewModel(reading, settings, sink, ReadingPlanner(), time)
 
     @Test
     fun `sugiere el pasaje del plan segun los dias leidos desde el inicio`() = runTest(mainRule.dispatcher) {
@@ -111,6 +113,37 @@ class ReadingViewModelTest {
         runCurrent()
         assertNull(reading.logs.value.single().note)
         assertEquals(false, (sink.events.single() as ProgressEvent.ReadingCompleted).hasNote)
+    }
+
+    @Test
+    fun `al pasar la medianoche con la lectura hecha el formulario queda limpio`() = runTest(mainRule.dispatcher) {
+        settings.state.value = AppSettings(readingPlan = ReadingPlanConfig(ReadingPlanType.BOOK, bookId = 49, startDate = today))
+        val vm = viewModel()
+        runCurrent()
+        vm.onMinutesChange("5")
+        vm.onNoteChange("nota")
+        vm.markAsRead()
+        runCurrent()
+        time.date = today.plusDays(1)
+        runCurrent()
+        assertEquals(false, vm.state.value.isDone)
+        assertEquals("Efesios 2", vm.state.value.passage)
+        assertEquals("", vm.state.value.minutes)
+        assertEquals("", vm.state.value.note)
+    }
+
+    @Test
+    fun `al pasar la medianoche a mitad de la lectura se conserva lo escrito y cuenta para hoy`() = runTest(mainRule.dispatcher) {
+        val vm = viewModel()
+        runCurrent()
+        vm.onPassageChange("Salmo 23")
+        vm.onMinutesChange("9")
+        time.date = today.plusDays(1)
+        runCurrent()
+        vm.markAsRead()
+        runCurrent()
+        assertEquals("Salmo 23", reading.logs.value.single().passage)
+        assertEquals(today.plusDays(1), reading.logs.value.single().date)
     }
 
     @Test

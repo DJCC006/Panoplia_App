@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notifications_channel_reminder">Recordatorio diario</string>
+    <string name="notifications_reminder_title">Tu momento de hoy</string>
+    <!-- 1: hábito escrito por el usuario; 2: lo que falta -->
+    <string name="notifications_reminder_with_habit">%1$s: %2$s</string>
+    <string name="notifications_reminder_reading">te espera la lectura de hoy.</string>
+    <plurals name="notifications_reminder_reviews">
+        <item quantity="one">tienes %1$d repaso pendiente.</item>
+        <item quantity="other">tienes %1$d repasos pendientes.</item>
+    </plurals>
+    <plurals name="notifications_reminder_reading_and_reviews">
+        <item quantity="one">te esperan la lectura de hoy y %1$d repaso.</item>
+        <item quantity="other">te esperan la lectura de hoy y %1$d repasos.</item>
+    </plurals>
+</resources>

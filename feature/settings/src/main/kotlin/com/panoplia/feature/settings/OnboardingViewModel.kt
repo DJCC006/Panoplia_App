@@ -39,7 +39,7 @@ class OnboardingViewModel @Inject constructor(
     private val timeProvider: TimeProvider,
 ) : ViewModel() {
 
-    private val today = timeProvider.today()
+    private val today get() = timeProvider.today()
     private val _state = MutableStateFlow(OnboardingUiState(plan = ReadingPlanConfig(startDate = today)))
     val state: StateFlow<OnboardingUiState> = _state.asStateFlow()
 

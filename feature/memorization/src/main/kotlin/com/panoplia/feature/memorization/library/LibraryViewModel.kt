@@ -35,12 +35,11 @@ class LibraryViewModel @Inject constructor(
     timeProvider: TimeProvider,
 ) : ViewModel() {
 
-    private val today = timeProvider.today()
-
     val state: StateFlow<LibraryUiState> = combine(
         verseRepository.observeVersesWithCards(),
         observeWeeklyGoalStatus(),
-    ) { verses, status ->
+        timeProvider.observeToday(),
+    ) { verses, status, today ->
         LibraryUiState.Ready(today = today, verses = sortForLibrary(verses, today), weeklyStatus = status)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryUiState.Loading)
 

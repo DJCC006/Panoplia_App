@@ -61,6 +61,7 @@ internal data class ReadingLogDto(
 internal data class SettingsDto(
     val bibleVersion: String, val planType: String, val planBookId: Int? = null,
     val planStartEpochDay: Long? = null, val weeklyGoalDefault: Int, val onboardingCompleted: Boolean,
+    val reminderEnabled: Boolean = false, val reminderMinuteOfDay: Int = SettingsEntity.DEFAULT_REMINDER_MINUTE, val reminderHabit: String = "",
 )
 
 @Serializable
@@ -84,10 +85,14 @@ internal fun ReviewLogDto.toEntity() = ReviewLogEntity(id, cardId, reviewedAt, g
 internal fun ReadingLogEntity.toDto() = ReadingLogDto(id, epochDay, passage, minutes, note)
 internal fun ReadingLogDto.toEntity() = ReadingLogEntity(id, epochDay, passage, minutes, note)
 
-internal fun SettingsEntity.toDto() = SettingsDto(bibleVersion, planType, planBookId, planStartEpochDay, weeklyGoalDefault, onboardingCompleted)
+internal fun SettingsEntity.toDto() = SettingsDto(
+    bibleVersion, planType, planBookId, planStartEpochDay, weeklyGoalDefault, onboardingCompleted,
+    reminderEnabled, reminderMinuteOfDay, reminderHabit,
+)
 internal fun SettingsDto.toEntity() = SettingsEntity(
     bibleVersion = bibleVersion, planType = planType, planBookId = planBookId,
     planStartEpochDay = planStartEpochDay, weeklyGoalDefault = weeklyGoalDefault, onboardingCompleted = onboardingCompleted,
+    reminderEnabled = reminderEnabled, reminderMinuteOfDay = reminderMinuteOfDay, reminderHabit = reminderHabit,
 )
 
 internal fun WeeklyGoalEntity.toDto() = WeeklyGoalDto(weekStartEpochDay, target, serviceActionDone)

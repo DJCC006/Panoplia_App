@@ -89,6 +89,18 @@ class TodayViewModelTest {
         }
     }
 
+    @Test
+    fun `al pasar la medianoche empieza un dia nuevo`() = runTest {
+        reading.log(ReadingLog(date = today, passage = "Juan 2", minutes = 8))
+        viewModel().uiState.test {
+            assertTrue(awaitReadyState().summary.readingDone)
+            time.date = today.plusDays(1)
+            val state = awaitReadyState { it.summary.date == today.plusDays(1) }
+            assertFalse(state.summary.readingDone)
+            assertTrue(state.summary.streakAtRisk)
+        }
+    }
+
     private suspend fun ReceiveTurbine<TodayUiState>.awaitReadyState(
         predicate: (TodayUiState.Ready) -> Boolean = { true },
     ): TodayUiState.Ready {

@@ -16,6 +16,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.time.LocalDate
+import java.time.LocalTime
 
 class SettingsTest {
 
@@ -60,6 +61,32 @@ class SettingsTest {
         assertEquals(5, settings.state.value.weeklyGoalDefault)
         assertEquals(5, goals.targets.value[monday])
         assertEquals(5, vm.state.value.weeklyGoal)
+    }
+
+    @Test
+    fun `al cambiar de semana se muestra y se edita la meta nueva`() = runTest {
+        val vm = settingsVm()
+        vm.setWeeklyGoal(4)
+        goals.setTarget(monday.plusWeeks(1), 1)
+        time.date = monday.plusWeeks(1)
+        assertEquals(1, vm.state.value.weeklyGoal)
+        vm.setWeeklyGoal(3)
+        assertEquals(4, goals.targets.value[monday])
+        assertEquals(3, goals.targets.value[monday.plusWeeks(1)])
+    }
+
+    @Test
+    fun `el recordatorio guarda estado, hora y habito y conserva la hora al apagarlo`() = runTest {
+        val vm = settingsVm()
+        vm.setReminderEnabled(true)
+        vm.setReminderTime(LocalTime.of(6, 15))
+        vm.setReminderHabit("Después\ndel café" + "x".repeat(100))
+        vm.setReminderEnabled(false)
+        val saved = vm.state.value.settings.reminder
+        assertEquals(false, saved.enabled)
+        assertEquals(LocalTime.of(6, 15), saved.time)
+        assertTrue(saved.habit.startsWith("Después del café"))
+        assertEquals(60, saved.habit.length)
     }
 
     @Test

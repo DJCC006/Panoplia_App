@@ -58,7 +58,7 @@ Decisiones no cubiertas por `PANOPLIA_SPEC.md`. Regla: la opción más simple qu
 
 **D-026. Eventos de progreso persistidos desde la Fase 1.** `RoomProgressEventSink` guarda cada `ProgressEvent` en `progress_events` (solo se agrega). Así, al llegar la Fase 2, el XP se podrá calcular también sobre la historia previa.
 
-**D-027. Recordatorio pospuesto.** El recordatorio diario (sección 6) necesita alarmas y notificaciones (permiso `POST_NOTIFICATIONS`, receptor de arranque). Se deja para un bloque propio dentro de la Fase 1, probablemente en un módulo `:platform:notifications`, en lugar de mezclarlo con Ajustes.
+**D-027. Recordatorio pospuesto (resuelta en D-033).** El recordatorio diario (sección 6) necesita alarmas y notificaciones (permiso `POST_NOTIFICATIONS`, receptor de arranque). Se deja para un bloque propio dentro de la Fase 1, probablemente en un módulo `:platform:notifications`, en lugar de mezclarlo con Ajustes.
 
 ## Verificación en emulador (Fase 1)
 
@@ -71,3 +71,11 @@ Decisiones no cubiertas por `PANOPLIA_SPEC.md`. Regla: la opción más simple qu
 **D-031. Colores de contenedor en el tema.** Material 3 usa `surfaceContainer*` en la barra inferior, tarjetas y diálogos; sin definirlos, aparecían los lilas por defecto. Los tres esquemas (sobrio claro, sobrio oscuro, Solo Leveling) definen ahora `surfaceDim/Bright`, `surfaceContainerLowest…Highest` y `tertiary*`.
 
 **D-032. Emulador de desarrollo.** AVD `panoplia` con la imagen AOSP `system-images;android-36;default;x86_64` (sin servicios de Google, que la app no necesita; permite `adb root` para cambiar la fecha y probar repasos). Aceleración WHPX. El AVD se creó escribiendo sus archivos en `C:\Users\David\.android\avd` porque `avdmanager.bat` falla con los `;` del nombre del paquete. `tools/emulator-shot.sh` captura pantalla y lista los textos visibles con coordenadas para navegar con `adb shell input tap`.
+
+## Cierre de la Fase 1
+
+**D-033. Recordatorio diario.** Vive en `:platform:notifications`. Ajustes solo guarda `ReminderConfig` (activo, hora, hábito al que se ata); `PanopliaApplication` observa los ajustes y programa la alarma, así que importar un respaldo también la actualiza. Hay una sola alarma, la siguiente: cada aviso programa el del día siguiente, y se reprograma al reiniciar, actualizar la app o cambiar la hora o la zona. No avisa si la lectura está hecha y no hay repasos pendientes.
+
+**D-034. Alarma exacta.** Una alarma inexacta tenía un margen de una hora (medido con `dumpsys alarm`), demasiado para un aviso "a hora fija". Se usa `setExactAndAllowWhileIdle` con `USE_EXACT_ALARM` (Android 13+, se concede al instalar) y `SCHEDULE_EXACT_ALARM` hasta Android 12L. Google Play limita `USE_EXACT_ALARM` a alarmas y calendarios: revisarlo si algún día se publica. El bloqueo matutino de la Fase 1.5 necesitará lo mismo.
+
+**D-035. Cambio de día.** `TimeProvider.observeToday()` consulta la fecha cada 5 segundos mientras alguien la observa, en lugar de esperar hasta la medianoche, porque `delay` no avanza con el teléfono dormido. En Leer, si ayer ya se registró la lectura, el formulario se limpia; si se estaba escribiendo al pasar la medianoche, se conserva y cuenta para el día en que se guarda.

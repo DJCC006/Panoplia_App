@@ -46,4 +46,23 @@ class MigrationTest {
             assertEquals(0, c.getInt(0))
         }
     }
+
+    @Test
+    fun migrate2To3_conservaLosAjustesConRecordatorioApagado() {
+        helper.createDatabase(dbName, 2).apply {
+            execSQL("INSERT INTO settings (id, bible_version, plan_type, plan_book_id, plan_start_date, weekly_goal_default, onboarding_completed) VALUES (1, 'NVI', 'BOOK', 43, 20000, 4, 1)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 3, true, *PanopliaMigrations.ALL)
+
+        db.query("SELECT bible_version, weekly_goal_default, reminder_enabled, reminder_minute_of_day, reminder_habit FROM settings").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("NVI", c.getString(0))
+            assertEquals(4, c.getInt(1))
+            assertEquals(0, c.getInt(2))
+            assertEquals(420, c.getInt(3))
+            assertEquals("", c.getString(4))
+        }
+    }
 }

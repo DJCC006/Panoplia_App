@@ -28,6 +28,7 @@ import com.panoplia.core.database.entity.WeeklyGoalEntity
  * Historial:
  * - v1: verses, cards, review_logs, reading_logs.
  * - v2: cards.learned_at; settings, weekly_goals, progress_events (AutoMigration).
+ * - v3: recordatorio diario en settings (AutoMigration).
  */
 @Database(
     entities = [
@@ -43,6 +44,7 @@ import com.panoplia.core.database.entity.WeeklyGoalEntity
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3),
     ],
 )
 abstract class PanopliaDatabase : RoomDatabase() {
@@ -55,7 +57,7 @@ abstract class PanopliaDatabase : RoomDatabase() {
     abstract fun backupDao(): BackupDao
 
     companion object {
-        const val VERSION = 2
+        const val VERSION = 3
         const val NAME = "panoplia.db"
     }
 }

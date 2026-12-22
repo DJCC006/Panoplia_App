@@ -6,8 +6,10 @@ import com.panoplia.core.common.weekStart
 import com.panoplia.core.model.repository.SettingsRepository
 import com.panoplia.core.model.repository.VerseRepository
 import com.panoplia.core.model.repository.WeeklyGoalRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import javax.inject.Inject
 
 /** Meta semanal de esta semana y si se puede empezar un versículo nuevo (sección 5). */
@@ -29,9 +31,9 @@ class ObserveWeeklyGoalStatus @Inject constructor(
     private val policy: NewVersePolicy,
     private val timeProvider: TimeProvider,
 ) {
-    operator fun invoke(): Flow<WeeklyGoalStatus> {
-        val today = timeProvider.today()
-        return combine(
+    @OptIn(ExperimentalCoroutinesApi::class)
+    operator fun invoke(): Flow<WeeklyGoalStatus> = timeProvider.observeToday().flatMapLatest { today ->
+        combine(
             weeklyGoalRepository.observeTarget(today.weekStart()),
             settingsRepository.observe(),
             verseRepository.observeLearnedCount(today.weekStart(), today.weekEnd()),

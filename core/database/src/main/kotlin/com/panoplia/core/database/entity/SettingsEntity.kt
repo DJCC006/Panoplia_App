@@ -15,8 +15,13 @@ data class SettingsEntity(
     @ColumnInfo(name = "plan_start_date") val planStartEpochDay: Long?,
     @ColumnInfo(name = "weekly_goal_default") val weeklyGoalDefault: Int,
     @ColumnInfo(name = "onboarding_completed") val onboardingCompleted: Boolean,
+    // Añadidas en la versión 3.
+    @ColumnInfo(name = "reminder_enabled", defaultValue = "0") val reminderEnabled: Boolean = false,
+    @ColumnInfo(name = "reminder_minute_of_day", defaultValue = "420") val reminderMinuteOfDay: Int = DEFAULT_REMINDER_MINUTE,
+    @ColumnInfo(name = "reminder_habit", defaultValue = "") val reminderHabit: String = "",
 ) {
     companion object {
         const val SINGLETON_ID = 1
+        const val DEFAULT_REMINDER_MINUTE = 7 * 60
     }
 }

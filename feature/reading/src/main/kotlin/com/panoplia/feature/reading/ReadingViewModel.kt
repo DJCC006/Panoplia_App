@@ -12,12 +12,14 @@ import com.panoplia.core.model.repository.SettingsRepository
 import com.panoplia.domain.reading.PlanSuggestion
 import com.panoplia.domain.reading.ReadingPlanner
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -42,6 +44,7 @@ data class ReadingUiState(
     val isDone: Boolean get() = todayLog != null
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class ReadingViewModel @Inject constructor(
     private val readingRepository: ReadingRepository,
@@ -51,7 +54,6 @@ class ReadingViewModel @Inject constructor(
     private val timeProvider: TimeProvider,
 ) : ViewModel() {
 
-    private val today: LocalDate = timeProvider.today()
     private val _state = MutableStateFlow(ReadingUiState())
     val state: StateFlow<ReadingUiState> = _state.asStateFlow()
 
@@ -61,13 +63,18 @@ class ReadingViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            combine(
-                settingsRepository.observe(),
-                readingRepository.observeReadingDates(),
-                readingRepository.observeLog(today),
-            ) { settings, dates, log ->
-                suggestionFor(settings.readingPlan, dates) to log
+            timeProvider.observeToday().flatMapLatest { today ->
+                combine(
+                    settingsRepository.observe(),
+                    readingRepository.observeReadingDates(),
+                    readingRepository.observeLog(today),
+                ) { settings, dates, log ->
+                    suggestionFor(settings.readingPlan, dates, today) to log
+                }
             }.collect { (suggestion, log) ->
+                // Empezó otro día: lo ya registrado ayer no debe quedar en el formulario de hoy.
+                // Si ayer no se registró, se conserva lo escrito.
+                if (_state.value.isDone && log == null) resetForm()
                 _state.update { current ->
                     val suggestedPassage = (suggestion as? PlanSuggestion.Read)?.passage?.label()
                     current.copy(
@@ -81,8 +88,15 @@ class ReadingViewModel @Inject constructor(
         }
     }
 
+    private fun resetForm() {
+        timerJob?.cancel()
+        passageEdited = false
+        minutesEdited = false
+        _state.value = ReadingUiState()
+    }
+
     /** El avance cuenta días con lectura desde el inicio del plan, sin contar hoy. */
-    private fun suggestionFor(plan: ReadingPlanConfig, dates: Set<LocalDate>): PlanSuggestion {
+    private fun suggestionFor(plan: ReadingPlanConfig, dates: Set<LocalDate>, today: LocalDate): PlanSuggestion {
         val completed = dates.count { date ->
             date.isBefore(today) && (plan.startDate == null || !date.isBefore(plan.startDate))
         }
@@ -142,6 +156,7 @@ class ReadingViewModel @Inject constructor(
         timerJob?.cancel()
         _state.update { it.copy(saving = true, timerRunning = false) }
         viewModelScope.launch {
+            val today = timeProvider.today()
             val note = current.note.trim().ifEmpty { null }
             readingRepository.log(ReadingLog(date = today, passage = passage, minutes = minutes!!, note = note))
             progressEventSink.emit(ProgressEvent.ReadingCompleted(date = today, minutes = minutes, hasNote = note != null))

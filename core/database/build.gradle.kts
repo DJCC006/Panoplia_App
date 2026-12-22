@@ -22,10 +22,11 @@ dependencies {
     testImplementation(libs.androidx.test.core)
 }
 
-// Los assets de prueba incluyen los esquemas que exporta KSP: copiar después de generarlos.
+// Los assets de prueba incluyen los esquemas exportados: KSP los genera en build/ y copyRoomSchemas
+// los lleva a schemas/. Sin esta dependencia, el primer build tras subir la versión usa los antiguos.
 tasks.configureEach {
     if (name.matches(Regex("merge\\w*UnitTestAssets"))) {
         val variant = name.removePrefix("merge").removeSuffix("UnitTestAssets")
-        dependsOn("ksp${variant}Kotlin")
+        dependsOn("ksp${variant}Kotlin", "copyRoomSchemas")
     }
 }

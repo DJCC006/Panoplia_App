@@ -8,13 +8,13 @@
 
 | | |
 | --- | --- |
-| **Fase** | Fase 1 (MVP) casi completa: falta el recordatorio diario. Pendiente el criterio de salida (2 semanas de uso diario). |
+| **Fase** | Fase 1 (MVP) con el desarrollo completo. Pendiente: probar en el teléfono real y el criterio de salida (2 semanas de uso diario). |
 | **Build** | `./gradlew assembleDebug test` verde, sin warnings del compilador. |
-| **Pruebas** | 116 pasando (dominio 68, datos 12, features 26, arquitectura 10). |
-| **Base de datos** | Room v2 (migración automática desde v1, probada). |
-| **APK** | `app/build/outputs/apk/debug/app-debug.apk` (versión 0.2.0). Recorrido completo verificado en el emulador `panoplia` (Android 16, API 36). No probado en un teléfono real. |
-| **Git** | Rama `master`. Último commit del usuario: `b64edc5 initial structure` (Fase 0). El trabajo de la Fase 1 está **sin commit**. |
-| **Pantallas funcionales** | Primera vez, Hoy, Leer, Memorizar (biblioteca, editor, aprendizaje, repaso), Ajustes (plan, meta, versión, respaldo). |
+| **Pruebas** | 132 pasando (dominio 68, común 1, datos 14, features 31, notificaciones 8, arquitectura 10). |
+| **Base de datos** | Room v3 (migraciones automáticas v1→v2→v3, probadas). |
+| **APK** | `app/build/outputs/apk/debug/app-debug.apk` (versión 0.3.0). Recorrido completo verificado en el emulador `panoplia` (Android 16, API 36). No probado en un teléfono real. |
+| **Git** | Rama `master`. Último commit: `d4b2c36 advances in fase 1`. El recordatorio y el cambio de día (2026-12-21) están **sin commit**. |
+| **Pantallas funcionales** | Primera vez, Hoy, Leer, Memorizar (biblioteca, editor, aprendizaje, repaso), Ajustes (plan, meta, recordatorio, versión, respaldo). |
 
 ## Entorno de desarrollo
 
@@ -31,10 +31,10 @@
 
 Para cerrar la Fase 1:
 
-1. [ ] **Commit de la Fase 1** (incluye `core/database/schemas/.../2.json`).
+1. [ ] **Commit del cierre de la Fase 1** (incluye `core/database/schemas/.../3.json` y `platform/notifications/`).
 2. [x] ~~Probar en emulador~~ (hecho: primera vez, editor, 5 pasos de aprendizaje, Hoy, lectura con temporizador, repaso al día siguiente, exportar e importar respaldo).
-   [ ] Probar en el teléfono real (`adb install -r app\build\outputs\apk\debug\app-debug.apk`), sobre todo el selector de archivos del respaldo y el teclado.
-3. [ ] **Recordatorio diario** (D-027): hora en Ajustes (nueva columna en `settings`, migración v2→v3), alarma diaria inexacta, notificación, permiso `POST_NOTIFICATIONS` (Android 13+), receptor de arranque. Probablemente en `:platform:notifications` detrás de una interfaz en `:core:model`.
+   [ ] Probar en el teléfono real (`adb install -r app\build\outputs\apk\debug\app-debug.apk`), sobre todo el selector de archivos del respaldo, el teclado y que el recordatorio llegue con el ahorro de batería del fabricante.
+3. [x] ~~Recordatorio diario~~ (hecho, D-033 y D-034).
 4. [ ] **Criterio de salida:** usar la app a diario 2 semanas y anotar aquí los ajustes que pida el uso real.
 
 Después (según el roadmap del spec):
@@ -47,8 +47,8 @@ Después (según el roadmap del spec):
 - **Verificación visual solo en emulador** con tema claro; el tema oscuro y el estilo Solo Leveling no se han visto en pantalla real. No se probó con textos muy largos ni con el teclado abierto sobre campos bajos.
 - La pantalla de arranque del sistema muestra el icono genérico de Android unos segundos (no hay icono ni splash propios).
 - **Sin pruebas de UI** (Compose) ni instrumentadas.
-- **Recordatorio diario** sin implementar (D-027).
-- Las pantallas calculan "hoy" al crearse el ViewModel: si la app queda abierta pasada la medianoche, no cambian de día hasta volver a entrar.
+- Si el teléfono está apagado a la hora del recordatorio, ese día no hay aviso.
+- El selector de hora de Material muestra AM/PM y textos de accesibilidad en el idioma del teléfono, no en el de la app.
 - `combine` en los casos de uso puede emitir un estado intermedio (un fotograma) cuando dos flujos del mismo origen cambian a la vez.
 - `VerseSource` no se usa todavía: el editor guarda directamente lo que el usuario pega.
 - La revisión semanal del domingo, el calendario de constancia y las estadísticas son de la Fase 3 (`:feature:progress` vacío).
@@ -57,6 +57,14 @@ Después (según el roadmap del spec):
 - Sin icono propio de la app ni tema de ventana (se usa `Theme.Material.NoActionBar`).
 
 ## Registro de trabajo
+
+### 2026-12-21: cierre del desarrollo de la Fase 1
+
+- **Recordatorio diario** (D-033, D-034): módulo nuevo `:platform:notifications`; tarjeta en Ajustes con interruptor, hora, hábito y aviso si las notificaciones están bloqueadas; Room v3; campos opcionales en el respaldo (los respaldos anteriores se importan igual).
+- **Cambio de día** (D-035): Hoy, Leer, Memorizar y Ajustes cambian de fecha con la app abierta.
+- Los campos de texto de Ajustes (`SettingsTextField`) muestran el texto local mientras tienen el foco, para no perder letras al escribir rápido.
+- **Build:** los assets de prueba dependen ahora de `copyRoomSchemas`; antes, la primera prueba tras subir la versión de Room no encontraba el esquema nuevo.
+- **Verificado en el emulador:** actualización 0.2.0 → 0.3.0 conservando datos, permiso denegado y concedido, hábito y hora, medianoche con la app abierta, aviso a las 6:00 con la app cerrada, abrir desde el aviso, y alarma restaurada tras actualizar y tras reiniciar. Sin cierres inesperados. 132 pruebas en verde.
 
 ### 2026-12-20: emulador y verificación de la Fase 1
 

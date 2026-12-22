@@ -54,6 +54,7 @@ if (hasAndroidSdk) {
         ":feature:settings",
         ":feature:monkmode",
         ":platform:blocker",
+        ":platform:notifications",
     )
 } else {
     logger.warn("Panoplia: Android SDK no encontrado; solo se incluyen los módulos Kotlin puros.")

@@ -18,7 +18,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -40,6 +39,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.format.FormatStyle
 
 @Composable
@@ -85,6 +85,9 @@ fun SettingsRoute(
         onRestartPlan = viewModel::restartPlan,
         onWeeklyGoalChange = viewModel::setWeeklyGoal,
         onBibleVersionChange = viewModel::onBibleVersionChange,
+        onReminderEnabledChange = viewModel::setReminderEnabled,
+        onReminderTimeChange = viewModel::setReminderTime,
+        onReminderHabitChange = viewModel::setReminderHabit,
         onExport = { exportLauncher.launch("panoplia-respaldo-${LocalDate.now()}.json") },
         onImport = { importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
         onConfirmImport = viewModel::confirmImport,
@@ -119,6 +122,9 @@ internal fun SettingsScreen(
     onRestartPlan: () -> Unit,
     onWeeklyGoalChange: (Int) -> Unit,
     onBibleVersionChange: (String) -> Unit,
+    onReminderEnabledChange: (Boolean) -> Unit,
+    onReminderTimeChange: (LocalTime) -> Unit,
+    onReminderHabitChange: (String) -> Unit,
     onExport: () -> Unit,
     onImport: () -> Unit,
     onConfirmImport: () -> Unit,
@@ -161,13 +167,20 @@ internal fun SettingsScreen(
             GoalStepper(goal = state.weeklyGoal, onChange = onWeeklyGoalChange)
         }
 
+        ReminderCard(
+            reminder = state.settings.reminder,
+            onEnabledChange = onReminderEnabledChange,
+            onTimeChange = onReminderTimeChange,
+            onHabitChange = onReminderHabitChange,
+        )
+
         InfoCard {
             Text(stringResource(R.string.settings_version), style = MaterialTheme.typography.titleMedium)
-            OutlinedTextField(
+            SettingsTextField(
                 value = state.settings.bibleVersion,
                 onValueChange = onBibleVersionChange,
-                singleLine = true,
-                supportingText = { Text(stringResource(R.string.settings_version_hint)) },
+                maxLength = SettingsViewModel.BIBLE_VERSION_MAX_LENGTH,
+                supportingText = stringResource(R.string.settings_version_hint),
                 modifier = Modifier.fillMaxWidth(),
             )
         }

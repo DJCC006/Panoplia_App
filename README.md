@@ -5,7 +5,7 @@ App personal para Android que une lectura diaria, memorización de versículos y
 ## Estado
 
 - **Fase 0** (estructura, dominio SM-2, Room, pantalla Hoy): completada.
-- **Fase 1** (MVP): lectura con plan y racha, biblioteca de versículos, sesión de aprendizaje, repaso SM-2, meta semanal, ajustes, respaldo JSON y flujo de primera vez. Falta el recordatorio diario.
+- **Fase 1** (MVP): lectura con plan y racha, biblioteca de versículos, sesión de aprendizaje, repaso SM-2, meta semanal, ajustes, recordatorio diario, respaldo JSON y flujo de primera vez. Desarrollo completo; falta el criterio de salida (2 semanas de uso diario).
 
 El detalle está en [HANDOFF.md](HANDOFF.md).
 
@@ -40,6 +40,7 @@ El detalle está en [HANDOFF.md](HANDOFF.md).
 | `:feature:memorization` | Biblioteca, aprendizaje y repaso |
 | `:feature:settings` | Ajustes, respaldo y primera vez |
 | `:feature:*` (resto) | Vacíos hasta su fase |
+| `:platform:notifications` | Recordatorio diario: alarma y notificación |
 | `:platform:blocker` | Vacío hasta la Fase 1.5 |
 | `:tests:architecture` | Reglas de dependencia entre módulos |
 

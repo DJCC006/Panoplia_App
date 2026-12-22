@@ -13,13 +13,16 @@ import com.panoplia.core.model.repository.SettingsRepository
 import com.panoplia.core.model.repository.WeeklyGoalRepository
 import com.panoplia.domain.srs.NewVersePolicy
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.LocalTime
 import javax.inject.Inject
 
 enum class BackupMessage { EXPORTED, EXPORT_FAILED, IMPORTED, IMPORT_INVALID, IMPORT_FAILED }
@@ -49,6 +52,7 @@ internal object PlanRules {
         if (plan.bookId == bookId) plan else plan.copy(type = ReadingPlanType.BOOK, bookId = bookId, startDate = today)
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
@@ -58,13 +62,14 @@ class SettingsViewModel @Inject constructor(
     private val timeProvider: TimeProvider,
 ) : ViewModel() {
 
-    private val today = timeProvider.today()
+    private val today get() = timeProvider.today()
     private val _state = MutableStateFlow(SettingsUiState())
     val state: StateFlow<SettingsUiState> = _state.asStateFlow()
 
     init {
         viewModelScope.launch {
-            combine(settingsRepository.observe(), weeklyGoalRepository.observeTarget(today.weekStart())) { settings, target ->
+            val weekTarget = timeProvider.observeToday().flatMapLatest { weeklyGoalRepository.observeTarget(it.weekStart()) }
+            combine(settingsRepository.observe(), weekTarget) { settings, target ->
                 settings to policy.clampGoal(target ?: settings.weeklyGoalDefault)
             }.collect { (settings, goal) ->
                 _state.update { it.copy(loading = false, settings = settings, weeklyGoal = goal) }
@@ -78,7 +83,15 @@ class SettingsViewModel @Inject constructor(
 
     fun restartPlan() = updateSettings { it.copy(readingPlan = it.readingPlan.copy(startDate = today)) }
 
-    fun onBibleVersionChange(value: String) = updateSettings { it.copy(bibleVersion = value.take(40)) }
+    fun onBibleVersionChange(value: String) = updateSettings { it.copy(bibleVersion = value.take(BIBLE_VERSION_MAX_LENGTH)) }
+
+    // El cambio se guarda en los ajustes; :app los observa y programa o cancela la alarma.
+    fun setReminderEnabled(enabled: Boolean) = updateSettings { it.copy(reminder = it.reminder.copy(enabled = enabled)) }
+
+    fun setReminderTime(time: LocalTime) = updateSettings { it.copy(reminder = it.reminder.copy(time = time)) }
+
+    fun setReminderHabit(value: String) =
+        updateSettings { it.copy(reminder = it.reminder.copy(habit = value.replace('\n', ' ').take(REMINDER_HABIT_MAX_LENGTH))) }
 
     /** Fija la meta de esta semana y la usa como meta por defecto de las próximas. */
     fun setWeeklyGoal(goal: Int) {
@@ -125,4 +138,9 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun onMessageShown() = _state.update { it.copy(message = null) }
+
+    companion object {
+        const val BIBLE_VERSION_MAX_LENGTH = 40
+        const val REMINDER_HABIT_MAX_LENGTH = 60
+    }
 }

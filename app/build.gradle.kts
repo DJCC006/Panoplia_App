@@ -9,8 +9,8 @@ android {
 
     defaultConfig {
         applicationId = "com.panoplia.app"
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -35,6 +35,7 @@ dependencies {
     implementation(projects.feature.reading)
     implementation(projects.feature.memorization)
     implementation(projects.feature.settings)
+    implementation(projects.platform.notifications)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
