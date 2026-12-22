@@ -8,13 +8,13 @@
 
 | | |
 | --- | --- |
-| **Fase** | Fases 1 (MVP) y 1.5 (Modo Monje base) con el desarrollo completo. Pendiente: probar en el teléfono real y el criterio de salida (2 semanas de uso diario). |
+| **Fase** | **Fase 2 (armadura) en curso: bloque 1 hecho** (XP, niveles, rango, pantalla Armadura). Fases 1 y 1.5 con el desarrollo completo; pendiente probarlas en el teléfono real y el criterio de salida (2 semanas de uso diario). |
 | **Build** | `./gradlew assembleDebug test` verde, sin warnings del compilador. |
-| **Pruebas** | 156 pasando (dominio 78, común 1, datos 19, features 40, notificaciones 8, arquitectura 10). |
-| **Base de datos** | Room v4 (migraciones automáticas v1→v2→v3→v4, probadas). |
-| **APK** | `app/build/outputs/apk/debug/app-debug.apk` (versión 0.4.0). Recorrido completo verificado en el emulador `panoplia` (Android 16, API 36). No probado en un teléfono real. |
-| **Git** | Rama `master`. Último commit: `7cdb057 end of phase 1`. La Fase 1.5 está **sin commit**. |
-| **Pantallas funcionales** | Primera vez, Hoy, Leer, Memorizar (biblioteca, editor, aprendizaje, repaso), Ajustes (plan, meta, recordatorio, versión, respaldo), Orar, Modo Monje (circuito, app bloqueada, ajustes). |
+| **Pruebas** | 171 pasando (dominio 90, común 1, datos 20, features 42, notificaciones 8, arquitectura 10). |
+| **Base de datos** | Room v4 (migraciones automáticas v1→v2→v3→v4, probadas). La Fase 2 no la cambió: el XP se calcula desde `progress_events` (D-043). |
+| **APK** | `app/build/outputs/apk/debug/app-debug.apk` (versión 0.5.0). Verificado en el emulador `panoplia` (Android 16, API 36). No probado en un teléfono real. |
+| **Git** | Rama `master`. La Fase 1.5 está en `3c15ee4` ("trabajos en fase 2"). El bloque 1 de la Fase 2 está **sin commit**. |
+| **Pantallas funcionales** | Primera vez, Hoy (con rango y XP del día), Leer, Memorizar (biblioteca, editor, aprendizaje, repaso), Armadura, Ajustes (plan, meta, recordatorio, versión, respaldo), Orar, Modo Monje (circuito, app bloqueada, ajustes). |
 
 ## Entorno de desarrollo
 
@@ -34,7 +34,7 @@
 
 Para cerrar la Fase 1:
 
-1. [x] ~~Commit del cierre de la Fase 1~~ (`7cdb057`). [ ] Commit de la Fase 1.5 (incluye `core/database/schemas/.../4.json`).
+1. [x] ~~Commit del cierre de la Fase 1~~ (`7cdb057`). [x] ~~Commit de la Fase 1.5~~ (`3c15ee4`, incluye `4.json`). [ ] Commit del bloque 1 de la Fase 2.
 2. [x] ~~Probar en emulador~~ (hecho: primera vez, editor, 5 pasos de aprendizaje, Hoy, lectura con temporizador, repaso al día siguiente, exportar e importar respaldo).
    [ ] Probar en el teléfono real (`adb install -r app\build\outputs\apk\debug\app-debug.apk`), sobre todo el selector de archivos del respaldo, el teclado y que el recordatorio llegue con el ahorro de batería del fabricante.
 3. [x] ~~Recordatorio diario~~ (hecho, D-033 y D-034).
@@ -44,7 +44,12 @@ Después (según el roadmap del spec):
 
 5. [x] ~~**Fase 1.5, Modo Monje base**~~ (hecho en el emulador, D-036 a D-042).
    [ ] Probarlo en el teléfono real: activar el permiso de accesibilidad (con «Permitir ajustes restringidos»), una llamada y la alarma durante el bloqueo, y que el ahorro de batería del fabricante no detenga el servicio.
-6. [ ] **Fase 2, armadura:** XP a partir de `progress_events`, reglas `xp_rules`, niveles, siete piezas, rango, misiones, oración completa (ampliar `:feature:prayer`), reglas de vida.
+6. **Fase 2, armadura** (por bloques; criterio de salida: las reglas de XP se sienten justas tras 2 semanas):
+   - [x] ~~**Bloque 1:** XP calculado desde `progress_events` con `XpRules`, niveles (`100 × n`), siete piezas, rango E-S, pantalla Armadura (quinta pestaña) y tarjeta de rango en Hoy~~ (D-043 a D-046).
+   - [ ] **Bloque 2, reglas de vida y cierre del día:** entidades `HabitRule` y `HabitCheck` (Room v5 + respaldo), reglas en Ajustes y en la primera vez (2-3 reglas), check-in nocturno → XP a la Coraza. Un evento de cierre del día (o `DayCompleted`) para el **bonus de las tres misiones** y el XP del Modo Monje (circuito antes de la hora límite → Cinturón y Oración; día sin abrir apps bloqueadas → Coraza, sección 8.5). Ver la nota de D-044.
+   - [ ] **Bloque 3, oración completa:** peticiones (lista, marcar respondida → XP al Escudo), entradas de gratitud, historial en `:feature:prayer`.
+   - [ ] **Bloque 4:** acción semanal de servicio (Calzado de la paz; `weekly_goals.service_action_done` ya existe) y reflexión semanal (Yelmo). Puede unirse a la revisión del domingo de la Fase 3.
+   - [ ] Ajustar el balance de `XpRules` con el uso real (anotar aquí qué se siente injusto).
 
 ## Pendientes y deuda conocida
 
@@ -58,11 +63,24 @@ Después (según el roadmap del spec):
 - La revisión semanal del domingo, el calendario de constancia y las estadísticas son de la Fase 3 (`:feature:progress` vacío).
 - El Modo Monje no tiene pruebas automáticas del servicio de accesibilidad; se verificó a mano en el emulador.
 - Ir al circuito desde la barra «Bloqueo matutino activo» cierra Leer u Orar y descarta un temporizador en marcha, igual que «atrás».
-- `:app` aún no depende de las features vacías (`:feature:progress`, `:feature:armor`).
+- `:app` aún no depende de `:feature:progress` (vacío, Fase 3).
+- **Armadura:** el XP se recalcula de todo el registro en cada cambio; con miles de eventos podría notarse (D-043). Las piezas Coraza y Calzado solo ganan XP dominando versículos de su categoría hasta el bloque 2 y 4. Los eventos con fecha futura (de las pruebas con la hora cambiada en el emulador) aparecen en el historial.
+- El icono de la pestaña Armadura es una persona (no hay escudo en `material-icons-core`, D-046). Falta la figura con las siete piezas del mock-up (`ref_assets/ui_mock-up.jpeg`).
 - Migración a AGP 9 / Gradle 9 pendiente (D-001).
 - Sin icono propio de la app ni tema de ventana (se usa `Theme.Material.NoActionBar`).
 
 ## Registro de trabajo
+
+### 2026-12-22: revisión de la Fase 1.5 y Fase 2, bloque 1 (XP y Armadura)
+
+- **Revisión de lo pendiente de la Fase 1.5:** el commit ya estaba hecho (`3c15ee4`, con el esquema `4.json`). La importación de un respaldo con datos del Modo Monje ya tiene prueba automática (`respaldo_incluyeModoMonjeYOracion`). Lo que queda es manual en el teléfono real: activar el permiso de accesibilidad a mano, una llamada y la linterna durante el bloqueo, y el ahorro de batería del fabricante.
+- **Dominio (`:domain:progression`):** `XpRules`, `XpCalculator` (eventos → `XpAward`, D-043, D-044), `LevelCurve`, `LevelProgress`, `Rank`, `ArmorPieces`, `ObserveArmorStatus`. 12 pruebas escritas con el código.
+- **Datos:** `ProgressEventRepository` en `:core:model`; `ProgressEventDao.observeAll()` y `RoomProgressEventRepository` (lee y descarta tipos desconocidos); `FakeProgressEventRepository` en `:core:testing`. Sin cambio de esquema.
+- **`:feature:armor`:** rango, nivel promedio, XP total y de hoy, siete piezas con nivel y barra, cómo ganar XP en las piezas vacías e historial de los últimos 30 premios. Quinta pestaña.
+- **Hoy:** tarjeta con rango, nivel promedio y XP del día que lleva a la Armadura.
+- **Corregido:** desde Orar, la pestaña «Hoy» no hacía nada (D-045).
+- **Verificado en el emulador:** actualización 0.4.0 → 0.5.0 con los datos de antes (79 XP recalculados del historial), registrar 10 minutos de oración suma +20 XP en Hoy al instante, historial, decimales con coma, tema oscuro, navegación entre pestañas (Leer conserva lo escrito). Sin cierres inesperados. 171 pruebas en verde, sin warnings.
+- **Observado, sin investigar:** al arrancar el emulador en frío, la app mostró un momento el circuito del bloqueo a las 16:43 (el reloj del emulador aún no estaba sincronizado); al reabrirla, todo normal.
 
 ### 2026-12-21: Fase 1.5, Modo Monje base
 

@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "com.panoplia.feature.armor"
 }
+
+dependencies {
+    implementation(projects.domain.progression)
+}

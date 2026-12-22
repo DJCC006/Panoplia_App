@@ -12,6 +12,7 @@ import com.panoplia.core.database.dao.ReviewLogDao
 import com.panoplia.core.database.dao.VerseDao
 import com.panoplia.core.database.repository.RoomMonkModeRepository
 import com.panoplia.core.database.repository.RoomPrayerRepository
+import com.panoplia.core.database.repository.RoomProgressEventRepository
 import com.panoplia.core.database.repository.RoomProgressEventSink
 import com.panoplia.core.database.repository.RoomReadingRepository
 import com.panoplia.core.database.repository.RoomReviewLogRepository
@@ -22,6 +23,7 @@ import com.panoplia.core.model.event.ProgressEventSink
 import com.panoplia.core.model.repository.BackupRepository
 import com.panoplia.core.model.repository.MonkModeRepository
 import com.panoplia.core.model.repository.PrayerRepository
+import com.panoplia.core.model.repository.ProgressEventRepository
 import com.panoplia.core.model.repository.ReadingRepository
 import com.panoplia.core.model.repository.ReviewLogRepository
 import com.panoplia.core.model.repository.SettingsRepository
@@ -92,4 +94,7 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindProgressEventSink(impl: RoomProgressEventSink): ProgressEventSink
+
+    @Binds
+    abstract fun bindProgressEventRepository(impl: RoomProgressEventRepository): ProgressEventRepository
 }

@@ -4,6 +4,7 @@
     <string name="nav_today">Hoy</string>
     <string name="nav_reading">Leer</string>
     <string name="nav_memorization">Memorizar</string>
+    <string name="nav_armor">Armadura</string>
     <string name="nav_settings">Ajustes</string>
     <string name="locked_banner">Bloqueo matutino activo · Ver mi circuito</string>
     <string name="circuit_reading">Leer</string>

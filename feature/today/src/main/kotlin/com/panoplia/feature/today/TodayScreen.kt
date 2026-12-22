@@ -9,11 +9,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,6 +28,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -33,6 +39,7 @@ import com.panoplia.domain.srs.NewVerseDecision
 import com.panoplia.core.ui.component.MissionCard
 import com.panoplia.core.ui.component.StatPill
 import com.panoplia.core.ui.component.formatDate
+import com.panoplia.core.ui.component.rememberAppLocale
 import com.panoplia.core.ui.theme.PanopliaTheme
 import com.panoplia.core.ui.theme.PanopliaVisualStyle
 import java.time.LocalDate
@@ -46,9 +53,10 @@ fun NavGraphBuilder.todayScreen(
     onOpenReview: () -> Unit,
     onOpenPrayer: () -> Unit,
     onLearnNew: () -> Unit,
+    onOpenArmor: () -> Unit,
 ) {
     composable(TODAY_ROUTE) {
-        TodayRoute(onOpenReading = onOpenReading, onOpenReview = onOpenReview, onOpenPrayer = onOpenPrayer, onLearnNew = onLearnNew)
+        TodayRoute(onOpenReading = onOpenReading, onOpenReview = onOpenReview, onOpenPrayer = onOpenPrayer, onLearnNew = onLearnNew, onOpenArmor = onOpenArmor)
     }
 }
 
@@ -58,6 +66,7 @@ fun TodayRoute(
     onOpenReview: () -> Unit,
     onOpenPrayer: () -> Unit,
     onLearnNew: () -> Unit,
+    onOpenArmor: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TodayViewModel = hiltViewModel(),
 ) {
@@ -68,6 +77,7 @@ fun TodayRoute(
         onOpenReview = onOpenReview,
         onOpenPrayer = onOpenPrayer,
         onLearnNew = onLearnNew,
+        onOpenArmor = onOpenArmor,
         modifier = modifier,
     )
 }
@@ -79,13 +89,14 @@ fun TodayScreen(
     onOpenReview: () -> Unit,
     onOpenPrayer: () -> Unit,
     onLearnNew: () -> Unit,
+    onOpenArmor: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (state) {
         TodayUiState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
-        is TodayUiState.Ready -> TodayContent(state, onOpenReading, onOpenReview, onOpenPrayer, onLearnNew, modifier)
+        is TodayUiState.Ready -> TodayContent(state, onOpenReading, onOpenReview, onOpenPrayer, onLearnNew, onOpenArmor, modifier)
     }
 }
 
@@ -96,6 +107,7 @@ private fun TodayContent(
     onOpenReview: () -> Unit,
     onOpenPrayer: () -> Unit,
     onLearnNew: () -> Unit,
+    onOpenArmor: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val summary = state.summary
@@ -119,6 +131,8 @@ private fun TodayContent(
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+
+        ArmorSummaryCard(summary, onOpenArmor)
 
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -223,6 +237,33 @@ private fun TodayContent(
     }
 }
 
+@Composable
+private fun ArmorSummaryCard(summary: TodaySummary, onClick: () -> Unit) {
+    val level = String.format(rememberAppLocale(), "%.1f", summary.averageLevel)
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(52.dp)) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(summary.rank.name, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
+                }
+            }
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.today_armor_rank, summary.rank.name, level), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.today_armor_xp, summary.todayXp), style = MaterialTheme.typography.bodyMedium)
+            }
+            Text(stringResource(R.string.today_armor_open), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
 /** Lectura, repaso y oración. */
 private const val MISSIONS = 3
 
@@ -242,7 +283,7 @@ private fun previewState(readingDone: Boolean, due: Int, streak: Int) = TodayUiS
 @Composable
 private fun TodayPendingPreview() {
     PanopliaTheme(darkTheme = false) {
-        TodayScreen(previewState(readingDone = false, due = 4, streak = 6), {}, {}, {}, {})
+        TodayScreen(previewState(readingDone = false, due = 4, streak = 6), {}, {}, {}, {}, {})
     }
 }
 
@@ -250,6 +291,6 @@ private fun TodayPendingPreview() {
 @Composable
 private fun TodayDonePreview() {
     PanopliaTheme(style = PanopliaVisualStyle.SOLO_LEVELING) {
-        TodayScreen(previewState(readingDone = true, due = 0, streak = 7), {}, {}, {}, {})
+        TodayScreen(previewState(readingDone = true, due = 0, streak = 7), {}, {}, {}, {}, {})
     }
 }

@@ -1,0 +1,160 @@
+package com.panoplia.domain.progression
+
+import app.cash.turbine.test
+import com.panoplia.core.common.TimeProvider
+import com.panoplia.core.model.ArmorPieceId
+import com.panoplia.core.model.Grade
+import com.panoplia.core.model.event.ProgressEvent
+import com.panoplia.core.model.repository.ProgressEventRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+
+class XpCalculatorTest {
+
+    private val day = LocalDate.of(2026, 1, 12)
+    private val calculator = XpCalculator()
+
+    private fun xp(events: List<ProgressEvent>, piece: ArmorPieceId) = calculator.awards(events).filter { it.piece == piece }.sumOf { it.amount }
+
+    @Test
+    fun `la lectura da XP al cinturon una vez por dia y la nota suma extra`() {
+        val events = listOf(
+            ProgressEvent.ReadingCompleted(day, minutes = 10, hasNote = false),
+            ProgressEvent.ReadingCompleted(day, minutes = 5, hasNote = true),
+        )
+        assertEquals(25, xp(events, ArmorPieceId.BELT_OF_TRUTH))
+    }
+
+    @Test
+    fun `solo los repasos correctos dan XP a la espada`() {
+        val events = Grade.entries.map { ProgressEvent.ReviewGraded(day, verseId = 1, grade = it) }
+        assertEquals(15, xp(events, ArmorPieceId.SWORD_OF_THE_SPIRIT))
+    }
+
+    @Test
+    fun `aprender da XP a la espada`() {
+        assertEquals(30, xp(listOf(ProgressEvent.VerseLearned(day, 1)), ArmorPieceId.SWORD_OF_THE_SPIRIT))
+    }
+
+    @Test
+    fun `dominar da XP a la espada y a la pieza de la categoria`() {
+        val events = listOf(ProgressEvent.VerseMastered(day, 1, ArmorPieceId.SHIELD_OF_FAITH))
+        assertEquals(100, xp(events, ArmorPieceId.SWORD_OF_THE_SPIRIT))
+        assertEquals(100, xp(events, ArmorPieceId.SHIELD_OF_FAITH))
+    }
+
+    @Test
+    fun `dominar sin pieza o con la espada no duplica el XP`() {
+        val events = listOf(ProgressEvent.VerseMastered(day, 1, null), ProgressEvent.VerseMastered(day, 2, ArmorPieceId.SWORD_OF_THE_SPIRIT))
+        assertEquals(200, calculator.awards(events).sumOf { it.amount })
+    }
+
+    @Test
+    fun `la oracion da 2 XP por minuto con tope diario`() {
+        assertEquals(20, xp(listOf(ProgressEvent.PrayerLogged(day, 10)), ArmorPieceId.PRAYER))
+        val long = listOf(ProgressEvent.PrayerLogged(day, 25), ProgressEvent.PrayerLogged(day, 20))
+        assertEquals(60, xp(long, ArmorPieceId.PRAYER))
+        val twoDays = listOf(ProgressEvent.PrayerLogged(day, 40), ProgressEvent.PrayerLogged(day.plusDays(1), 40))
+        assertEquals(120, xp(twoDays, ArmorPieceId.PRAYER))
+    }
+
+    @Test
+    fun `cada 7 dias seguidos de lectura hay bonus de racha`() {
+        val events = (0L until 15L).filter { it != 7L }.map { ProgressEvent.ReadingCompleted(day.plusDays(it), 5, false) }
+        val bonuses = calculator.awards(events).filter { it.source == XpSource.STREAK_MILESTONE }
+        // Días 0-6 (7 seguidos) dan bonus; el hueco del día 7 reinicia; 8-14 son otros 7.
+        assertEquals(listOf(day.plusDays(6), day.plusDays(14)), bonuses.map { it.date })
+    }
+
+    @Test
+    fun `las reglas son configurables y el resultado esta en orden cronologico`() {
+        val custom = XpCalculator(XpRules(readingXp = 50, readingNoteBonusXp = 0))
+        val events = listOf(ProgressEvent.ReadingCompleted(day.plusDays(1), 5, true), ProgressEvent.ReadingCompleted(day, 5, true))
+        val awards = custom.awards(events)
+        assertEquals(listOf(day, day.plusDays(1)), awards.map { it.date })
+        assertEquals(100, awards.sumOf { it.amount })
+    }
+}
+
+class LevelsTest {
+    private val curve = LevelCurve()
+
+    @Test
+    fun `nivel 1 con 0 XP y cuesta 100 x n subir`() {
+        assertEquals(LevelProgress(1, 0, 100), curve.progressFor(0))
+        assertEquals(LevelProgress(1, 99, 100), curve.progressFor(99))
+        assertEquals(LevelProgress(2, 0, 200), curve.progressFor(100))
+        assertEquals(LevelProgress(3, 50, 300), curve.progressFor(350))
+    }
+
+    @Test
+    fun `rango sale del nivel promedio redondeado hacia abajo`() {
+        assertEquals(Rank.E, Rank.forAverageLevel(1.0))
+        assertEquals(Rank.E, Rank.forAverageLevel(4.9))
+        assertEquals(Rank.D, Rank.forAverageLevel(5.0))
+        assertEquals(Rank.C, Rank.forAverageLevel(14.0))
+        assertEquals(Rank.B, Rank.forAverageLevel(19.5))
+        assertEquals(Rank.A, Rank.forAverageLevel(29.9))
+        assertEquals(Rank.S, Rank.forAverageLevel(42.0))
+    }
+}
+
+class ObserveArmorStatusTest {
+
+    private val today = LocalDate.of(2026, 1, 14)
+
+    private class FixedClock(private val date: LocalDate) : TimeProvider {
+        override fun now(): Instant = date.atStartOfDay(zone()).toInstant()
+        override fun today(): LocalDate = date
+        override fun zone(): ZoneId = ZoneId.of("UTC")
+        override fun observeToday(): Flow<LocalDate> = flowOf(date)
+        override fun observeMinute(): Flow<LocalDateTime> = flowOf(date.atStartOfDay())
+    }
+
+    private class FakeEvents : ProgressEventRepository {
+        val events = MutableStateFlow<List<ProgressEvent>>(emptyList())
+        override fun observeAll(): Flow<List<ProgressEvent>> = events
+    }
+
+    @Test
+    fun `sin eventos las siete piezas estan en nivel 1 y rango E`() = runTest {
+        val repo = FakeEvents()
+        ObserveArmorStatus(repo, XpCalculator(), LevelCurve(), FixedClock(today))().test {
+            val status = awaitItem()
+            assertEquals(ArmorPieces.ALL, status.pieces.map { it.id })
+            assertTrue(status.pieces.all { it.progress.level == 1 })
+            assertEquals(Rank.E, status.rank)
+            assertEquals(0, status.totalXp)
+        }
+    }
+
+    @Test
+    fun `suma XP por pieza, XP de hoy e historial reciente primero`() = runTest {
+        val repo = FakeEvents()
+        ObserveArmorStatus(repo, XpCalculator(), LevelCurve(), FixedClock(today))().test {
+            awaitItem()
+            repo.events.value = listOf(
+                ProgressEvent.ReadingCompleted(today.minusDays(1), 10, false),
+                ProgressEvent.VerseMastered(today, 1, ArmorPieceId.HELMET_OF_SALVATION),
+                ProgressEvent.PrayerLogged(today, 10),
+            )
+            val status = awaitItem()
+            assertEquals(20, status.piece(ArmorPieceId.BELT_OF_TRUTH).totalXp)
+            assertEquals(2, status.piece(ArmorPieceId.SWORD_OF_THE_SPIRIT).progress.level)
+            assertEquals(2, status.piece(ArmorPieceId.HELMET_OF_SALVATION).progress.level)
+            assertEquals(240, status.totalXp)
+            assertEquals(220, status.todayXp)
+            assertEquals(today.minusDays(1), status.history.last().date)
+            assertEquals(today, status.history.first().date)
+        }
+    }
+}

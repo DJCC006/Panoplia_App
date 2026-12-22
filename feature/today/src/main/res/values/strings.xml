@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="today_title">Hoy</string>
+    <string name="today_armor_rank">Rango %1$s · Nivel %2$s</string>
+    <string name="today_armor_xp">+%1$d XP hoy</string>
+    <string name="today_armor_open">Armadura</string>
     <string name="today_missions_heading">Misiones del día</string>
     <string name="today_missions_label">misiones</string>
     <plurals name="today_streak_label">

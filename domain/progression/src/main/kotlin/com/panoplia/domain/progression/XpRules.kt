@@ -1,0 +1,34 @@
+package com.panoplia.domain.progression
+
+/**
+ * Reglas de XP (sección 4). Son datos: el XP se recalcula siempre desde el registro de
+ * eventos, así que cambiar un valor aquí reajusta todo el historial (D-043).
+ */
+data class XpRules(
+    /** Primera lectura de cada día, al Cinturón de la verdad. */
+    val readingXp: Int = 20,
+    /** Extra si alguna lectura del día lleva nota. */
+    val readingNoteBonusXp: Int = 5,
+    /** Cada vez que la racha de lectura alcanza un múltiplo de estos días… */
+    val streakMilestoneDays: Int = 7,
+    /** …se suma este bonus al Cinturón. */
+    val streakMilestoneXp: Int = 30,
+    /** Repaso correcto (Difícil, Bien o Fácil), a la Espada. */
+    val correctReviewXp: Int = 5,
+    /** Versículo nuevo aprendido, a la Espada. */
+    val verseLearnedXp: Int = 30,
+    /** Versículo dominado: a la Espada y a la pieza de su categoría. */
+    val verseMasteredXp: Int = 100,
+    /** Oración: XP por minuto registrado (10 minutos = 20 XP). */
+    val prayerXpPerMinute: Int = 2,
+    /** Tope diario de XP de oración, para que una sesión larga no desequilibre la armadura. */
+    val prayerMaxXpPerDay: Int = 60,
+) {
+    init {
+        require(streakMilestoneDays > 0) { "streakMilestoneDays debe ser positivo" }
+        require(
+            listOf(readingXp, readingNoteBonusXp, streakMilestoneXp, correctReviewXp, verseLearnedXp, verseMasteredXp, prayerXpPerMinute, prayerMaxXpPerDay)
+                .all { it >= 0 },
+        ) { "Los valores de XP no pueden ser negativos" }
+    }
+}

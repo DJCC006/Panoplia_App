@@ -9,8 +9,8 @@ android {
 
     defaultConfig {
         applicationId = "com.panoplia.app"
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.5.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -38,6 +38,7 @@ dependencies {
     implementation(projects.feature.settings)
     implementation(projects.feature.prayer)
     implementation(projects.feature.monkmode)
+    implementation(projects.feature.armor)
     implementation(projects.platform.blocker)
     implementation(projects.platform.notifications)
 

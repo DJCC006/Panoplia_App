@@ -4,7 +4,9 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.panoplia.core.database.backup.RoomBackupRepository
+import com.panoplia.core.database.repository.RoomProgressEventRepository
 import com.panoplia.core.database.repository.RoomProgressEventSink
+import com.panoplia.core.model.ArmorPieceId
 import com.panoplia.core.database.repository.RoomReadingRepository
 import com.panoplia.core.database.repository.RoomSettingsRepository
 import com.panoplia.core.database.repository.RoomVerseRepository
@@ -168,5 +170,20 @@ class RepositoriesTest {
             fail("Debió rechazar")
         } catch (_: InvalidBackupException) {
         }
+    }
+
+    @Test
+    fun eventosDeProgreso_seLeenIgualQueSeEmitieron() = runTest {
+        val events = listOf(
+            ProgressEvent.ReadingCompleted(monday.plusDays(1), minutes = 7, hasNote = true),
+            ProgressEvent.ReviewGraded(monday, verseId = 3, grade = Grade.HARD),
+            ProgressEvent.VerseLearned(monday, verseId = 3),
+            ProgressEvent.VerseMastered(monday, verseId = 3, armorPieceId = ArmorPieceId.SHIELD_OF_FAITH),
+            ProgressEvent.PrayerLogged(monday, minutes = 12),
+        )
+        events.forEach { sink.emit(it) }
+        val read = RoomProgressEventRepository(db.progressEventDao()).observeAll().first()
+        // Ordenados por fecha; dentro del día, por orden de llegada.
+        assertEquals(events.drop(1) + events.first(), read)
     }
 }

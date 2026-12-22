@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +37,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.panoplia.app.R
+import com.panoplia.feature.armor.ARMOR_ROUTE
+import com.panoplia.feature.armor.armorScreen
 import com.panoplia.feature.memorization.MemorizationDestinations
 import com.panoplia.feature.memorization.memorizationGraph
 import com.panoplia.feature.memorization.navigateToReview
@@ -67,6 +70,7 @@ private enum class TopLevelDestination(val route: String, @param:StringRes val l
     TODAY(TODAY_ROUTE, R.string.nav_today, Icons.Filled.Home),
     READING(READING_ROUTE, R.string.nav_reading, Icons.AutoMirrored.Filled.List),
     MEMORIZATION(MemorizationDestinations.LIBRARY, R.string.nav_memorization, Icons.Filled.Star),
+    ARMOR(ARMOR_ROUTE, R.string.nav_armor, Icons.Filled.Person),
     SETTINGS(SETTINGS_ROUTE, R.string.nav_settings, Icons.Filled.Settings),
 }
 
@@ -147,7 +151,9 @@ fun PanopliaApp(showOnboarding: Boolean, locked: Boolean, blockedApp: BlockedApp
                         onOpenReview = { navController.navigateToReview() },
                         onOpenPrayer = { navController.navigate(PRAYER_ROUTE) { launchSingleTop = true } },
                         onLearnNew = { navController.navigateToTopLevel(MemorizationDestinations.LIBRARY) },
+                        onOpenArmor = { navController.navigateToTopLevel(ARMOR_ROUTE) },
                     )
+                    armorScreen()
                     readingScreen()
                     memorizationGraph(navController)
                     settingsScreen(
@@ -189,6 +195,11 @@ private fun LockedBanner(onClick: () -> Unit) {
 }
 
 private fun NavHostController.navigateToTopLevel(route: String) {
+    // Desde una pantalla que no es pestaña (Orar sobre Hoy), si el destino ya está en la pila basta
+    // con volver a él: guardar y restaurar el estado volvería a poner encima la pantalla abierta (D-045).
+    // Entre pestañas se guarda el estado como siempre (texto o temporizador de Leer).
+    val onTab = TopLevelDestination.entries.any { it.route == currentDestination?.route }
+    if (!onTab && runCatching { getBackStackEntry(route) }.isSuccess && popBackStack(route, inclusive = false)) return
     navigate(route) {
         popUpTo(graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="armor_title">Armadura</string>
+    <string name="armor_subtitle">Efesios 6:14-18</string>
+
+    <string name="armor_rank_label">Rango %1$s</string>
+    <string name="armor_rank_description">Rango global %1$s</string>
+    <string name="armor_average_level">Nivel promedio: %1$s</string>
+    <string name="armor_total_xp">%1$d XP en total · %2$d hoy</string>
+    <string name="armor_next_rank">Rango %1$s desde nivel promedio %2$d</string>
+
+    <string name="armor_pieces_heading">Las siete piezas</string>
+    <string name="armor_level">Nv. %1$d</string>
+    <string name="armor_level_progress">%1$d / %2$d XP para el siguiente nivel</string>
+
+    <string name="armor_piece_belt">Cinturón de la verdad</string>
+    <string name="armor_piece_breastplate">Coraza de la justicia</string>
+    <string name="armor_piece_shoes">Calzado del evangelio de la paz</string>
+    <string name="armor_piece_shield">Escudo de la fe</string>
+    <string name="armor_piece_helmet">Yelmo de la salvación</string>
+    <string name="armor_piece_sword">Espada del Espíritu</string>
+    <string name="armor_piece_prayer">Oración</string>
+
+    <string name="armor_passage_v14">Efesios 6:14</string>
+    <string name="armor_passage_v15">Efesios 6:15</string>
+    <string name="armor_passage_v16">Efesios 6:16</string>
+    <string name="armor_passage_v17">Efesios 6:17</string>
+    <string name="armor_passage_v18">Efesios 6:18</string>
+
+    <string name="armor_earn_belt">Gana XP leyendo el pasaje del día, con extra por la nota y por cada semana de racha.</string>
+    <string name="armor_earn_breastplate">Gana XP dominando versículos de justicia. Pronto: check-in de reglas de vida.</string>
+    <string name="armor_earn_shoes">Gana XP dominando versículos de paz. Pronto: acción semanal de servicio.</string>
+    <string name="armor_earn_shield">Gana XP dominando versículos de promesas.</string>
+    <string name="armor_earn_helmet">Gana XP dominando versículos de identidad y esperanza.</string>
+    <string name="armor_earn_sword">Gana XP con cada repaso correcto, cada versículo aprendido y cada versículo dominado.</string>
+    <string name="armor_earn_prayer">Gana XP registrando tus sesiones de oración.</string>
+
+    <string name="armor_history_heading">Historial de XP</string>
+    <string name="armor_history_empty">Todavía no hay XP. Lee, repasa u ora para empezar.</string>
+    <string name="armor_history_detail">%1$s · %2$s</string>
+    <string name="armor_xp_gain">+%1$d XP</string>
+
+    <string name="armor_source_reading">Lectura del día</string>
+    <string name="armor_source_reading_note">Nota de lectura</string>
+    <string name="armor_source_streak">Semana de racha</string>
+    <string name="armor_source_review">Repaso correcto</string>
+    <string name="armor_source_learned">Versículo aprendido</string>
+    <string name="armor_source_mastered">Versículo dominado</string>
+    <string name="armor_source_prayer">Oración</string>
+</resources>

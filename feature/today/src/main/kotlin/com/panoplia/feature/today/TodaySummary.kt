@@ -1,5 +1,6 @@
 package com.panoplia.feature.today
 
+import com.panoplia.domain.progression.Rank
 import com.panoplia.domain.srs.NewVerseDecision
 import java.time.LocalDate
 
@@ -17,6 +18,11 @@ data class TodaySummary(
     val weeklyTarget: Int = 2,
     val weeklyLearned: Int = 0,
     val newVerseDecision: NewVerseDecision = NewVerseDecision.ALLOWED,
+    /** Rango global de la armadura. */
+    val rank: Rank = Rank.E,
+    val averageLevel: Double = 1.0,
+    /** XP ganado hoy en todas las piezas. */
+    val todayXp: Int = 0,
 )
 
 /** Siguiente paso del ciclo diario (sección 7): lectura, repaso, oración y versículo nuevo opcional. */

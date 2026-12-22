@@ -4,4 +4,6 @@ plugins {
 
 dependencies {
     api(projects.core.model)
+    implementation(projects.core.common)
+    implementation(libs.javax.inject)
 }

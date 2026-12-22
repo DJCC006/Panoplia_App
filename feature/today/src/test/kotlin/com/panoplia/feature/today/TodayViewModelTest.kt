@@ -14,7 +14,11 @@ import com.panoplia.core.testing.FakeVerseRepository
 import com.panoplia.core.testing.FakeWeeklyGoalRepository
 import com.panoplia.core.testing.FixedTimeProvider
 import com.panoplia.core.testing.MainDispatcherRule
+import com.panoplia.core.testing.FakeProgressEventRepository
+import com.panoplia.domain.progression.LevelCurve
+import com.panoplia.domain.progression.ObserveArmorStatus
 import com.panoplia.domain.progression.StreakCalculator
+import com.panoplia.domain.progression.XpCalculator
 import com.panoplia.domain.srs.NewVersePolicy
 import com.panoplia.domain.srs.ObserveWeeklyGoalStatus
 import kotlinx.coroutines.test.runTest
@@ -38,7 +42,10 @@ class TodayViewModelTest {
     private val prayers = FakePrayerRepository()
     private val weekly = ObserveWeeklyGoalStatus(verses, FakeWeeklyGoalRepository(), FakeSettingsRepository(), NewVersePolicy(), time)
 
-    private fun viewModel() = TodayViewModel(ObserveTodayUseCase(reading, prayers, weekly, StreakCalculator(), time))
+    private val events = FakeProgressEventRepository()
+    private val armor = ObserveArmorStatus(events, XpCalculator(), LevelCurve(), time)
+
+    private fun viewModel() = TodayViewModel(ObserveTodayUseCase(reading, prayers, weekly, StreakCalculator(), armor, time))
 
     private suspend fun addDueVerse() {
         val id = verses.addVerse(Verse(reference = "Juan 3:16", text = "Porque de tal manera", version = "RVR1960", category = VerseCategory.PROMISE))

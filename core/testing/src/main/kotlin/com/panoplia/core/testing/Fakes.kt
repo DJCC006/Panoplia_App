@@ -17,6 +17,7 @@ import com.panoplia.core.model.extension.InstalledApp
 import com.panoplia.core.model.repository.BackupRepository
 import com.panoplia.core.model.repository.MonkModeRepository
 import com.panoplia.core.model.repository.PrayerRepository
+import com.panoplia.core.model.repository.ProgressEventRepository
 import com.panoplia.core.model.repository.ReadingRepository
 import com.panoplia.core.model.repository.ReviewLogRepository
 import com.panoplia.core.model.repository.SettingsRepository
@@ -52,6 +53,11 @@ class FakeWeeklyGoalRepository : WeeklyGoalRepository {
 class FakeProgressEventSink : ProgressEventSink {
     val events = mutableListOf<ProgressEvent>()
     override suspend fun emit(event: ProgressEvent) { events += event }
+}
+
+class FakeProgressEventRepository : ProgressEventRepository {
+    val events = MutableStateFlow<List<ProgressEvent>>(emptyList())
+    override fun observeAll(): Flow<List<ProgressEvent>> = events
 }
 
 class FakeReviewLogRepository : ReviewLogRepository {

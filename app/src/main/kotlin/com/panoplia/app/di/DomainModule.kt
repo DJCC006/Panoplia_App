@@ -4,8 +4,11 @@ import com.panoplia.core.common.DefaultDispatcherProvider
 import com.panoplia.core.common.DispatcherProvider
 import com.panoplia.core.common.SystemTimeProvider
 import com.panoplia.core.common.TimeProvider
+import com.panoplia.domain.progression.LevelCurve
 import com.panoplia.domain.progression.StreakCalculator
 import com.panoplia.domain.progression.StreakConfig
+import com.panoplia.domain.progression.XpCalculator
+import com.panoplia.domain.progression.XpRules
 import com.panoplia.domain.reading.ReadingPlanner
 import com.panoplia.domain.srs.NewVersePolicy
 import com.panoplia.domain.srs.NewVersePolicyConfig
@@ -38,6 +41,14 @@ object DomainModule {
     @Provides
     @Singleton
     fun provideStreakCalculator(): StreakCalculator = StreakCalculator(StreakConfig())
+
+    @Provides
+    @Singleton
+    fun provideXpCalculator(): XpCalculator = XpCalculator(XpRules())
+
+    @Provides
+    @Singleton
+    fun provideLevelCurve(): LevelCurve = LevelCurve()
 
     @Provides
     @Singleton
