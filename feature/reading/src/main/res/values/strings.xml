@@ -7,8 +7,11 @@
     <string name="reading_plan_day">Día %1$d de %2$d</string>
     <string name="reading_passage_label">Pasaje</string>
     <string name="reading_error_passage">Escribe qué pasaje leíste.</string>
-    <string name="reading_timer_start">Iniciar</string>
-    <string name="reading_timer_pause">Pausar</string>
+    <plurals name="reading_lock_hint">
+        <item quantity="one">Para desbloquear el teléfono, lee al menos %1$d minuto con el temporizador.</item>
+        <item quantity="other">Para desbloquear el teléfono, lee al menos %1$d minutos con el temporizador.</item>
+    </plurals>
+    <string name="reading_error_timer">Aún no llegas al mínimo del temporizador.</string>
     <string name="reading_minimum_hint">Un día difícil cuenta con 5 minutos o un capítulo corto.</string>
     <string name="reading_minutes_label">Minutos</string>
     <string name="reading_error_minutes">Indica entre 1 y 600 minutos.</string>

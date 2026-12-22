@@ -14,9 +14,9 @@ class TimeProviderTest {
     @Test
     fun `la fecha se emite una vez y de nuevo al cambiar el dia`() = runTest {
         var date = LocalDate.of(2026, 12, 20)
-        pollDate { date }.test {
+        pollChanges { date }.test {
             assertEquals(LocalDate.of(2026, 12, 20), awaitItem())
-            this@runTest.advanceTimeBy(10 * DATE_POLL_MILLIS)
+            this@runTest.advanceTimeBy(10 * CLOCK_POLL_MILLIS)
             expectNoEvents()
             date = date.plusDays(1)
             assertEquals(LocalDate.of(2026, 12, 21), awaitItem())

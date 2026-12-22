@@ -3,7 +3,11 @@ package com.panoplia.core.database.dao
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import com.panoplia.core.database.entity.BlockRuleEntity
 import com.panoplia.core.database.entity.CardEntity
+import com.panoplia.core.database.entity.EmergencyExitEntity
+import com.panoplia.core.database.entity.MonkModeEntity
+import com.panoplia.core.database.entity.PrayerLogEntity
 import com.panoplia.core.database.entity.ProgressEventEntity
 import com.panoplia.core.database.entity.ReadingLogEntity
 import com.panoplia.core.database.entity.ReviewLogEntity
@@ -21,6 +25,10 @@ interface BackupDao {
     @Query("SELECT * FROM settings") suspend fun settings(): List<SettingsEntity>
     @Query("SELECT * FROM weekly_goals ORDER BY week_start") suspend fun weeklyGoals(): List<WeeklyGoalEntity>
     @Query("SELECT * FROM progress_events ORDER BY id") suspend fun progressEvents(): List<ProgressEventEntity>
+    @Query("SELECT * FROM prayer_logs") suspend fun prayerLogs(): List<PrayerLogEntity>
+    @Query("SELECT * FROM monk_mode") suspend fun monkMode(): List<MonkModeEntity>
+    @Query("SELECT * FROM block_rules") suspend fun blockRules(): List<BlockRuleEntity>
+    @Query("SELECT * FROM emergency_exits") suspend fun emergencyExits(): List<EmergencyExitEntity>
 
     @Insert suspend fun insertVerses(items: List<VerseEntity>)
     @Insert suspend fun insertCards(items: List<CardEntity>)
@@ -29,6 +37,10 @@ interface BackupDao {
     @Insert suspend fun insertSettings(items: List<SettingsEntity>)
     @Insert suspend fun insertWeeklyGoals(items: List<WeeklyGoalEntity>)
     @Insert suspend fun insertProgressEvents(items: List<ProgressEventEntity>)
+    @Insert suspend fun insertPrayerLogs(items: List<PrayerLogEntity>)
+    @Insert suspend fun insertMonkMode(items: List<MonkModeEntity>)
+    @Insert suspend fun insertBlockRules(items: List<BlockRuleEntity>)
+    @Insert suspend fun insertEmergencyExits(items: List<EmergencyExitEntity>)
 
     @Query("DELETE FROM review_logs") suspend fun clearReviewLogs()
     @Query("DELETE FROM cards") suspend fun clearCards()
@@ -37,4 +49,8 @@ interface BackupDao {
     @Query("DELETE FROM settings") suspend fun clearSettings()
     @Query("DELETE FROM weekly_goals") suspend fun clearWeeklyGoals()
     @Query("DELETE FROM progress_events") suspend fun clearProgressEvents()
+    @Query("DELETE FROM prayer_logs") suspend fun clearPrayerLogs()
+    @Query("DELETE FROM monk_mode") suspend fun clearMonkMode()
+    @Query("DELETE FROM block_rules") suspend fun clearBlockRules()
+    @Query("DELETE FROM emergency_exits") suspend fun clearEmergencyExits()
 }

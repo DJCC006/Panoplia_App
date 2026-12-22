@@ -5,4 +5,11 @@
     <string name="nav_reading">Leer</string>
     <string name="nav_memorization">Memorizar</string>
     <string name="nav_settings">Ajustes</string>
+    <string name="locked_banner">Bloqueo matutino activo · Ver mi circuito</string>
+    <string name="circuit_reading">Leer</string>
+    <string name="circuit_reading_detail">El pasaje de hoy, con temporizador</string>
+    <string name="circuit_prayer">Orar</string>
+    <string name="circuit_prayer_detail">Con temporizador</string>
+    <string name="circuit_review">Repasar</string>
+    <string name="circuit_review_detail">Todos los versículos que vencen hoy</string>
 </resources>

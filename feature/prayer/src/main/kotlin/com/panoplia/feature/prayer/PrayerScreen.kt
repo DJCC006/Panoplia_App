@@ -1,0 +1,117 @@
+package com.panoplia.feature.prayer
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.compose.composable
+import com.panoplia.core.ui.component.InfoCard
+import com.panoplia.core.ui.component.ScreenHeader
+import com.panoplia.core.ui.component.TimerCard
+import com.panoplia.core.ui.theme.PanopliaTheme
+
+const val PRAYER_ROUTE = "prayer"
+
+fun NavGraphBuilder.prayerScreen(onBack: () -> Unit) {
+    composable(PRAYER_ROUTE) { PrayerRoute(onBack) }
+}
+
+@Composable
+fun PrayerRoute(onBack: () -> Unit, viewModel: PrayerViewModel = hiltViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    PrayerScreen(state, viewModel::onMinutesChange, viewModel::onNoteChange, viewModel::toggleTimer, viewModel::save, onBack)
+}
+
+@Composable
+fun PrayerScreen(
+    state: PrayerUiState,
+    onMinutesChange: (String) -> Unit,
+    onNoteChange: (String) -> Unit,
+    onToggleTimer: () -> Unit,
+    onSave: () -> Unit,
+    onBack: () -> Unit,
+) {
+    if (state.loading) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        return
+    }
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        ScreenHeader(title = stringResource(R.string.prayer_title))
+        if (state.todayMinutes > 0) {
+            InfoCard(highlighted = true) {
+                Text(pluralStringResource(R.plurals.prayer_today, state.todayMinutes, state.todayMinutes), style = MaterialTheme.typography.titleMedium)
+            }
+        }
+        TimerCard(
+            elapsedSeconds = state.elapsedSeconds,
+            running = state.timerRunning,
+            hint = if (state.requiredMinutes > 0) {
+                pluralStringResource(R.plurals.prayer_lock_hint, state.requiredMinutes, state.requiredMinutes)
+            } else {
+                stringResource(R.string.prayer_timer_hint)
+            },
+            onToggle = onToggleTimer,
+        )
+        if (state.error == PrayerError.TIMER_REQUIRED) {
+            Text(stringResource(R.string.prayer_error_timer), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+        }
+        OutlinedTextField(
+            value = state.minutes,
+            onValueChange = onMinutesChange,
+            label = { Text(stringResource(R.string.prayer_minutes_label)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            isError = state.error == PrayerError.MINUTES_INVALID,
+            supportingText = if (state.error == PrayerError.MINUTES_INVALID) {
+                { Text(stringResource(R.string.prayer_error_minutes)) }
+            } else null,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = state.note,
+            onValueChange = onNoteChange,
+            label = { Text(stringResource(R.string.prayer_note_label)) },
+            supportingText = { Text(stringResource(R.string.prayer_note_hint)) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Button(onClick = onSave, enabled = !state.saving, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+            Text(stringResource(R.string.prayer_save))
+        }
+        TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.prayer_action_back)) }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PrayerPreview() {
+    PanopliaTheme(darkTheme = false) {
+        PrayerScreen(PrayerUiState(loading = false, todayMinutes = 5, elapsedSeconds = 130), {}, {}, {}, {}, {})
+    }
+}

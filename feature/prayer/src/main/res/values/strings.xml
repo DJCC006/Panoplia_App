@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prayer_title">Orar</string>
+    <plurals name="prayer_today">
+        <item quantity="one">Hoy: %1$d minuto de oración</item>
+        <item quantity="other">Hoy: %1$d minutos de oración</item>
+    </plurals>
+    <string name="prayer_timer_hint">El temporizador es opcional: también puedes escribir los minutos.</string>
+    <plurals name="prayer_lock_hint">
+        <item quantity="one">Para desbloquear el teléfono, ora al menos %1$d minuto con el temporizador.</item>
+        <item quantity="other">Para desbloquear el teléfono, ora al menos %1$d minutos con el temporizador.</item>
+    </plurals>
+    <string name="prayer_error_timer">Aún no llegas al mínimo del temporizador.</string>
+    <string name="prayer_minutes_label">Minutos</string>
+    <string name="prayer_error_minutes">Indica entre 1 y 600 minutos.</string>
+    <string name="prayer_note_label">Nota o petición (opcional)</string>
+    <string name="prayer_note_hint">Solo se guarda en este teléfono.</string>
+    <string name="prayer_save">Registrar oración</string>
+    <string name="prayer_action_back">Atrás</string>
+</resources>

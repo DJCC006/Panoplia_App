@@ -13,9 +13,9 @@ import javax.inject.Inject
 sealed interface TodayUiState {
     data object Loading : TodayUiState
     data class Ready(val summary: TodaySummary) : TodayUiState {
-        /** Misiones del MVP completadas (lectura y repaso; la oración llega en la Fase 2). */
+        /** Misiones completadas: lectura, repaso y oración. */
         val completedMissions: Int
-            get() = listOf(summary.readingDone, summary.dueReviews == 0).count { it }
+            get() = listOf(summary.readingDone, summary.dueReviews == 0, summary.prayerMinutes > 0).count { it }
 
         /** Se ofrece un versículo nuevo solo si no se llegó a la meta y no hay exceso de repasos. */
         val offerNewVerse: Boolean get() = summary.newVerseDecision == NewVerseDecision.ALLOWED
@@ -25,6 +25,7 @@ sealed interface TodayUiState {
             get() = when {
                 !summary.readingDone -> TodayAction.READ
                 summary.dueReviews > 0 -> TodayAction.REVIEW
+                summary.prayerMinutes == 0 -> TodayAction.PRAY
                 offerNewVerse -> TodayAction.LEARN_NEW
                 else -> null
             }

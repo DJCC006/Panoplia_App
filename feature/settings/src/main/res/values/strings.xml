@@ -26,11 +26,13 @@
     <string name="settings_reminder_time">Hora</string>
     <string name="settings_reminder_change_time">Cambiar</string>
     <string name="settings_reminder_time_dialog">Hora del recordatorio</string>
-    <string name="settings_reminder_accept">Aceptar</string>
     <string name="settings_reminder_habit">Átalo a un hábito (opcional)</string>
     <string name="settings_reminder_habit_hint">Por ejemplo: Después del café</string>
     <string name="settings_reminder_blocked">Las notificaciones de Panoplia están desactivadas en el teléfono: el recordatorio no se mostrará.</string>
     <string name="settings_reminder_open_system">Activar en el teléfono</string>
+    <string name="settings_monkmode">Modo Monje</string>
+    <string name="settings_monkmode_description">Bloquea el teléfono por la mañana hasta leer, orar y repasar, y las apps que te distraen en ciertos horarios.</string>
+    <string name="settings_monkmode_open">Configurar</string>
     <string name="settings_backup">Respaldo</string>
     <string name="settings_backup_description">Guarda todos tus datos en un archivo JSON o restaúralos desde uno.</string>
     <string name="settings_export">Exportar</string>

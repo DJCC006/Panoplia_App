@@ -3,30 +3,30 @@ package com.panoplia.feature.reading
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.panoplia.core.common.TimeProvider
+import com.panoplia.core.common.stopwatch
 import com.panoplia.core.model.ReadingLog
 import com.panoplia.core.model.ReadingPlanConfig
 import com.panoplia.core.model.event.ProgressEvent
 import com.panoplia.core.model.event.ProgressEventSink
 import com.panoplia.core.model.repository.ReadingRepository
 import com.panoplia.core.model.repository.SettingsRepository
+import com.panoplia.domain.monkmode.ObserveLockStatus
 import com.panoplia.domain.reading.PlanSuggestion
 import com.panoplia.domain.reading.ReadingPlanner
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
 
-enum class ReadingError { PASSAGE_REQUIRED, MINUTES_INVALID }
+enum class ReadingError { PASSAGE_REQUIRED, MINUTES_INVALID, TIMER_REQUIRED }
 
 data class ReadingUiState(
     val loading: Boolean = true,
@@ -38,6 +38,8 @@ data class ReadingUiState(
     val note: String = "",
     val timerRunning: Boolean = false,
     val elapsedSeconds: Long = 0,
+    /** Minutos de temporizador que exige el bloqueo matutino; 0 si no está activo. */
+    val requiredMinutes: Int = 0,
     val saving: Boolean = false,
     val error: ReadingError? = null,
 ) {
@@ -51,6 +53,7 @@ class ReadingViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val progressEventSink: ProgressEventSink,
     private val planner: ReadingPlanner,
+    private val observeLockStatus: ObserveLockStatus,
     private val timeProvider: TimeProvider,
 ) : ViewModel() {
 
@@ -62,6 +65,11 @@ class ReadingViewModel @Inject constructor(
     private var timerJob: Job? = null
 
     init {
+        viewModelScope.launch {
+            observeLockStatus().collect { status ->
+                _state.update { it.copy(requiredMinutes = if (status.isLocked) status.config.minReadingMinutes else 0) }
+            }
+        }
         viewModelScope.launch {
             timeProvider.observeToday().flatMapLatest { today ->
                 combine(
@@ -92,7 +100,7 @@ class ReadingViewModel @Inject constructor(
         timerJob?.cancel()
         passageEdited = false
         minutesEdited = false
-        _state.value = ReadingUiState()
+        _state.update { ReadingUiState(requiredMinutes = it.requiredMinutes) }
     }
 
     /** El avance cuenta días con lectura desde el inicio del plan, sin contar hoy. */
@@ -126,13 +134,12 @@ class ReadingViewModel @Inject constructor(
         }
         _state.update { it.copy(timerRunning = true) }
         timerJob = viewModelScope.launch {
-            while (isActive) {
-                delay(1_000)
+            timeProvider.stopwatch(alreadyElapsed = _state.value.elapsedSeconds).collect { elapsed ->
                 _state.update { current ->
-                    val elapsed = current.elapsedSeconds + 1
                     current.copy(
                         elapsedSeconds = elapsed,
                         minutes = if (minutesEdited) current.minutes else minutesFor(elapsed).toString(),
+                        error = current.error.takeUnless { it == ReadingError.TIMER_REQUIRED },
                     )
                 }
             }
@@ -146,6 +153,7 @@ class ReadingViewModel @Inject constructor(
         val minutes = current.minutes.toIntOrNull()
         val error = when {
             passage.isEmpty() -> ReadingError.PASSAGE_REQUIRED
+            current.elapsedSeconds < current.requiredMinutes * 60L -> ReadingError.TIMER_REQUIRED
             minutes == null || minutes !in 1..MAX_MINUTES -> ReadingError.MINUTES_INVALID
             else -> null
         }

@@ -65,4 +65,25 @@ class MigrationTest {
             assertEquals("", c.getString(4))
         }
     }
+
+    @Test
+    fun migrate3To4_conservaLosAjustesYCreaTablasVacias() {
+        helper.createDatabase(dbName, 3).apply {
+            execSQL("INSERT INTO settings (id, bible_version, plan_type, weekly_goal_default, onboarding_completed, reminder_enabled, reminder_minute_of_day, reminder_habit) VALUES (1, 'NVI', 'FREE', 4, 1, 1, 360, 'Café')")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 4, true, *PanopliaMigrations.ALL)
+
+        db.query("SELECT reminder_minute_of_day FROM settings").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(360, c.getInt(0))
+        }
+        for (table in listOf("prayer_logs", "monk_mode", "block_rules", "emergency_exits")) {
+            db.query("SELECT COUNT(*) FROM $table").use { c ->
+                c.moveToFirst()
+                assertEquals(table, 0, c.getInt(0))
+            }
+        }
+    }
 }

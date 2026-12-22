@@ -9,5 +9,7 @@ import kotlinx.coroutines.flow.Flow
  */
 interface CircuitStep {
     val id: String
+    /** Posición en el circuito, de menor a mayor. */
+    val order: Int
     fun isCompleted(): Flow<Boolean>
 }

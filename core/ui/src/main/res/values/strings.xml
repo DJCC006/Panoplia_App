@@ -3,4 +3,8 @@
     <!-- Idioma de los textos de la app. Las fechas se formatean con él para que no se mezclen
          idiomas si el teléfono está en otro. Cada traducción futura define el suyo. -->
     <string name="core_ui_locale_tag" translatable="false">es</string>
+    <string name="core_ui_accept">Aceptar</string>
+    <string name="core_ui_cancel">Cancelar</string>
+    <string name="core_ui_timer_start">Iniciar</string>
+    <string name="core_ui_timer_pause">Pausar</string>
 </resources>

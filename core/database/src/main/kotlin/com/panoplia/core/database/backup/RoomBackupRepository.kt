@@ -31,6 +31,10 @@ class RoomBackupRepository @Inject constructor(
                 readingLogs = dao.readingLogs().map { it.toDto() },
                 weeklyGoals = dao.weeklyGoals().map { it.toDto() },
                 progressEvents = dao.progressEvents().map { it.toDto() },
+                prayerLogs = dao.prayerLogs().map { it.toDto() },
+                monkMode = dao.monkMode().firstOrNull()?.toDto(),
+                blockRules = dao.blockRules().map { it.toDto() },
+                emergencyExits = dao.emergencyExits().map { it.toDto() },
             )
         }
         return json.encodeToString(BackupFile.serializer(), file)
@@ -47,6 +51,10 @@ class RoomBackupRepository @Inject constructor(
             dao.clearSettings()
             dao.clearWeeklyGoals()
             dao.clearProgressEvents()
+            dao.clearPrayerLogs()
+            dao.clearMonkMode()
+            dao.clearBlockRules()
+            dao.clearEmergencyExits()
 
             dao.insertVerses(file.verses.map { it.toEntity() })
             dao.insertCards(file.cards.map { it.toEntity() })
@@ -55,6 +63,10 @@ class RoomBackupRepository @Inject constructor(
             file.settings?.let { dao.insertSettings(listOf(it.toEntity())) }
             dao.insertWeeklyGoals(file.weeklyGoals.map { it.toEntity() })
             dao.insertProgressEvents(file.progressEvents.map { it.toEntity() })
+            dao.insertPrayerLogs(file.prayerLogs.map { it.toEntity() })
+            file.monkMode?.let { dao.insertMonkMode(listOf(it.toEntity())) }
+            dao.insertBlockRules(file.blockRules.map { it.toEntity() })
+            dao.insertEmergencyExits(file.emergencyExits.map { it.toEntity() })
         }
     }
 

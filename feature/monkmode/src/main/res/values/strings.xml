@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="monkmode_title">Modo Monje</string>
+    <string name="monkmode_action_back">Atrás</string>
+    <string name="monkmode_action_cancel">Cancelar</string>
+    <string name="monkmode_save">Guardar</string>
+    <string name="monkmode_choose">Elegir</string>
+    <string name="monkmode_read_only">El bloqueo matutino está activo. Podrás cambiar estos ajustes cuando termine.</string>
+
+    <string name="monkmode_service_title">Falta un permiso</string>
+    <string name="monkmode_service_description">Para bloquear apps, activa «Panoplia: Modo Monje» en Accesibilidad. Solo detecta qué app se abre; no lee la pantalla.</string>
+    <string name="monkmode_service_open">Abrir Accesibilidad</string>
+    <string name="monkmode_service_restricted">Si aparece «Ajuste restringido», abre la información de la app, toca ⋮ y elige «Permitir ajustes restringidos». Solo hace falta una vez.</string>
+    <string name="monkmode_service_app_info">Información de la app</string>
+
+    <string name="monkmode_morning">Bloqueo matutino</string>
+    <string name="monkmode_morning_description">Bloquea el teléfono hasta que leas, ores y termines tus repasos.</string>
+    <string name="monkmode_start">Empieza</string>
+    <string name="monkmode_deadline">Se desbloquea solo</string>
+    <string name="monkmode_invalid_window">El inicio debe ser antes de la hora de desbloqueo. No se cambió nada.</string>
+    <string name="monkmode_min_reading">Lectura mínima</string>
+    <string name="monkmode_min_prayer">Oración mínima</string>
+    <string name="monkmode_minutes">%1$d min</string>
+    <plurals name="monkmode_allowed_count">
+        <item quantity="one">%1$d app permitida</item>
+        <item quantity="other">%1$d apps permitidas</item>
+    </plurals>
+    <string name="monkmode_allowed_title">Apps permitidas</string>
+    <string name="monkmode_always_allowed">Las llamadas, la alarma, la linterna y los Ajustes del teléfono funcionan siempre.</string>
+
+    <string name="monkmode_rules">Apps bloqueadas por horario</string>
+    <string name="monkmode_rules_description">Elige las apps que te distraen y cuándo no quieres abrirlas.</string>
+    <string name="monkmode_rule_add">Añadir app</string>
+    <string name="monkmode_rule_edit">Editar</string>
+    <string name="monkmode_rule_delete">Eliminar este horario</string>
+    <string name="monkmode_rule_choose_app">¿Qué app quieres bloquear?</string>
+    <string name="monkmode_rule_from">Desde</string>
+    <string name="monkmode_rule_to">Hasta</string>
+    <string name="monkmode_rule_overnight">Termina al día siguiente.</string>
+    <string name="monkmode_rule_all_day">Dura todo el día.</string>
+    <string name="monkmode_rule_summary">%1$s – %2$s · %3$s</string>
+    <string name="monkmode_every_day">todos los días</string>
+    <string name="monkmode_apps_loading">Buscando apps…</string>
+    <string name="monkmode_apps_empty">No hay apps que elegir.</string>
+
+    <string name="monkmode_locked_title">Primero, lo primero</string>
+    <string name="monkmode_locked_subtitle">Completa tu circuito para desbloquear el teléfono. A las %1$s se libera solo.</string>
+    <string name="monkmode_unlocked_title">Teléfono desbloqueado</string>
+    <string name="monkmode_unlocked_done">Circuito completo. Buen día.</string>
+    <string name="monkmode_unlocked_emergency">Usaste la salida de emergencia. Mañana es otro día.</string>
+    <string name="monkmode_unlocked_time">El bloqueo matutino no está activo ahora.</string>
+    <string name="monkmode_step_done">Hecho</string>
+    <string name="monkmode_step_pending">Pendiente</string>
+    <string name="monkmode_continue">Continuar</string>
+
+    <string name="monkmode_emergency">Salida de emergencia</string>
+    <string name="monkmode_emergency_explanation">Desbloquea el teléfono por hoy. Quedará registrado.</string>
+    <plurals name="monkmode_emergency_wait">
+        <item quantity="one">Espera %1$d segundo</item>
+        <item quantity="other">Espera %1$d segundos</item>
+    </plurals>
+    <string name="monkmode_emergency_write">Escribe: «%1$s»</string>
+    <string name="monkmode_emergency_phrase">Hoy elijo salir sin terminar mi circuito</string>
+    <string name="monkmode_emergency_mismatch">La frase no coincide.</string>
+    <string name="monkmode_emergency_confirm">Desbloquear</string>
+    <string name="monkmode_emergency_cancel">Volver al circuito</string>
+
+    <string name="monkmode_blocked_title">%1$s está en pausa</string>
+    <string name="monkmode_blocked_until">A las %1$s vuelve a estar disponible. Tú elegiste este horario.</string>
+    <string name="monkmode_blocked_leave">Salir</string>
+    <string name="monkmode_blocked_open">Abrir Panoplia</string>
+</resources>

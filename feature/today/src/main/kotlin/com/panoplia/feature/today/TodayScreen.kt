@@ -44,10 +44,11 @@ const val TODAY_ROUTE = "today"
 fun NavGraphBuilder.todayScreen(
     onOpenReading: () -> Unit,
     onOpenReview: () -> Unit,
+    onOpenPrayer: () -> Unit,
     onLearnNew: () -> Unit,
 ) {
     composable(TODAY_ROUTE) {
-        TodayRoute(onOpenReading = onOpenReading, onOpenReview = onOpenReview, onLearnNew = onLearnNew)
+        TodayRoute(onOpenReading = onOpenReading, onOpenReview = onOpenReview, onOpenPrayer = onOpenPrayer, onLearnNew = onLearnNew)
     }
 }
 
@@ -55,6 +56,7 @@ fun NavGraphBuilder.todayScreen(
 fun TodayRoute(
     onOpenReading: () -> Unit,
     onOpenReview: () -> Unit,
+    onOpenPrayer: () -> Unit,
     onLearnNew: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TodayViewModel = hiltViewModel(),
@@ -64,6 +66,7 @@ fun TodayRoute(
         state = state,
         onOpenReading = onOpenReading,
         onOpenReview = onOpenReview,
+        onOpenPrayer = onOpenPrayer,
         onLearnNew = onLearnNew,
         modifier = modifier,
     )
@@ -74,6 +77,7 @@ fun TodayScreen(
     state: TodayUiState,
     onOpenReading: () -> Unit,
     onOpenReview: () -> Unit,
+    onOpenPrayer: () -> Unit,
     onLearnNew: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -81,7 +85,7 @@ fun TodayScreen(
         TodayUiState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
-        is TodayUiState.Ready -> TodayContent(state, onOpenReading, onOpenReview, onLearnNew, modifier)
+        is TodayUiState.Ready -> TodayContent(state, onOpenReading, onOpenReview, onOpenPrayer, onLearnNew, modifier)
     }
 }
 
@@ -90,6 +94,7 @@ private fun TodayContent(
     state: TodayUiState.Ready,
     onOpenReading: () -> Unit,
     onOpenReview: () -> Unit,
+    onOpenPrayer: () -> Unit,
     onLearnNew: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -125,7 +130,7 @@ private fun TodayContent(
                 modifier = Modifier.weight(1f),
             )
             StatPill(
-                value = "${state.completedMissions}/$MVP_MISSIONS",
+                value = "${state.completedMissions}/$MISSIONS",
                 label = stringResource(R.string.today_missions_label),
                 modifier = Modifier.weight(1f),
             )
@@ -172,11 +177,14 @@ private fun TodayContent(
         )
         MissionCard(
             title = stringResource(R.string.today_mission_pray),
-            detail = stringResource(R.string.today_mission_pray_soon),
-            done = false,
-            stateDescription = stringResource(R.string.today_state_unavailable),
-            onClick = {},
-            enabled = false,
+            detail = if (summary.prayerMinutes > 0) {
+                pluralStringResource(R.plurals.today_mission_pray_done, summary.prayerMinutes, summary.prayerMinutes)
+            } else {
+                stringResource(R.string.today_mission_pray_pending)
+            },
+            done = summary.prayerMinutes > 0,
+            stateDescription = if (summary.prayerMinutes > 0) doneLabel else pendingLabel,
+            onClick = onOpenPrayer,
         )
 
         if (state.offerNewVerse) {
@@ -202,6 +210,7 @@ private fun TodayContent(
                 when (next) {
                     TodayAction.READ -> onOpenReading()
                     TodayAction.REVIEW -> onOpenReview()
+                    TodayAction.PRAY -> onOpenPrayer()
                     TodayAction.LEARN_NEW -> onLearnNew()
                     null -> Unit
                 }
@@ -214,8 +223,8 @@ private fun TodayContent(
     }
 }
 
-/** Lectura y repaso. La oración se suma en la Fase 2. */
-private const val MVP_MISSIONS = 2
+/** Lectura, repaso y oración. */
+private const val MISSIONS = 3
 
 private fun previewState(readingDone: Boolean, due: Int, streak: Int) = TodayUiState.Ready(
     TodaySummary(
@@ -223,6 +232,7 @@ private fun previewState(readingDone: Boolean, due: Int, streak: Int) = TodayUiS
         readingDone = readingDone,
         readingPassage = if (readingDone) "Efesios 6:10-18" else null,
         dueReviews = due,
+        prayerMinutes = if (readingDone) 10 else 0,
         streakDays = streak,
         streakAtRisk = !readingDone && streak > 0,
     ),
@@ -232,7 +242,7 @@ private fun previewState(readingDone: Boolean, due: Int, streak: Int) = TodayUiS
 @Composable
 private fun TodayPendingPreview() {
     PanopliaTheme(darkTheme = false) {
-        TodayScreen(previewState(readingDone = false, due = 4, streak = 6), {}, {}, {})
+        TodayScreen(previewState(readingDone = false, due = 4, streak = 6), {}, {}, {}, {})
     }
 }
 
@@ -240,6 +250,6 @@ private fun TodayPendingPreview() {
 @Composable
 private fun TodayDonePreview() {
     PanopliaTheme(style = PanopliaVisualStyle.SOLO_LEVELING) {
-        TodayScreen(previewState(readingDone = true, due = 0, streak = 7), {}, {}, {})
+        TodayScreen(previewState(readingDone = true, due = 0, streak = 7), {}, {}, {}, {})
     }
 }

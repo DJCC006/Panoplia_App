@@ -21,11 +21,14 @@
     </plurals>
 
     <string name="today_mission_pray">Orar</string>
-    <string name="today_mission_pray_soon">Disponible en la Fase 2</string>
+    <string name="today_mission_pray_pending">Aún no has registrado oración</string>
+    <plurals name="today_mission_pray_done">
+        <item quantity="one">%1$d minuto hoy</item>
+        <item quantity="other">%1$d minutos hoy</item>
+    </plurals>
 
     <string name="today_state_done">Hecho</string>
     <string name="today_state_pending">Pendiente</string>
-    <string name="today_state_unavailable">No disponible todavía</string>
     <string name="today_start_session">Empezar sesión</string>
     <string name="today_all_done">Todo listo por hoy</string>
     <string name="today_weekly_goal_label">meta semanal</string>

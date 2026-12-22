@@ -8,4 +8,5 @@ android {
 
 dependencies {
     implementation(projects.domain.reading)
+    implementation(projects.domain.monkmode)
 }

@@ -1,6 +1,7 @@
 package com.panoplia.feature.today
 
 import com.panoplia.core.common.TimeProvider
+import com.panoplia.core.model.repository.PrayerRepository
 import com.panoplia.core.model.repository.ReadingRepository
 import com.panoplia.domain.progression.StreakCalculator
 import com.panoplia.domain.srs.ObserveWeeklyGoalStatus
@@ -13,6 +14,7 @@ import javax.inject.Inject
 /** Combina lectura, racha, repasos pendientes y meta semanal en el resumen del día. */
 class ObserveTodayUseCase @Inject constructor(
     private val readingRepository: ReadingRepository,
+    private val prayerRepository: PrayerRepository,
     private val observeWeeklyGoalStatus: ObserveWeeklyGoalStatus,
     private val streakCalculator: StreakCalculator,
     private val timeProvider: TimeProvider,
@@ -23,13 +25,15 @@ class ObserveTodayUseCase @Inject constructor(
             readingRepository.observeLog(today),
             readingRepository.observeReadingDates(),
             observeWeeklyGoalStatus(),
-        ) { log, readingDates, weekly ->
+            prayerRepository.observeLogs(today),
+        ) { log, readingDates, weekly, prayers ->
             val streak = streakCalculator.calculate(readingDates, today)
             TodaySummary(
                 date = today,
                 readingDone = log != null,
                 readingPassage = log?.passage,
                 dueReviews = weekly.pendingReviews,
+                prayerMinutes = prayers.sumOf { it.minutes },
                 streakDays = streak.days,
                 streakAtRisk = !streak.activeToday && streak.days > 0,
                 weeklyTarget = weekly.target,

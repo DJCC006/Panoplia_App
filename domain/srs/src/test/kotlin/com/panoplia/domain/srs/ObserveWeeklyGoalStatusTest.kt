@@ -63,6 +63,7 @@ class ObserveWeeklyGoalStatusTest {
         override fun today(): LocalDate = date
         override fun zone(): ZoneId = ZoneId.of("UTC")
         override fun observeToday(): Flow<LocalDate> = MutableStateFlow(date)
+        override fun observeMinute(): Flow<java.time.LocalDateTime> = MutableStateFlow(date.atStartOfDay())
     }
 
     private class FakeGoals : WeeklyGoalRepository {

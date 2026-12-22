@@ -3,7 +3,6 @@ package com.panoplia.feature.reading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -13,7 +12,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -21,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -33,6 +32,7 @@ import androidx.navigation.compose.composable
 import com.panoplia.core.model.ReadingLog
 import com.panoplia.core.ui.component.InfoCard
 import com.panoplia.core.ui.component.ScreenHeader
+import com.panoplia.core.ui.component.TimerCard
 import com.panoplia.core.ui.theme.PanopliaTheme
 import com.panoplia.domain.reading.PlanSuggestion
 import java.time.LocalDate
@@ -138,18 +138,18 @@ private fun ReadingForm(
         modifier = Modifier.fillMaxWidth(),
     )
 
-    InfoCard {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(formatElapsed(state.elapsedSeconds), style = MaterialTheme.typography.displaySmall, modifier = Modifier.weight(1f))
-            FilledTonalButton(onClick = onToggleTimer) {
-                Text(stringResource(if (state.timerRunning) R.string.reading_timer_pause else R.string.reading_timer_start))
-            }
-        }
-        Text(
-            stringResource(R.string.reading_minimum_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    TimerCard(
+        elapsedSeconds = state.elapsedSeconds,
+        running = state.timerRunning,
+        hint = if (state.requiredMinutes > 0) {
+            pluralStringResource(R.plurals.reading_lock_hint, state.requiredMinutes, state.requiredMinutes)
+        } else {
+            stringResource(R.string.reading_minimum_hint)
+        },
+        onToggle = onToggleTimer,
+    )
+    if (state.error == ReadingError.TIMER_REQUIRED) {
+        Text(stringResource(R.string.reading_error_timer), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
     }
 
     OutlinedTextField(
@@ -182,8 +182,6 @@ private fun ReadingForm(
         Text(stringResource(R.string.reading_mark_read))
     }
 }
-
-private fun formatElapsed(seconds: Long): String = "%02d:%02d".format(seconds / 60, seconds % 60)
 
 @Preview(showBackground = true)
 @Composable

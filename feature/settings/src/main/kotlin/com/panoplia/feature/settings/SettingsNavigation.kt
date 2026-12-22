@@ -6,8 +6,8 @@ import androidx.navigation.compose.composable
 const val SETTINGS_ROUTE = "settings"
 const val ONBOARDING_ROUTE = "onboarding"
 
-fun NavGraphBuilder.settingsScreen(onShowMessage: (String) -> Unit) {
-    composable(SETTINGS_ROUTE) { SettingsRoute(onShowMessage = onShowMessage) }
+fun NavGraphBuilder.settingsScreen(onShowMessage: (String) -> Unit, onOpenMonkMode: () -> Unit) {
+    composable(SETTINGS_ROUTE) { SettingsRoute(onShowMessage = onShowMessage, onOpenMonkMode = onOpenMonkMode) }
 }
 
 /** [onFinished] se llama cuando el usuario guardó plan y meta; :app decide a dónde ir. */

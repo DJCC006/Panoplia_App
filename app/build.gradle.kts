@@ -9,8 +9,8 @@ android {
 
     defaultConfig {
         applicationId = "com.panoplia.app"
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -31,10 +31,14 @@ dependencies {
     implementation(projects.domain.srs)
     implementation(projects.domain.progression)
     implementation(projects.domain.reading)
+    implementation(projects.domain.monkmode)
     implementation(projects.feature.today)
     implementation(projects.feature.reading)
     implementation(projects.feature.memorization)
     implementation(projects.feature.settings)
+    implementation(projects.feature.prayer)
+    implementation(projects.feature.monkmode)
+    implementation(projects.platform.blocker)
     implementation(projects.platform.notifications)
 
     implementation(libs.androidx.core.ktx)

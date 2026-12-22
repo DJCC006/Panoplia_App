@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "com.panoplia.feature.prayer"
 }
+
+dependencies {
+    implementation(projects.domain.monkmode)
+}

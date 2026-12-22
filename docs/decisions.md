@@ -79,3 +79,19 @@ Decisiones no cubiertas por `PANOPLIA_SPEC.md`. Regla: la opción más simple qu
 **D-034. Alarma exacta.** Una alarma inexacta tenía un margen de una hora (medido con `dumpsys alarm`), demasiado para un aviso "a hora fija". Se usa `setExactAndAllowWhileIdle` con `USE_EXACT_ALARM` (Android 13+, se concede al instalar) y `SCHEDULE_EXACT_ALARM` hasta Android 12L. Google Play limita `USE_EXACT_ALARM` a alarmas y calendarios: revisarlo si algún día se publica. El bloqueo matutino de la Fase 1.5 necesitará lo mismo.
 
 **D-035. Cambio de día.** `TimeProvider.observeToday()` consulta la fecha cada 5 segundos mientras alguien la observa, en lugar de esperar hasta la medianoche, porque `delay` no avanza con el teléfono dormido. En Leer, si ayer ya se registró la lectura, el formulario se limpia; si se estaba escribiendo al pasar la medianoche, se conserva y cuenta para el día en que se guarda.
+
+## Fase 1.5: Modo Monje base
+
+**D-036. Un servicio de accesibilidad, sin alarmas ni servicio en primer plano.** `BlockerAccessibilityService` detecta la app que pasa al frente y además la revisa cada minuto. El estado (`IDLE`, `LOCKED`, `UNLOCKED`) nunca se guarda: se calcula con la hora, la configuración, los pasos y la salida de emergencia, así que no hay nada que restaurar tras un reinicio; Android vuelve a iniciar el servicio. Usa `canRetrieveWindowContent="false"`: no puede leer la pantalla. En lugar de un overlay, trae Panoplia al frente, y no hace falta el permiso de mostrarse sobre otras apps.
+
+**D-037. Válvulas de seguridad.** Llamadas, reloj, pantalla de inicio, teclados, interfaz del sistema (linterna) y Ajustes nunca se bloquean (`EssentialPackages`); no aparecen en la lista de apps elegibles. A la hora límite se desbloquea solo. La salida de emergencia pide esperar 60 segundos y escribir una frase, y queda registrada en `emergency_exits`. Como Ajustes siempre abre, el servicio también se puede desactivar desde ahí.
+
+**D-038. Ajustes del Modo Monje de solo lectura durante el bloqueo.** Incluye los horarios. Para salir está la salida de emergencia.
+
+**D-039. Oración mínima adelantada.** El circuito exige orar, así que `:feature:prayer` tiene ya temporizador, minutos y nota. Peticiones, categorías y lo demás siguen en la Fase 2.
+
+**D-040. Mínimos con temporizador.** Con el bloqueo activo, Leer y Orar no aceptan minutos escritos a mano por debajo del mínimo cronometrado. Fuera del bloqueo, el temporizador es opcional. Un versículo sin repasos pendientes cuenta como paso hecho.
+
+**D-041. No se abandona un paso a medias.** Si se intenta abrir una app bloqueada mientras se lee, ora o repasa, Panoplia vuelve a esa pantalla y no al circuito, que borraría el temporizador y lo escrito.
+
+**D-042. `BlockerController` redefinido.** Solo dice si el servicio está activo y qué apps hay instaladas. Las reglas están en `:domain:monkmode` y el servicio las aplica. El bonus de XP y el registro de intentos de bloqueo quedan para las Fases 2 y 2.5.

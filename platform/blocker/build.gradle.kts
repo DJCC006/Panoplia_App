@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.panoplia.android.library)
+    alias(libs.plugins.panoplia.hilt)
 }
 
 android {
@@ -7,6 +8,9 @@ android {
 }
 
 dependencies {
-    // Implementa interfaces de :core:model (BlockerController). Solo :app la enlaza.
+    // Implementa BlockerController (:core:model). Solo :app la enlaza. Las decisiones están en :domain:monkmode.
     implementation(projects.core.model)
+    implementation(projects.core.common)
+    implementation(projects.domain.monkmode)
+    implementation(libs.androidx.core.ktx)
 }

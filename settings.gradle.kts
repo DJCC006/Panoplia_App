@@ -26,6 +26,7 @@ include(
     ":domain:srs",
     ":domain:progression",
     ":domain:reading",
+    ":domain:monkmode",
     ":tests:architecture",
 )
 

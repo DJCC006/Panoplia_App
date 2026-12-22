@@ -1,15 +1,18 @@
 package com.panoplia.feature.reading
 
 import com.panoplia.core.model.AppSettings
+import com.panoplia.core.model.MonkModeConfig
 import com.panoplia.core.model.ReadingLog
 import com.panoplia.core.model.ReadingPlanConfig
 import com.panoplia.core.model.ReadingPlanType
 import com.panoplia.core.model.event.ProgressEvent
+import com.panoplia.core.testing.FakeMonkModeRepository
 import com.panoplia.core.testing.FakeProgressEventSink
 import com.panoplia.core.testing.FakeReadingRepository
 import com.panoplia.core.testing.FakeSettingsRepository
 import com.panoplia.core.testing.FixedTimeProvider
 import com.panoplia.core.testing.MainDispatcherRule
+import com.panoplia.domain.monkmode.ObserveLockStatus
 import com.panoplia.domain.reading.PlanSuggestion
 import com.panoplia.domain.reading.ReadingPlanner
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -23,6 +26,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.time.LocalDate
+import java.time.LocalTime
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ReadingViewModelTest {
@@ -35,9 +39,10 @@ class ReadingViewModelTest {
     private val settings = FakeSettingsRepository()
     private val sink = FakeProgressEventSink()
 
-    private val time = FixedTimeProvider(today)
+    private val time = FixedTimeProvider(today, LocalTime.of(12, 0)).apply { elapsedMillis = { mainRule.dispatcher.scheduler.currentTime } }
+    private val monk = FakeMonkModeRepository()
 
-    private fun viewModel() = ReadingViewModel(reading, settings, sink, ReadingPlanner(), time)
+    private fun viewModel() = ReadingViewModel(reading, settings, sink, ReadingPlanner(), ObserveLockStatus(monk, setOf(ReadingCircuitStep(reading, time)), time), time)
 
     @Test
     fun `sugiere el pasaje del plan segun los dias leidos desde el inicio`() = runTest(mainRule.dispatcher) {
@@ -144,6 +149,28 @@ class ReadingViewModelTest {
         runCurrent()
         assertEquals("Salmo 23", reading.logs.value.single().passage)
         assertEquals(today.plusDays(1), reading.logs.value.single().date)
+    }
+
+    @Test
+    fun `durante el bloqueo matutino exige el minimo del temporizador`() = runTest(mainRule.dispatcher) {
+        monk.config.value = MonkModeConfig(enabled = true, minReadingMinutes = 2)
+        time.time = LocalTime.of(6, 0)
+        val vm = viewModel()
+        runCurrent()
+        assertEquals(2, vm.state.value.requiredMinutes)
+        vm.onPassageChange("Juan 1")
+        vm.onMinutesChange("30")
+        vm.toggleTimer()
+        advanceTimeBy(119_000)
+        runCurrent()
+        vm.markAsRead()
+        assertEquals(ReadingError.TIMER_REQUIRED, vm.state.value.error)
+        advanceTimeBy(1_000)
+        runCurrent()
+        vm.markAsRead()
+        runCurrent()
+        assertTrue(vm.state.value.isDone)
+        assertEquals(0, vm.state.value.requiredMinutes)
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.panoplia.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,23 +15,41 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.panoplia.app.navigation.PanopliaApp
 import com.panoplia.core.ui.theme.PanopliaTheme
+import com.panoplia.platform.blocker.BlockedApp
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.MutableStateFlow
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
 
+    /** App que el Modo Monje acaba de bloquear, hasta que se muestra su pantalla. */
+    private val blockedApp = MutableStateFlow<BlockedApp?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) blockedApp.value = BlockedApp.from(intent)
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
+            val locked by viewModel.locked.collectAsStateWithLifecycle()
+            val blocked by blockedApp.collectAsStateWithLifecycle()
             PanopliaTheme {
                 when (val current = state) {
                     MainUiState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                    is MainUiState.Ready -> PanopliaApp(showOnboarding = current.showOnboarding)
+                    is MainUiState.Ready -> PanopliaApp(
+                        showOnboarding = current.showOnboarding,
+                        locked = locked,
+                        blockedApp = blocked,
+                        onBlockedAppShown = { blockedApp.value = null },
+                    )
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        BlockedApp.from(intent)?.let { blockedApp.value = it }
     }
 }

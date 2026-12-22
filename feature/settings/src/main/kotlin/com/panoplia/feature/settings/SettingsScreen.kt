@@ -45,6 +45,7 @@ import java.time.format.FormatStyle
 @Composable
 fun SettingsRoute(
     onShowMessage: (String) -> Unit,
+    onOpenMonkMode: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -88,6 +89,7 @@ fun SettingsRoute(
         onReminderEnabledChange = viewModel::setReminderEnabled,
         onReminderTimeChange = viewModel::setReminderTime,
         onReminderHabitChange = viewModel::setReminderHabit,
+        onOpenMonkMode = onOpenMonkMode,
         onExport = { exportLauncher.launch("panoplia-respaldo-${LocalDate.now()}.json") },
         onImport = { importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
         onConfirmImport = viewModel::confirmImport,
@@ -125,6 +127,7 @@ internal fun SettingsScreen(
     onReminderEnabledChange: (Boolean) -> Unit,
     onReminderTimeChange: (LocalTime) -> Unit,
     onReminderHabitChange: (String) -> Unit,
+    onOpenMonkMode: () -> Unit,
     onExport: () -> Unit,
     onImport: () -> Unit,
     onConfirmImport: () -> Unit,
@@ -173,6 +176,12 @@ internal fun SettingsScreen(
             onTimeChange = onReminderTimeChange,
             onHabitChange = onReminderHabitChange,
         )
+
+        InfoCard {
+            Text(stringResource(R.string.settings_monkmode), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.settings_monkmode_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedButton(onClick = onOpenMonkMode) { Text(stringResource(R.string.settings_monkmode_open)) }
+        }
 
         InfoCard {
             Text(stringResource(R.string.settings_version), style = MaterialTheme.typography.titleMedium)

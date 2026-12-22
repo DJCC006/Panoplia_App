@@ -1,14 +1,22 @@
 package com.panoplia.core.testing
 
 import com.panoplia.core.model.AppSettings
+import com.panoplia.core.model.BlockRule
 import com.panoplia.core.model.Card
+import com.panoplia.core.model.MonkModeConfig
+import com.panoplia.core.model.PrayerLog
 import com.panoplia.core.model.ReadingLog
 import com.panoplia.core.model.ReviewLog
 import com.panoplia.core.model.Verse
 import com.panoplia.core.model.VerseWithCard
 import com.panoplia.core.model.event.ProgressEvent
 import com.panoplia.core.model.event.ProgressEventSink
+import com.panoplia.core.model.extension.BlockerController
+import com.panoplia.core.model.extension.CircuitStep
+import com.panoplia.core.model.extension.InstalledApp
 import com.panoplia.core.model.repository.BackupRepository
+import com.panoplia.core.model.repository.MonkModeRepository
+import com.panoplia.core.model.repository.PrayerRepository
 import com.panoplia.core.model.repository.ReadingRepository
 import com.panoplia.core.model.repository.ReviewLogRepository
 import com.panoplia.core.model.repository.SettingsRepository
@@ -105,4 +113,43 @@ class FakeVerseRepository : VerseRepository {
 
     override fun observeLearnedCount(from: java.time.LocalDate, to: java.time.LocalDate): Flow<Int> =
         data.map { list -> list.count { it.card.learnedAt?.let { d -> !d.isBefore(from) && !d.isAfter(to) } ?: false } }
+}
+
+class FakePrayerRepository : PrayerRepository {
+    val logs = MutableStateFlow<List<PrayerLog>>(emptyList())
+    override suspend fun log(entry: PrayerLog): Long {
+        val id = logs.value.size + 1L
+        logs.value = logs.value + entry.copy(id = id)
+        return id
+    }
+    override fun observeLogs(date: java.time.LocalDate): Flow<List<PrayerLog>> = logs.map { list -> list.filter { it.date == date } }
+}
+
+class FakeMonkModeRepository(initial: MonkModeConfig = MonkModeConfig()) : MonkModeRepository {
+    val config = MutableStateFlow(initial)
+    val rules = MutableStateFlow<List<BlockRule>>(emptyList())
+    val emergencyExits = MutableStateFlow<Set<java.time.LocalDate>>(emptySet())
+    override fun observeConfig(): Flow<MonkModeConfig> = config
+    override suspend fun updateConfig(transform: (MonkModeConfig) -> MonkModeConfig) { config.value = transform(config.value) }
+    override fun observeRules(): Flow<List<BlockRule>> = rules
+    override suspend fun saveRule(rule: BlockRule) {
+        rules.value = if (rule.id == 0L) {
+            rules.value + rule.copy(id = (rules.value.maxOfOrNull { it.id } ?: 0) + 1)
+        } else {
+            rules.value.map { if (it.id == rule.id) rule else it }
+        }
+    }
+    override suspend fun deleteRule(id: Long) { rules.value = rules.value.filterNot { it.id == id } }
+    override fun observeEmergencyExit(date: java.time.LocalDate): Flow<Boolean> = emergencyExits.map { date in it }
+    override suspend fun registerEmergencyExit(date: java.time.LocalDate, atEpochMillis: Long) { emergencyExits.value += date }
+}
+
+class FakeCircuitStep(override val id: String, done: Boolean = false, override val order: Int = 0) : CircuitStep {
+    val done = MutableStateFlow(done)
+    override fun isCompleted(): Flow<Boolean> = done
+}
+
+class FakeBlockerController(var enabled: Boolean = true, private val apps: List<InstalledApp> = emptyList()) : BlockerController {
+    override fun isServiceEnabled(): Boolean = enabled
+    override suspend fun installedApps(): List<InstalledApp> = apps
 }

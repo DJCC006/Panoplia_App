@@ -5,10 +5,13 @@ import androidx.room.Room
 import com.panoplia.core.database.PanopliaDatabase
 import com.panoplia.core.database.PanopliaMigrations
 import com.panoplia.core.database.backup.RoomBackupRepository
+import com.panoplia.core.database.dao.PrayerLogDao
 import com.panoplia.core.database.dao.ProgressEventDao
 import com.panoplia.core.database.dao.ReadingLogDao
 import com.panoplia.core.database.dao.ReviewLogDao
 import com.panoplia.core.database.dao.VerseDao
+import com.panoplia.core.database.repository.RoomMonkModeRepository
+import com.panoplia.core.database.repository.RoomPrayerRepository
 import com.panoplia.core.database.repository.RoomProgressEventSink
 import com.panoplia.core.database.repository.RoomReadingRepository
 import com.panoplia.core.database.repository.RoomReviewLogRepository
@@ -17,6 +20,8 @@ import com.panoplia.core.database.repository.RoomVerseRepository
 import com.panoplia.core.database.repository.RoomWeeklyGoalRepository
 import com.panoplia.core.model.event.ProgressEventSink
 import com.panoplia.core.model.repository.BackupRepository
+import com.panoplia.core.model.repository.MonkModeRepository
+import com.panoplia.core.model.repository.PrayerRepository
 import com.panoplia.core.model.repository.ReadingRepository
 import com.panoplia.core.model.repository.ReviewLogRepository
 import com.panoplia.core.model.repository.SettingsRepository
@@ -52,6 +57,9 @@ object DatabaseModule {
     fun provideReadingLogDao(db: PanopliaDatabase): ReadingLogDao = db.readingLogDao()
 
     @Provides
+    fun providePrayerLogDao(db: PanopliaDatabase): PrayerLogDao = db.prayerLogDao()
+
+    @Provides
     fun provideProgressEventDao(db: PanopliaDatabase): ProgressEventDao = db.progressEventDao()
 }
 
@@ -72,6 +80,12 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindWeeklyGoalRepository(impl: RoomWeeklyGoalRepository): WeeklyGoalRepository
+
+    @Binds
+    abstract fun bindPrayerRepository(impl: RoomPrayerRepository): PrayerRepository
+
+    @Binds
+    abstract fun bindMonkModeRepository(impl: RoomMonkModeRepository): MonkModeRepository
 
     @Binds
     abstract fun bindBackupRepository(impl: RoomBackupRepository): BackupRepository

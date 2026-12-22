@@ -3,9 +3,11 @@ package com.panoplia.feature.today
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import com.panoplia.core.model.CardStage
+import com.panoplia.core.model.PrayerLog
 import com.panoplia.core.model.ReadingLog
 import com.panoplia.core.model.Verse
 import com.panoplia.core.model.VerseCategory
+import com.panoplia.core.testing.FakePrayerRepository
 import com.panoplia.core.testing.FakeReadingRepository
 import com.panoplia.core.testing.FakeSettingsRepository
 import com.panoplia.core.testing.FakeVerseRepository
@@ -33,9 +35,10 @@ class TodayViewModelTest {
     private val time = FixedTimeProvider(today)
     private val reading = FakeReadingRepository()
     private val verses = FakeVerseRepository()
+    private val prayers = FakePrayerRepository()
     private val weekly = ObserveWeeklyGoalStatus(verses, FakeWeeklyGoalRepository(), FakeSettingsRepository(), NewVersePolicy(), time)
 
-    private fun viewModel() = TodayViewModel(ObserveTodayUseCase(reading, weekly, StreakCalculator(), time))
+    private fun viewModel() = TodayViewModel(ObserveTodayUseCase(reading, prayers, weekly, StreakCalculator(), time))
 
     private suspend fun addDueVerse() {
         val id = verses.addVerse(Verse(reference = "Juan 3:16", text = "Porque de tal manera", version = "RVR1960", category = VerseCategory.PROMISE))
@@ -85,7 +88,11 @@ class TodayViewModelTest {
             val state = awaitReadyState()
             assertEquals(2, state.summary.weeklyLearned)
             assertFalse(state.offerNewVerse)
-            assertNull(state.nextAction)
+            assertEquals(TodayAction.PRAY, state.nextAction)
+            prayers.log(PrayerLog(date = today, minutes = 5))
+            val done = awaitReadyState { it.summary.prayerMinutes == 5 }
+            assertEquals(3, done.completedMissions)
+            assertNull(done.nextAction)
         }
     }
 

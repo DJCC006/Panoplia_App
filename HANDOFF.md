@@ -8,13 +8,13 @@
 
 | | |
 | --- | --- |
-| **Fase** | Fase 1 (MVP) con el desarrollo completo. Pendiente: probar en el teléfono real y el criterio de salida (2 semanas de uso diario). |
+| **Fase** | Fases 1 (MVP) y 1.5 (Modo Monje base) con el desarrollo completo. Pendiente: probar en el teléfono real y el criterio de salida (2 semanas de uso diario). |
 | **Build** | `./gradlew assembleDebug test` verde, sin warnings del compilador. |
-| **Pruebas** | 132 pasando (dominio 68, común 1, datos 14, features 31, notificaciones 8, arquitectura 10). |
-| **Base de datos** | Room v3 (migraciones automáticas v1→v2→v3, probadas). |
-| **APK** | `app/build/outputs/apk/debug/app-debug.apk` (versión 0.3.0). Recorrido completo verificado en el emulador `panoplia` (Android 16, API 36). No probado en un teléfono real. |
-| **Git** | Rama `master`. Último commit: `d4b2c36 advances in fase 1`. El recordatorio y el cambio de día (2026-12-21) están **sin commit**. |
-| **Pantallas funcionales** | Primera vez, Hoy, Leer, Memorizar (biblioteca, editor, aprendizaje, repaso), Ajustes (plan, meta, recordatorio, versión, respaldo). |
+| **Pruebas** | 156 pasando (dominio 78, común 1, datos 19, features 40, notificaciones 8, arquitectura 10). |
+| **Base de datos** | Room v4 (migraciones automáticas v1→v2→v3→v4, probadas). |
+| **APK** | `app/build/outputs/apk/debug/app-debug.apk` (versión 0.4.0). Recorrido completo verificado en el emulador `panoplia` (Android 16, API 36). No probado en un teléfono real. |
+| **Git** | Rama `master`. Último commit: `7cdb057 end of phase 1`. La Fase 1.5 está **sin commit**. |
+| **Pantallas funcionales** | Primera vez, Hoy, Leer, Memorizar (biblioteca, editor, aprendizaje, repaso), Ajustes (plan, meta, recordatorio, versión, respaldo), Orar, Modo Monje (circuito, app bloqueada, ajustes). |
 
 ## Entorno de desarrollo
 
@@ -27,11 +27,14 @@
 - **Instalar `sdkmanager` desde Git Bash no funciona** con paquetes que llevan `;` (cmd los separa). Usar `--package_file=<archivo>` o PowerShell con un archivo de paquetes.
 - **Bloqueo de archivos en Windows (frecuente):** si un build falla con `The process cannot access the file because it is being used by another process`, ejecutar `./gradlew --stop` y repetir. No es un error del código. Ocurrió varias veces al compilar muchos módulos.
 
+- **Archivo bloqueado por el editor:** el servidor de Gradle de VS Code puede tener abierto `core/database/build/.../classes.jar` y hacer fallar el build de la terminal. Cerrar VS Code (o detener su Gradle) y repetir.
+- **Probar el Modo Monje en el emulador:** `adb shell settings put secure enabled_accessibility_services com.panoplia.app/com.panoplia.platform.blocker.BlockerAccessibilityService` y `adb shell settings put secure accessibility_enabled 1`; luego cambiar la hora como en los repasos.
+
 ## Próximos pasos
 
 Para cerrar la Fase 1:
 
-1. [ ] **Commit del cierre de la Fase 1** (incluye `core/database/schemas/.../3.json` y `platform/notifications/`).
+1. [x] ~~Commit del cierre de la Fase 1~~ (`7cdb057`). [ ] Commit de la Fase 1.5 (incluye `core/database/schemas/.../4.json`).
 2. [x] ~~Probar en emulador~~ (hecho: primera vez, editor, 5 pasos de aprendizaje, Hoy, lectura con temporizador, repaso al día siguiente, exportar e importar respaldo).
    [ ] Probar en el teléfono real (`adb install -r app\build\outputs\apk\debug\app-debug.apk`), sobre todo el selector de archivos del respaldo, el teclado y que el recordatorio llegue con el ahorro de batería del fabricante.
 3. [x] ~~Recordatorio diario~~ (hecho, D-033 y D-034).
@@ -39,8 +42,9 @@ Para cerrar la Fase 1:
 
 Después (según el roadmap del spec):
 
-5. [ ] **Fase 1.5, Modo Monje base:** bloqueo matutino y de apps por horario con las válvulas de seguridad (sección 8.3). Registrar `CircuitStep` de lectura, repaso y oración.
-6. [ ] **Fase 2, armadura:** XP a partir de `progress_events`, reglas `xp_rules`, niveles, siete piezas, rango, misiones, oración (`:feature:prayer`), reglas de vida.
+5. [x] ~~**Fase 1.5, Modo Monje base**~~ (hecho en el emulador, D-036 a D-042).
+   [ ] Probarlo en el teléfono real: activar el permiso de accesibilidad (con «Permitir ajustes restringidos»), una llamada y la alarma durante el bloqueo, y que el ahorro de batería del fabricante no detenga el servicio.
+6. [ ] **Fase 2, armadura:** XP a partir de `progress_events`, reglas `xp_rules`, niveles, siete piezas, rango, misiones, oración completa (ampliar `:feature:prayer`), reglas de vida.
 
 ## Pendientes y deuda conocida
 
@@ -52,11 +56,22 @@ Después (según el roadmap del spec):
 - `combine` en los casos de uso puede emitir un estado intermedio (un fotograma) cuando dos flujos del mismo origen cambian a la vez.
 - `VerseSource` no se usa todavía: el editor guarda directamente lo que el usuario pega.
 - La revisión semanal del domingo, el calendario de constancia y las estadísticas son de la Fase 3 (`:feature:progress` vacío).
-- `:app` aún no depende de `:platform:blocker` ni de las features vacías.
+- El Modo Monje no tiene pruebas automáticas del servicio de accesibilidad; se verificó a mano en el emulador.
+- Ir al circuito desde la barra «Bloqueo matutino activo» cierra Leer u Orar y descarta un temporizador en marcha, igual que «atrás».
+- `:app` aún no depende de las features vacías (`:feature:progress`, `:feature:armor`).
 - Migración a AGP 9 / Gradle 9 pendiente (D-001).
 - Sin icono propio de la app ni tema de ventana (se usa `Theme.Material.NoActionBar`).
 
 ## Registro de trabajo
+
+### 2026-12-21: Fase 1.5, Modo Monje base
+
+- **Dominio y datos:** `:domain:monkmode` (estado y reglas de bloqueo), Room v4 (oración, configuración, horarios, salidas de emergencia) y respaldo ampliado.
+- **Bloqueo:** servicio de accesibilidad en `:platform:blocker`; llamadas, alarma, inicio, teclado y Ajustes nunca se bloquean.
+- **Pantallas:** circuito, salida de emergencia (60 s y frase), app en pausa, ajustes del Modo Monje, Orar. Hoy pasa a 3 misiones.
+- **Leer:** mínimo con temporizador durante el bloqueo.
+- **Corregido durante la verificación:** abrir una app bloqueada con un paso a medias borraba el temporizador (D-041); punto doble tras «a. m.».
+- **Verificado en el emulador:** actualización 0.3.0 → 0.4.0; bloqueo a las 5:00 con otra app ya abierta; Cámara y Mensajes bloqueadas; teléfono, reloj, Ajustes e inicio abren; salida de emergencia; horario de Calendario (bloquea y se libera a su hora); circuito completo desbloquea; desbloqueo solo a las 9:00; sigue activo tras actualizar la app y tras reiniciar. Sin cierres inesperados. **No probado:** activar el permiso a mano (se activó por adb), una llamada real, la linterna y la importación de un respaldo con datos del Modo Monje desde la interfaz. 156 pruebas en verde.
 
 ### 2026-12-21: cierre del desarrollo de la Fase 1
 
