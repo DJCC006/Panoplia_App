@@ -3,7 +3,10 @@ package com.panoplia.core.database.dao
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import com.panoplia.core.database.entity.BlockAttemptEntity
 import com.panoplia.core.database.entity.BlockRuleEntity
+import com.panoplia.core.database.entity.FocusSessionEntity
+import com.panoplia.core.database.entity.SiteRuleEntity
 import com.panoplia.core.database.entity.CardEntity
 import com.panoplia.core.database.entity.EmergencyExitEntity
 import com.panoplia.core.database.entity.GratitudeEntryEntity
@@ -39,6 +42,9 @@ interface BackupDao {
     @Query("SELECT * FROM prayer_requests ORDER BY id") suspend fun prayerRequests(): List<PrayerRequestEntity>
     @Query("SELECT * FROM gratitude_entries ORDER BY id") suspend fun gratitudeEntries(): List<GratitudeEntryEntity>
     @Query("SELECT * FROM weekly_entries ORDER BY week_start") suspend fun weeklyEntries(): List<WeeklyEntryEntity>
+    @Query("SELECT * FROM site_rules ORDER BY id") suspend fun siteRules(): List<SiteRuleEntity>
+    @Query("SELECT * FROM focus_sessions ORDER BY id") suspend fun focusSessions(): List<FocusSessionEntity>
+    @Query("SELECT * FROM block_attempts ORDER BY id") suspend fun blockAttempts(): List<BlockAttemptEntity>
 
     @Insert suspend fun insertVerses(items: List<VerseEntity>)
     @Insert suspend fun insertCards(items: List<CardEntity>)
@@ -56,6 +62,9 @@ interface BackupDao {
     @Insert suspend fun insertPrayerRequests(items: List<PrayerRequestEntity>)
     @Insert suspend fun insertGratitudeEntries(items: List<GratitudeEntryEntity>)
     @Insert suspend fun insertWeeklyEntries(items: List<WeeklyEntryEntity>)
+    @Insert suspend fun insertSiteRules(items: List<SiteRuleEntity>)
+    @Insert suspend fun insertFocusSessions(items: List<FocusSessionEntity>)
+    @Insert suspend fun insertBlockAttempts(items: List<BlockAttemptEntity>)
 
     @Query("DELETE FROM review_logs") suspend fun clearReviewLogs()
     @Query("DELETE FROM cards") suspend fun clearCards()
@@ -73,4 +82,7 @@ interface BackupDao {
     @Query("DELETE FROM prayer_requests") suspend fun clearPrayerRequests()
     @Query("DELETE FROM gratitude_entries") suspend fun clearGratitudeEntries()
     @Query("DELETE FROM weekly_entries") suspend fun clearWeeklyEntries()
+    @Query("DELETE FROM site_rules") suspend fun clearSiteRules()
+    @Query("DELETE FROM focus_sessions") suspend fun clearFocusSessions()
+    @Query("DELETE FROM block_attempts") suspend fun clearBlockAttempts()
 }

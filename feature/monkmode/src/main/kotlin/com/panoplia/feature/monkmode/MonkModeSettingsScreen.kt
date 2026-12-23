@@ -6,6 +6,8 @@ import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,6 +17,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -40,6 +43,9 @@ import com.panoplia.core.ui.component.InfoCard
 import com.panoplia.core.ui.component.ScreenHeader
 import com.panoplia.core.ui.component.TimeSelectDialog
 import com.panoplia.core.ui.component.formatTime
+import com.panoplia.domain.monkmode.ObserveFocusSession
+import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.LocalTime
 
 private enum class Picker { START, DEADLINE, ALLOWED, NEW_RULE }
@@ -66,7 +72,9 @@ internal fun MonkModeSettingsRoute(onBack: () -> Unit, viewModel: MonkModeViewMo
         }
         if (!state.serviceEnabled) ServiceCard()
         MorningCard(state, viewModel, onPick = { picker = it })
+        FocusCard(state, viewModel)
         RulesCard(state, viewModel, onAdd = { picker = Picker.NEW_RULE })
+        SitesCard(state, viewModel)
         TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.monkmode_action_back)) }
     }
 
@@ -79,6 +87,59 @@ internal fun MonkModeSettingsRoute(onBack: () -> Unit, viewModel: MonkModeViewMo
         null -> Unit
     }
     state.draft?.let { RuleDialog(it, viewModel) }
+    state.siteDraft?.let { SiteDialog(it, state, viewModel) }
+    if (state.confirmFocus) FocusConfirmDialog(state.focusMinutes, viewModel)
+}
+
+/** Sesión de enfoque: bloquea toda la lista durante un tiempo fijo, sin poder cancelarla. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FocusCard(state: MonkModeUiState, viewModel: MonkModeViewModel) {
+    val focus = state.focus
+    InfoCard(highlighted = focus != null) {
+        Text(stringResource(R.string.monkmode_focus), style = MaterialTheme.typography.titleMedium)
+        if (focus != null) {
+            val until = LocalDateTime.ofInstant(focus.endsAt, ZoneId.systemDefault()).toLocalTime()
+            Text(stringResource(R.string.monkmode_focus_active, formatTime(until)), style = MaterialTheme.typography.bodyLarge)
+            Hint(stringResource(R.string.monkmode_focus_active_hint))
+        } else {
+            Hint(stringResource(R.string.monkmode_focus_description))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ObserveFocusSession.DURATIONS_MINUTES.forEach { minutes ->
+                    FilterChip(
+                        selected = state.focusMinutes == minutes,
+                        onClick = { viewModel.selectFocusMinutes(minutes) },
+                        label = { Text(stringResource(R.string.monkmode_minutes, minutes)) },
+                    )
+                }
+            }
+            val empty = state.rules.isEmpty() && state.siteRules.isEmpty()
+            FilledTonalButton(onClick = viewModel::askStartFocus, enabled = !empty) { Text(stringResource(R.string.monkmode_focus_start)) }
+            if (empty) Hint(stringResource(R.string.monkmode_focus_empty))
+        }
+    }
+}
+
+@Composable
+private fun SitesCard(state: MonkModeUiState, viewModel: MonkModeViewModel) {
+    InfoCard {
+        Text(stringResource(R.string.monkmode_sites), style = MaterialTheme.typography.titleMedium)
+        Hint(stringResource(R.string.monkmode_sites_description))
+        state.siteRules.forEach { rule ->
+            SwitchRow(rule.domain, rule.enabled, state.editable) { viewModel.setSiteEnabled(rule, it) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.monkmode_rule_summary, formatTime(rule.start), formatTime(rule.end), daysSummary(rule.days)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = { viewModel.editSite(rule) }, enabled = state.editable) { Text(stringResource(R.string.monkmode_rule_edit)) }
+            }
+        }
+        OutlinedButton(onClick = viewModel::newSite, enabled = state.editable) { Text(stringResource(R.string.monkmode_site_add)) }
+        Hint(stringResource(R.string.monkmode_sites_browsers))
+    }
 }
 
 /** Sin el permiso de accesibilidad no se puede bloquear nada. */

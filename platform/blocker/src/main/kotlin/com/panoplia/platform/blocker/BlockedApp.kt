@@ -5,10 +5,11 @@ import android.content.Intent
 import com.panoplia.domain.monkmode.BlockReason
 import java.time.LocalTime
 
-/** Aviso del servicio a :app: se intentó abrir una app bloqueada. */
+/** Aviso del servicio a :app: se intentó abrir una app o un sitio bloqueado. */
 data class BlockedApp(
+    /** Paquete de la app, o dominio del sitio. */
     val packageName: String,
-    /** Hora a la que termina el horario, o null si es el bloqueo matutino. */
+    /** Hora a la que termina el horario o la sesión de enfoque, o null si es el bloqueo matutino. */
     val until: LocalTime?,
 ) {
     companion object {
@@ -21,7 +22,7 @@ data class BlockedApp(
             context.packageManager.getLaunchIntentForPackage(context.packageName)
                 ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 ?.putExtra(EXTRA_PACKAGE, packageName)
-                ?.putExtra(EXTRA_UNTIL_MINUTE, (reason as? BlockReason.Schedule)?.until?.let { it.hour * 60 + it.minute } ?: NO_MINUTE)
+                ?.putExtra(EXTRA_UNTIL_MINUTE, reason.until()?.let { it.hour * 60 + it.minute } ?: NO_MINUTE)
 
         /** Lee el aviso, o null si la app se abrió de otra forma (también desde Recientes, que repite el intent). */
         fun from(intent: Intent?): BlockedApp? {
@@ -31,4 +32,10 @@ data class BlockedApp(
             return BlockedApp(packageName, if (minute in 0 until 24 * 60) LocalTime.of(minute / 60, minute % 60) else null)
         }
     }
+}
+
+private fun BlockReason.until(): LocalTime? = when (this) {
+    BlockReason.MorningLock -> null
+    is BlockReason.Schedule -> until
+    is BlockReason.Focus -> until
 }

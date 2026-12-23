@@ -1,6 +1,9 @@
 package com.panoplia.core.database.backup
 
+import com.panoplia.core.database.entity.BlockAttemptEntity
 import com.panoplia.core.database.entity.BlockRuleEntity
+import com.panoplia.core.database.entity.FocusSessionEntity
+import com.panoplia.core.database.entity.SiteRuleEntity
 import com.panoplia.core.database.entity.CardEntity
 import com.panoplia.core.database.entity.EmergencyExitEntity
 import com.panoplia.core.database.entity.GratitudeEntryEntity
@@ -44,6 +47,9 @@ internal data class BackupFile(
     val prayerRequests: List<PrayerRequestDto> = emptyList(),
     val gratitudeEntries: List<GratitudeEntryDto> = emptyList(),
     val weeklyEntries: List<WeeklyEntryDto> = emptyList(),
+    val siteRules: List<SiteRuleDto> = emptyList(),
+    val focusSessions: List<FocusSessionDto> = emptyList(),
+    val blockAttempts: List<BlockAttemptDto> = emptyList(),
 ) {
     companion object {
         const val FORMAT_ID = "panoplia-backup"
@@ -126,6 +132,15 @@ internal data class PrayerRequestDto(
 internal data class GratitudeEntryDto(val id: Long, val epochDay: Long, val text: String)
 
 @Serializable
+internal data class SiteRuleDto(val id: Long, val domain: String, val startMinute: Int, val endMinute: Int, val daysMask: Int, val enabled: Boolean)
+
+@Serializable
+internal data class FocusSessionDto(val id: Long, val startedAt: Long, val endsAt: Long)
+
+@Serializable
+internal data class BlockAttemptDto(val id: Long, val epochDay: Long, val at: Long, val target: String, val kind: String)
+
+@Serializable
 internal data class WeeklyEntryDto(
     val weekStartEpochDay: Long, val serviceKind: String? = null, val serviceNote: String? = null,
     val serviceDoneOnEpochDay: Long? = null, val reflection: String? = null, val reflectionOnEpochDay: Long? = null,
@@ -190,3 +205,12 @@ internal fun GratitudeEntryDto.toEntity() = GratitudeEntryEntity(id, epochDay, t
 
 internal fun WeeklyEntryEntity.toDto() = WeeklyEntryDto(weekStartEpochDay, serviceKind, serviceNote, serviceDoneOn, reflection, reflectionOn)
 internal fun WeeklyEntryDto.toEntity() = WeeklyEntryEntity(weekStartEpochDay, serviceKind, serviceNote, serviceDoneOnEpochDay, reflection, reflectionOnEpochDay)
+
+internal fun SiteRuleEntity.toDto() = SiteRuleDto(id, domain, startMinute, endMinute, daysMask, enabled)
+internal fun SiteRuleDto.toEntity() = SiteRuleEntity(id, domain, startMinute, endMinute, daysMask, enabled)
+
+internal fun FocusSessionEntity.toDto() = FocusSessionDto(id, startedAtEpochMillis, endsAtEpochMillis)
+internal fun FocusSessionDto.toEntity() = FocusSessionEntity(id, startedAt, endsAt)
+
+internal fun BlockAttemptEntity.toDto() = BlockAttemptDto(id, epochDay, atEpochMillis, target, kind)
+internal fun BlockAttemptDto.toEntity() = BlockAttemptEntity(id, epochDay, at, target, kind)

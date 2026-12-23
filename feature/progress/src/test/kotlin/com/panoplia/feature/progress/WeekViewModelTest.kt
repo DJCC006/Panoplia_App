@@ -1,8 +1,11 @@
 package com.panoplia.feature.progress
 
 import app.cash.turbine.test
+import com.panoplia.core.model.BlockAttempt
+import com.panoplia.core.model.BlockTargetKind
 import com.panoplia.core.model.ServiceKind
 import com.panoplia.core.model.event.ProgressEvent
+import com.panoplia.core.testing.FakeMonkModeRepository
 import com.panoplia.core.testing.FakeProgressEventSink
 import com.panoplia.core.testing.FakeSettingsRepository
 import com.panoplia.core.testing.FakeVerseRepository
@@ -33,7 +36,8 @@ class WeekViewModelTest {
     private val weeks = FakeWeeklyEntryRepository()
     private val sink = FakeProgressEventSink()
     private val goal = ObserveWeeklyGoalStatus(FakeVerseRepository(), FakeWeeklyGoalRepository(), FakeSettingsRepository(), NewVersePolicy(), time)
-    private fun viewModel() = WeekViewModel(weeks, sink, goal, time)
+    private val monk = FakeMonkModeRepository()
+    private fun viewModel() = WeekViewModel(weeks, monk, sink, goal, time)
 
     @Test
     fun `la accion de servicio se guarda y emite el evento solo la primera vez`() = runTest {
@@ -78,5 +82,22 @@ class WeekViewModelTest {
         }
         assertEquals("Aprendí a descansar en Él", weeks.observe(monday).first().reflection)
         assertEquals(listOf<ProgressEvent>(ProgressEvent.WeeklyReflectionWritten(today)), sink.events)
+    }
+
+    @Test
+    fun `los intentos de la semana se agrupan por objetivo`() = runTest {
+        fun attempt(date: LocalDate, target: String, kind: BlockTargetKind) = BlockAttempt(date = date, atEpochMillis = 0, target = target, kind = kind)
+        monk.attempts.value = listOf(
+            attempt(monday, "youtube.com", BlockTargetKind.SITE),
+            attempt(today, "youtube.com", BlockTargetKind.SITE),
+            attempt(today, "com.instagram.android", BlockTargetKind.APP),
+            attempt(monday.minusDays(1), "youtube.com", BlockTargetKind.SITE),
+        )
+        viewModel().state.test {
+            var state = awaitItem()
+            if (state.loading) state = awaitItem()
+            assertEquals(listOf(AttemptCount("youtube.com", BlockTargetKind.SITE, 2), AttemptCount("com.instagram.android", BlockTargetKind.APP, 1)), state.attempts)
+            assertEquals(3, state.totalAttempts)
+        }
     }
 }

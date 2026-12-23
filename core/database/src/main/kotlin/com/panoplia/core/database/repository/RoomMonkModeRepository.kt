@@ -5,7 +5,10 @@ import com.panoplia.core.database.PanopliaDatabase
 import com.panoplia.core.database.entity.EmergencyExitEntity
 import com.panoplia.core.database.toEntity
 import com.panoplia.core.database.toModel
+import com.panoplia.core.model.BlockAttempt
 import com.panoplia.core.model.BlockRule
+import com.panoplia.core.model.FocusSession
+import com.panoplia.core.model.SiteRule
 import com.panoplia.core.model.MonkModeConfig
 import com.panoplia.core.model.repository.MonkModeRepository
 import kotlinx.coroutines.flow.Flow
@@ -40,4 +43,19 @@ class RoomMonkModeRepository @Inject constructor(
 
     override suspend fun registerEmergencyExit(date: LocalDate, atEpochMillis: Long) =
         dao.insertEmergencyExit(EmergencyExitEntity(date.toEpochDay(), atEpochMillis))
+
+    override fun observeSiteRules(): Flow<List<SiteRule>> = dao.observeSiteRules().map { list -> list.map { it.toModel() } }.distinctUntilChanged()
+
+    override suspend fun saveSiteRule(rule: SiteRule) = dao.upsertSiteRule(rule.toEntity())
+
+    override suspend fun deleteSiteRule(id: Long) = dao.deleteSiteRule(id)
+
+    override fun observeFocusSession(): Flow<FocusSession?> = dao.observeLatestFocusSession().map { it?.toModel() }.distinctUntilChanged()
+
+    override suspend fun startFocusSession(session: FocusSession) = dao.insertFocusSession(session.toEntity().copy(id = 0))
+
+    override suspend fun recordAttempt(attempt: BlockAttempt) = dao.insertAttempt(attempt.toEntity().copy(id = 0))
+
+    override fun observeAttempts(from: LocalDate, to: LocalDate): Flow<List<BlockAttempt>> =
+        dao.observeAttempts(from.toEpochDay(), to.toEpochDay()).map { list -> list.map { it.toModel() } }.distinctUntilChanged()
 }

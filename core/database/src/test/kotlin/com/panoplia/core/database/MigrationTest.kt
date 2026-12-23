@@ -149,4 +149,25 @@ class MigrationTest {
             assertEquals(0, c.getInt(0))
         }
     }
+
+    @Test
+    fun migrate7To8_conservaReglasYCreaTablasDeBloqueo() {
+        helper.createDatabase(dbName, 7).apply {
+            execSQL("INSERT INTO block_rules (id, package_name, app_name, start_minute, end_minute, days_mask, enabled) VALUES (1, 'a.b', 'A', 540, 1080, 127, 1)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 8, true, *PanopliaMigrations.ALL)
+
+        db.query("SELECT app_name FROM block_rules").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("A", c.getString(0))
+        }
+        for (table in listOf("site_rules", "focus_sessions", "block_attempts")) {
+            db.query("SELECT COUNT(*) FROM $table").use { c ->
+                c.moveToFirst()
+                assertEquals(table, 0, c.getInt(0))
+            }
+        }
+    }
 }

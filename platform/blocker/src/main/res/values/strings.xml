@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="blocker_service_label">Panoplia: Modo Monje</string>
-    <string name="blocker_service_description">Detecta qué app se abre para bloquear las que elegiste en el Modo Monje. No lee lo que escribes ni el contenido de la pantalla, y nada sale del teléfono.</string>
+    <string name="blocker_service_description">Detecta qué app se abre para bloquear las que elegiste en el Modo Monje. En los navegadores lee solo la dirección de la página, para bloquear los sitios que elegiste. No lee lo que escribes ni el resto de la pantalla, y nada sale del teléfono.</string>
 </resources>

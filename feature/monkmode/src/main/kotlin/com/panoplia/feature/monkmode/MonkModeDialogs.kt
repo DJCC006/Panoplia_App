@@ -12,10 +12,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,8 +29,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.panoplia.core.model.BlockRule
+import com.panoplia.core.model.SiteRule
 import com.panoplia.core.model.extension.InstalledApp
 import com.panoplia.core.ui.component.TimeSelectDialog
 import com.panoplia.core.ui.component.rememberAppLocale
@@ -133,4 +137,65 @@ internal fun daysSummary(days: Set<DayOfWeek>): String {
     } else {
         days.sorted().joinToString { it.getDisplayName(TextStyle.SHORT, locale) }
     }
+}
+
+@Composable
+internal fun SiteDialog(rule: SiteRule, state: MonkModeUiState, viewModel: MonkModeViewModel) {
+    var choosing by remember { mutableStateOf<RuleTime?>(null) }
+    val locale = rememberAppLocale()
+    AlertDialog(
+        onDismissRequest = viewModel::closeSiteDraft,
+        title = { Text(stringResource(if (rule.id == 0L) R.string.monkmode_site_new else R.string.monkmode_site_edit)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
+                OutlinedTextField(
+                    value = state.siteInput,
+                    onValueChange = viewModel::onSiteInputChange,
+                    label = { Text(stringResource(R.string.monkmode_site_domain)) },
+                    placeholder = { Text("youtube.com") },
+                    singleLine = true,
+                    isError = state.invalidSite,
+                    supportingText = { Text(stringResource(if (state.invalidSite) R.string.monkmode_site_invalid else R.string.monkmode_site_hint)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                TimeRow(stringResource(R.string.monkmode_rule_from), rule.start) { choosing = RuleTime.START }
+                TimeRow(stringResource(R.string.monkmode_rule_to), rule.end) { choosing = RuleTime.END }
+                if (rule.start > rule.end) Hint(stringResource(R.string.monkmode_rule_overnight))
+                if (rule.start == rule.end) Hint(stringResource(R.string.monkmode_rule_all_day))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    DayOfWeek.entries.forEach { day ->
+                        FilterChip(
+                            selected = day in rule.days,
+                            onClick = { viewModel.toggleSiteDay(day) },
+                            label = { Text(day.getDisplayName(TextStyle.SHORT, locale)) },
+                        )
+                    }
+                }
+                if (rule.id != 0L) {
+                    TextButton(onClick = viewModel::deleteSite) { Text(stringResource(R.string.monkmode_site_delete)) }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = viewModel::saveSite, enabled = rule.days.isNotEmpty() && state.siteInput.isNotBlank()) { Text(stringResource(R.string.monkmode_save)) }
+        },
+        dismissButton = { TextButton(onClick = viewModel::closeSiteDraft) { Text(stringResource(R.string.monkmode_action_cancel)) } },
+    )
+    when (choosing) {
+        RuleTime.START -> TimeSelectDialog(stringResource(R.string.monkmode_rule_from), rule.start, { choosing = null; viewModel.setSiteStart(it) }, { choosing = null })
+        RuleTime.END -> TimeSelectDialog(stringResource(R.string.monkmode_rule_to), rule.end, { choosing = null; viewModel.setSiteEnd(it) }, { choosing = null })
+        null -> Unit
+    }
+}
+
+@Composable
+internal fun FocusConfirmDialog(minutes: Int, viewModel: MonkModeViewModel) {
+    AlertDialog(
+        onDismissRequest = viewModel::cancelStartFocus,
+        title = { Text(stringResource(R.string.monkmode_focus_confirm_title, minutes)) },
+        text = { Text(stringResource(R.string.monkmode_focus_confirm_body)) },
+        confirmButton = { TextButton(onClick = viewModel::startFocus) { Text(stringResource(R.string.monkmode_focus_confirm)) } },
+        dismissButton = { TextButton(onClick = viewModel::cancelStartFocus) { Text(stringResource(R.string.monkmode_action_cancel)) } },
+    )
 }

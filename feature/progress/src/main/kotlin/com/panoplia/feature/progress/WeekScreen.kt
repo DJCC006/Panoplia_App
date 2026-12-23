@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,8 +21,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -29,6 +33,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import android.content.Context
+import com.panoplia.core.model.BlockTargetKind
 import com.panoplia.core.model.ServiceKind
 import com.panoplia.core.model.WeeklyEntry
 import com.panoplia.core.ui.component.InfoCard
@@ -147,10 +153,39 @@ internal fun WeekScreen(
             }
         }
 
+        AttemptsCard(state)
+
         Text(stringResource(R.string.week_footer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.week_action_back)) }
     }
 }
+
+/** Intentos de abrir apps o sitios bloqueados (sección 8.5). Los datos no salen del teléfono. */
+@Composable
+private fun AttemptsCard(state: WeekUiState) {
+    val context = LocalContext.current
+    InfoCard {
+        Text(stringResource(R.string.week_attempts_title), style = MaterialTheme.typography.titleMedium)
+        if (state.attempts.isEmpty()) {
+            Text(stringResource(R.string.week_attempts_none), style = MaterialTheme.typography.bodyMedium)
+        } else {
+            Text(pluralStringResource(R.plurals.week_attempts_total, state.totalAttempts, state.totalAttempts), style = MaterialTheme.typography.bodyMedium)
+            state.attempts.take(ATTEMPTS_SHOWN).forEach { attempt ->
+                val name = remember(attempt.target) { if (attempt.kind == BlockTargetKind.APP) context.appLabel(attempt.target) else attempt.target }
+                Row(Modifier.fillMaxWidth()) {
+                    Text(name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Text(attempt.count.toString(), style = MaterialTheme.typography.titleSmall)
+                }
+            }
+        }
+        Text(stringResource(R.string.week_attempts_private), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+private const val ATTEMPTS_SHOWN = 5
+
+private fun Context.appLabel(packageName: String): String =
+    runCatching { packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString() }.getOrDefault(packageName)
 
 private val prompts = listOf(R.string.week_prompt_1, R.string.week_prompt_2, R.string.week_prompt_3, R.string.week_prompt_4)
 

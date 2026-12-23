@@ -2,7 +2,10 @@ package com.panoplia.core.testing
 
 import com.panoplia.core.model.AppSettings
 import com.panoplia.core.model.BlockRule
+import com.panoplia.core.model.BlockAttempt
 import com.panoplia.core.model.Card
+import com.panoplia.core.model.FocusSession
+import com.panoplia.core.model.SiteRule
 import com.panoplia.core.model.ServiceKind
 import com.panoplia.core.model.WeeklyEntry
 import com.panoplia.core.model.GratitudeEntry
@@ -191,6 +194,24 @@ class FakeMonkModeRepository(initial: MonkModeConfig = MonkModeConfig()) : MonkM
     override suspend fun deleteRule(id: Long) { rules.value = rules.value.filterNot { it.id == id } }
     override fun observeEmergencyExit(date: java.time.LocalDate): Flow<Boolean> = emergencyExits.map { date in it }
     override suspend fun registerEmergencyExit(date: java.time.LocalDate, atEpochMillis: Long) { emergencyExits.value += date }
+
+    val siteRules = MutableStateFlow<List<SiteRule>>(emptyList())
+    val focusSession = MutableStateFlow<FocusSession?>(null)
+    val attempts = MutableStateFlow<List<BlockAttempt>>(emptyList())
+    override fun observeSiteRules(): Flow<List<SiteRule>> = siteRules
+    override suspend fun saveSiteRule(rule: SiteRule) {
+        siteRules.value = if (rule.id == 0L) {
+            siteRules.value + rule.copy(id = (siteRules.value.maxOfOrNull { it.id } ?: 0) + 1)
+        } else {
+            siteRules.value.map { if (it.id == rule.id) rule else it }
+        }
+    }
+    override suspend fun deleteSiteRule(id: Long) { siteRules.value = siteRules.value.filterNot { it.id == id } }
+    override fun observeFocusSession(): Flow<FocusSession?> = focusSession
+    override suspend fun startFocusSession(session: FocusSession) { focusSession.value = session.copy(id = (focusSession.value?.id ?: 0) + 1) }
+    override suspend fun recordAttempt(attempt: BlockAttempt) { attempts.value += attempt.copy(id = attempts.value.size + 1L) }
+    override fun observeAttempts(from: java.time.LocalDate, to: java.time.LocalDate): Flow<List<BlockAttempt>> =
+        attempts.map { list -> list.filter { it.date in from..to }.sortedByDescending { it.atEpochMillis } }
 }
 
 class FakeCircuitStep(override val id: String, done: Boolean = false, override val order: Int = 0) : CircuitStep {

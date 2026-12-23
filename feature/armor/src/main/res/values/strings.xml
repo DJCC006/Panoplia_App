@@ -28,7 +28,7 @@
     <string name="armor_passage_v18">Efesios 6:18</string>
 
     <string name="armor_earn_belt">Gana XP leyendo el pasaje del día, con extra por la nota, por cada semana de racha y por completar las tres misiones.</string>
-    <string name="armor_earn_breastplate">Gana XP con el check-in nocturno de tus reglas de vida y dominando versículos de justicia.</string>
+    <string name="armor_earn_breastplate">Gana XP con el check-in nocturno de tus reglas de vida, cada día sin intentar abrir lo bloqueado y dominando versículos de justicia.</string>
     <string name="armor_earn_shoes">Gana XP con tu acción de servicio semanal y dominando versículos de paz.</string>
     <string name="armor_earn_shield">Gana XP con oraciones respondidas, entradas de gratitud y versículos de promesas dominados.</string>
     <string name="armor_earn_helmet">Gana XP con la reflexión semanal y dominando versículos de identidad y esperanza.</string>
@@ -54,4 +54,5 @@
     <string name="armor_source_gratitude">Gratitud</string>
     <string name="armor_source_service">Acción de servicio</string>
     <string name="armor_source_reflection">Reflexión semanal</string>
+    <string name="armor_source_block_free">Día sin distracciones bloqueadas</string>
 </resources>

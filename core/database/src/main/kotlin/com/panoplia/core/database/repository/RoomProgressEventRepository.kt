@@ -35,6 +35,7 @@ internal fun ProgressEventEntity.toModel(): ProgressEvent? {
         ProgressEventTypes.GRATITUDE_LOGGED -> ProgressEvent.GratitudeLogged(day)
         ProgressEventTypes.SERVICE_ACTION_DONE -> ProgressEvent.ServiceActionDone(day)
         ProgressEventTypes.WEEKLY_REFLECTION_WRITTEN -> ProgressEvent.WeeklyReflectionWritten(day)
+        ProgressEventTypes.BLOCK_FREE_DAY -> ProgressEvent.BlockFreeDay(day)
         else -> null
     }
 }

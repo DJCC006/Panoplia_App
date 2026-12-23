@@ -24,6 +24,13 @@
     <string name="week_prompt_3">¿Dónde viste la esperanza de la salvación en tu semana?</string>
     <string name="week_prompt_4">¿Qué versículo te sostuvo esta semana y por qué?</string>
 
+    <string name="week_attempts_title">Intentos de abrir lo bloqueado</string>
+    <string name="week_attempts_none">Ningún intento esta semana.</string>
+    <plurals name="week_attempts_total">
+        <item quantity="one">%1$d intento esta semana</item>
+        <item quantity="other">%1$d intentos esta semana</item>
+    </plurals>
+    <string name="week_attempts_private">Cada día sin intentos suma XP a la Coraza de la justicia. Estos datos no salen del teléfono.</string>
     <string name="week_footer">Cada semana, la acción de servicio y la reflexión suman XP una vez. Puedes corregirlas cuando quieras.</string>
     <string name="week_action_back">Atrás</string>
 </resources>

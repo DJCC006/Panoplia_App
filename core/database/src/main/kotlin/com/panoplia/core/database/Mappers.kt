@@ -1,7 +1,10 @@
 package com.panoplia.core.database
 
 import com.panoplia.core.database.entity.CardEntity
+import com.panoplia.core.database.entity.BlockAttemptEntity
 import com.panoplia.core.database.entity.BlockRuleEntity
+import com.panoplia.core.database.entity.FocusSessionEntity
+import com.panoplia.core.database.entity.SiteRuleEntity
 import com.panoplia.core.database.entity.MonkModeEntity
 import com.panoplia.core.database.entity.PrayerLogEntity
 import com.panoplia.core.database.entity.SettingsEntity
@@ -11,7 +14,11 @@ import com.panoplia.core.database.entity.ReviewLogEntity
 import com.panoplia.core.database.entity.VerseEntity
 import com.panoplia.core.model.AppSettings
 import com.panoplia.core.model.ArmorPieceId
+import com.panoplia.core.model.BlockAttempt
 import com.panoplia.core.model.BlockRule
+import com.panoplia.core.model.BlockTargetKind
+import com.panoplia.core.model.FocusSession
+import com.panoplia.core.model.SiteRule
 import com.panoplia.core.model.Card
 import com.panoplia.core.model.CardStage
 import com.panoplia.core.model.Grade
@@ -27,6 +34,7 @@ import com.panoplia.core.model.Verse
 import com.panoplia.core.model.VerseCategory
 import com.panoplia.core.model.VerseWithCard
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -178,6 +186,36 @@ internal fun BlockRule.toEntity() = BlockRuleEntity(
     daysMask = days.sumOf { 1 shl it.ordinal },
     enabled = enabled,
 )
+
+internal fun SiteRuleEntity.toModel() = SiteRule(
+    id = id,
+    domain = domain,
+    start = minuteToTime(startMinute),
+    end = minuteToTime(endMinute),
+    days = DayOfWeek.entries.filter { daysMask and (1 shl it.ordinal) != 0 }.toSet(),
+    enabled = enabled,
+)
+
+internal fun SiteRule.toEntity() = SiteRuleEntity(
+    id = id,
+    domain = domain,
+    startMinute = start.toMinute(),
+    endMinute = end.toMinute(),
+    daysMask = days.sumOf { 1 shl it.ordinal },
+    enabled = enabled,
+)
+
+internal fun FocusSessionEntity.toModel() = FocusSession(id, Instant.ofEpochMilli(startedAtEpochMillis), Instant.ofEpochMilli(endsAtEpochMillis))
+internal fun FocusSession.toEntity() = FocusSessionEntity(id, startedAt.toEpochMilli(), endsAt.toEpochMilli())
+
+internal fun BlockAttemptEntity.toModel() = BlockAttempt(
+    id = id,
+    date = LocalDate.ofEpochDay(epochDay),
+    atEpochMillis = atEpochMillis,
+    target = target,
+    kind = BlockTargetKind.entries.firstOrNull { it.name == kind } ?: BlockTargetKind.APP,
+)
+internal fun BlockAttempt.toEntity() = BlockAttemptEntity(id, date.toEpochDay(), atEpochMillis, target, kind.name)
 
 private fun LocalTime.toMinute(): Int = hour * 60 + minute
 

@@ -241,3 +241,12 @@ class XpBlock4Test {
         assertEquals(80, xp(events, ArmorPieceId.HELMET_OF_SALVATION))
     }
 }
+
+class XpPhase25Test {
+    @Test
+    fun `un dia sin intentos da 15 XP a la coraza una vez`() {
+        val day = LocalDate.of(2026, 1, 12)
+        val awards = XpCalculator().awards(listOf(ProgressEvent.BlockFreeDay(day), ProgressEvent.BlockFreeDay(day)))
+        assertEquals(15, awards.filter { it.piece == ArmorPieceId.BREASTPLATE_OF_RIGHTEOUSNESS }.sumOf { it.amount })
+    }
+}

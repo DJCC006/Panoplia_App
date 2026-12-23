@@ -3,12 +3,16 @@ package com.panoplia.feature.monkmode
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.panoplia.core.model.BlockRule
+import com.panoplia.core.model.FocusSession
 import com.panoplia.core.model.MonkModeConfig
+import com.panoplia.core.model.SiteRule
 import com.panoplia.core.model.extension.BlockerController
 import com.panoplia.core.model.extension.InstalledApp
 import com.panoplia.core.model.repository.MonkModeRepository
 import com.panoplia.domain.monkmode.LockStatus
+import com.panoplia.domain.monkmode.ObserveFocusSession
 import com.panoplia.domain.monkmode.ObserveLockStatus
+import com.panoplia.domain.monkmode.SiteMatcher
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +35,17 @@ data class MonkModeUiState(
     val draft: BlockRule? = null,
     /** Se intentó fijar un inicio que no es anterior a la hora límite. */
     val invalidWindow: Boolean = false,
+    val siteRules: List<SiteRule> = emptyList(),
+    /** Sitio que se está creando (id 0) o editando. */
+    val siteDraft: SiteRule? = null,
+    /** Texto del dominio en el diálogo de un sitio nuevo. */
+    val siteInput: String = "",
+    val invalidSite: Boolean = false,
+    /** Sesión de enfoque en curso, o null. */
+    val focus: FocusSession? = null,
+    /** Duración elegida para la próxima sesión. */
+    val focusMinutes: Int = ObserveFocusSession.DURATIONS_MINUTES.first(),
+    val confirmFocus: Boolean = false,
 ) {
     val config: MonkModeConfig get() = status?.config ?: MonkModeConfig()
 
@@ -43,6 +58,7 @@ class MonkModeViewModel @Inject constructor(
     private val repository: MonkModeRepository,
     private val observeLockStatus: ObserveLockStatus,
     private val blockerController: BlockerController,
+    private val observeFocusSession: ObserveFocusSession,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(MonkModeUiState())
@@ -51,7 +67,12 @@ class MonkModeViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             combine(observeLockStatus(), repository.observeRules(), ::Pair).collect { (status, rules) ->
-                _state.update { it.copy(status = status, rules = rules, draft = it.draft.takeUnless { status.isLocked }) }
+                _state.update { it.copy(status = status, rules = rules, draft = it.draft.takeUnless { status.isLocked }, siteDraft = it.siteDraft.takeUnless { status.isLocked }) }
+            }
+        }
+        viewModelScope.launch {
+            combine(repository.observeSiteRules(), observeFocusSession(), ::Pair).collect { (sites, focus) ->
+                _state.update { it.copy(siteRules = sites, focus = focus) }
             }
         }
         viewModelScope.launch {
@@ -101,6 +122,47 @@ class MonkModeViewModel @Inject constructor(
 
     fun setRuleEnabled(rule: BlockRule, enabled: Boolean) = ifEditable { repository.saveRule(rule.copy(enabled = enabled)) }
 
+    fun newSite() = _state.update { it.copy(siteDraft = SiteRule(domain = ""), siteInput = "", invalidSite = false) }
+    fun editSite(rule: SiteRule) = _state.update { it.copy(siteDraft = rule, siteInput = rule.domain, invalidSite = false) }
+    fun closeSiteDraft() = _state.update { it.copy(siteDraft = null, siteInput = "", invalidSite = false) }
+    fun onSiteInputChange(text: String) = _state.update { it.copy(siteInput = text.take(SITE_MAX_LENGTH), invalidSite = false) }
+    fun setSiteStart(time: LocalTime) = updateSiteDraft { it.copy(start = time) }
+    fun setSiteEnd(time: LocalTime) = updateSiteDraft { it.copy(end = time) }
+    fun toggleSiteDay(day: DayOfWeek) = updateSiteDraft { it.copy(days = if (day in it.days) it.days - day else it.days + day) }
+    fun setSiteEnabled(rule: SiteRule, enabled: Boolean) = ifEditable { repository.saveSiteRule(rule.copy(enabled = enabled)) }
+
+    fun saveSite() {
+        val current = _state.value
+        val draft = current.siteDraft ?: return
+        val domain = SiteMatcher.normalizeDomain(current.siteInput)
+        if (domain == null) {
+            _state.update { it.copy(invalidSite = true) }
+            return
+        }
+        if (draft.days.isEmpty()) return
+        ifEditable { repository.saveSiteRule(draft.copy(domain = domain)) }
+        closeSiteDraft()
+    }
+
+    fun deleteSite() {
+        val id = _state.value.siteDraft?.id ?: return
+        ifEditable { repository.deleteSiteRule(id) }
+        closeSiteDraft()
+    }
+
+    private fun updateSiteDraft(transform: (SiteRule) -> SiteRule) = _state.update { it.copy(siteDraft = it.siteDraft?.let(transform)) }
+
+    fun selectFocusMinutes(minutes: Int) = _state.update { it.copy(focusMinutes = minutes) }
+    fun askStartFocus() = _state.update { it.copy(confirmFocus = true) }
+    fun cancelStartFocus() = _state.update { it.copy(confirmFocus = false) }
+
+    /** Empezar una sesión siempre se permite (también con el bloqueo matutino): solo añade fricción. */
+    fun startFocus() {
+        val minutes = _state.value.focusMinutes
+        _state.update { it.copy(confirmFocus = false) }
+        viewModelScope.launch { observeFocusSession.start(minutes) }
+    }
+
     private fun updateDraft(transform: (BlockRule) -> BlockRule) = _state.update { it.copy(draft = it.draft?.let(transform)) }
 
     /** Comprueba el estado en el momento de guardar, por si el bloqueo empezó con la pantalla abierta. */
@@ -110,5 +172,6 @@ class MonkModeViewModel @Inject constructor(
 
     companion object {
         val MINUTES_RANGE = 1..60
+        const val SITE_MAX_LENGTH = 200
     }
 }

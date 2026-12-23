@@ -65,8 +65,27 @@
     <string name="monkmode_emergency_confirm">Desbloquear</string>
     <string name="monkmode_emergency_cancel">Volver al circuito</string>
 
+    <string name="monkmode_focus">Sesión de enfoque</string>
+    <string name="monkmode_focus_description">Bloquea todas tus apps y sitios de la lista durante un tiempo fijo, a cualquier hora. No se puede cancelar.</string>
+    <string name="monkmode_focus_start">Empezar sesión</string>
+    <string name="monkmode_focus_empty">Añade primero alguna app o sitio a la lista.</string>
+    <string name="monkmode_focus_active">En enfoque hasta las %1$s</string>
+    <string name="monkmode_focus_active_hint">Tus apps y sitios de la lista están en pausa. Llamadas, alarma y Ajustes siguen funcionando.</string>
+    <string name="monkmode_focus_confirm_title">¿Empezar %1$d minutos de enfoque?</string>
+    <string name="monkmode_focus_confirm_body">Durante la sesión no podrás abrir ninguna app ni sitio de tu lista, y no se puede cancelar.</string>
+    <string name="monkmode_focus_confirm">Empezar</string>
+    <string name="monkmode_sites">Sitios web bloqueados por horario</string>
+    <string name="monkmode_sites_description">Escribe el dominio del sitio y cuándo no quieres abrirlo. También bloquea sus subdominios (m.youtube.com).</string>
+    <string name="monkmode_sites_browsers">Funciona en Chrome, Firefox, Edge, Brave, Opera, Samsung Internet y DuckDuckGo. Una actualización del navegador puede romperlo.</string>
+    <string name="monkmode_site_add">Añadir sitio</string>
+    <string name="monkmode_site_new">Nuevo sitio</string>
+    <string name="monkmode_site_edit">Editar sitio</string>
+    <string name="monkmode_site_domain">Dominio</string>
+    <string name="monkmode_site_hint">Sin «www.» ni ruta, por ejemplo youtube.com</string>
+    <string name="monkmode_site_invalid">No parece un dominio válido.</string>
+    <string name="monkmode_site_delete">Eliminar este sitio</string>
     <string name="monkmode_blocked_title">%1$s está en pausa</string>
-    <string name="monkmode_blocked_until">A las %1$s vuelve a estar disponible. Tú elegiste este horario.</string>
+    <string name="monkmode_blocked_until">A las %1$s vuelve a estar disponible. Tú lo elegiste.</string>
     <string name="monkmode_blocked_leave">Salir</string>
     <string name="monkmode_blocked_open">Abrir Panoplia</string>
 </resources>

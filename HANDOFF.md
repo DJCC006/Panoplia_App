@@ -8,13 +8,13 @@
 
 | | |
 | --- | --- |
-| **Fase** | **Fase 2 (armadura): desarrollo completo** (bloques 1 a 4: XP, niveles, rango, Armadura; reglas de vida y cierre del día; bonus de misiones y XP del Modo Monje; diario de oración; servicio y reflexión semanal). Pendiente: su criterio de salida (las reglas de XP se sienten justas tras 2 semanas). Fases 1 y 1.5: pendiente probarlas en el teléfono real y el criterio de salida (2 semanas de uso diario). |
+| **Fase** | **Fase 2.5 (Modo Monje web): desarrollo completo** (sitios bloqueados, sesiones de enfoque, intentos registrados, día sin distracciones → Coraza). **Fase 2 (armadura): desarrollo completo** (bloques 1 a 4: XP, niveles, rango, Armadura; reglas de vida y cierre del día; bonus de misiones y XP del Modo Monje; diario de oración; servicio y reflexión semanal). Pendiente: su criterio de salida (las reglas de XP se sienten justas tras 2 semanas). Fases 1 y 1.5: pendiente probarlas en el teléfono real y el criterio de salida (2 semanas de uso diario). |
 | **Build** | `./gradlew assembleDebug test` verde, sin warnings del compilador. |
-| **Pruebas** | 202 pasando (dominio 100, común 1, datos 32, features 51, notificaciones 8, arquitectura 10). |
-| **Base de datos** | Room v7 (migraciones automáticas v1→…→v7, probadas). El XP se calcula desde `progress_events` (D-043); v5 añade las reglas de vida (D-049, D-050), v6 el diario de oración (D-052) y v7 las semanas (D-054). |
-| **APK** | `app/build/outputs/apk/debug/app-debug.apk` (versión 0.8.0). Verificado en el emulador `panoplia` (Android 16, API 36). No probado en un teléfono real. |
-| **Git** | Rama `master`. La Fase 1.5 está en `3c15ee4` ("trabajos en fase 2"). El bloque 1 de la Fase 2 está en `09df0fe` ("pending things"). Los bloques 2, 3 y 4 están **sin commit** (incluyen `schemas/.../5.json`, `6.json` y `7.json`). |
-| **Pantallas funcionales** | Primera vez (con reglas de vida), Hoy (con rango, XP del día y cierre del día), Reglas de vida, Cierre del día, Leer, Memorizar (biblioteca, editor, aprendizaje, repaso), Armadura, Ajustes (plan, meta, recordatorio, versión, respaldo), Orar, Diario de oración (peticiones, gratitud, historial), Esta semana (servicio y reflexión), Modo Monje (circuito, app bloqueada, ajustes). |
+| **Pruebas** | 214 pasando (dominio 108, común 1, datos 34, features 53, notificaciones 8, arquitectura 10). |
+| **Base de datos** | Room v8 (migraciones automáticas v1→…→v8, probadas; v8 añade sitios, sesiones de enfoque e intentos, D-061). El XP se calcula desde `progress_events` (D-043); v5 añade las reglas de vida (D-049, D-050), v6 el diario de oración (D-052) y v7 las semanas (D-054). |
+| **APK** | `app/build/outputs/apk/debug/app-debug.apk` (versión 0.9.0). Verificado en el emulador `panoplia` (Android 16, API 36). No probado en un teléfono real. |
+| **Git** | Rama `master`. La Fase 1.5 está en `3c15ee4` ("trabajos en fase 2"). El bloque 1 de la Fase 2 está en `09df0fe` ("pending things"). Los bloques 2, 3 y 4, el ajuste del historial y la Fase 2.5 están **sin commit** (incluyen `schemas/.../5.json` a `8.json`). |
+| **Pantallas funcionales** | Primera vez (con reglas de vida), Hoy (con rango, XP del día y cierre del día), Reglas de vida, Cierre del día, Leer, Memorizar (biblioteca, editor, aprendizaje, repaso), Armadura, Ajustes (plan, meta, recordatorio, versión, respaldo), Orar, Diario de oración (peticiones, gratitud, historial), Esta semana (servicio y reflexión), Modo Monje (circuito, app o sitio en pausa, ajustes con sesión de enfoque y sitios web). |
 
 ## Entorno de desarrollo
 
@@ -34,7 +34,7 @@
 
 Para cerrar la Fase 1:
 
-1. [x] ~~Commit del cierre de la Fase 1~~ (`7cdb057`). [x] ~~Commit de la Fase 1.5~~ (`3c15ee4`, incluye `4.json`). [x] ~~Commit del bloque 1 de la Fase 2~~ (`09df0fe`). [ ] Commit de los bloques 2, 3 y 4.
+1. [x] ~~Commit del cierre de la Fase 1~~ (`7cdb057`). [x] ~~Commit de la Fase 1.5~~ (`3c15ee4`, incluye `4.json`). [x] ~~Commit del bloque 1 de la Fase 2~~ (`09df0fe`). [ ] Commit de los bloques 2, 3 y 4, el ajuste del historial y la Fase 2.5.
 2. [x] ~~Probar en emulador~~ (hecho: primera vez, editor, 5 pasos de aprendizaje, Hoy, lectura con temporizador, repaso al día siguiente, exportar e importar respaldo).
    [ ] Probar en el teléfono real (`adb install -r app\build\outputs\apk\debug\app-debug.apk`), sobre todo el selector de archivos del respaldo, el teclado y que el recordatorio llegue con el ahorro de batería del fabricante.
 3. [x] ~~Recordatorio diario~~ (hecho, D-033 y D-034).
@@ -50,7 +50,8 @@ Después (según el roadmap del spec):
    - [x] ~~**Bloque 3, oración completa:** diario con peticiones (respondida → Escudo), gratitud (→ Escudo) e historial de sesiones~~ (D-051 a D-053).
    - [x] ~~**Bloque 4:** acción de servicio semanal (Calzado) y reflexión semanal (Yelmo) en la pantalla «Esta semana» de `:feature:progress`~~ (D-054 a D-056).
    - [ ] Ajustar el balance de `XpRules` con el uso real (anotar aquí qué se siente injusto).
-7. [ ] **Fase 2.5, Modo Monje web:** bloqueo de sitios, sesiones de enfoque, registro de intentos (`BlockAttempt`) y, con eso, "día sin abrir apps bloqueadas → Coraza" (sección 8.5).
+7. [x] ~~**Fase 2.5, Modo Monje web:** bloqueo de sitios, sesiones de enfoque, registro de intentos y "día sin abrir apps bloqueadas → Coraza"~~ (D-058 a D-061).
+   [ ] Probar en el teléfono real con Chrome (y el navegador que se use): que se lea la barra de direcciones, el bloqueo al escribir una dirección y al volver al navegador, y que el aviso del permiso de accesibilidad (ahora puede leer la pantalla de los navegadores) se entienda.
 8. [ ] **Fase 3, pulido:** calendario de constancia, retención, revisión del domingo completa (ampliar «Esta semana» en `:feature:progress`: pieza más fuerte y más débil, elegir versículos), recordatorio del check-in nocturno, icono y splash propios, tema visual del mock-up (`ref_assets/ui_mock-up.jpeg`).
 
 ## Pendientes y deuda conocida
@@ -67,6 +68,7 @@ Después (según el roadmap del spec):
 - Ir al circuito desde la barra «Bloqueo matutino activo» cierra Leer u Orar y descarta un temporizador en marcha, igual que «atrás».
 - `:app` aún no depende de `:feature:progress` (vacío, Fase 3).
 - **Armadura:** el XP se recalcula de todo el registro en cada cambio (unos 25 ms en el PC con 5 años de eventos; ya corre fuera del hilo de la interfaz, D-057). El historial muestra solo las últimas 5 actividades. El Calzado solo gana XP dominando versículos de paz hasta el bloque 4.
+- **Modo Monje web:** solo se probó con el WebView Shell del emulador (no hay Chrome). Leer la barra depende del diseño de cada navegador (D-058). Las sesiones de enfoque no se pueden cancelar, ni siquiera con la salida de emergencia (esa es solo del bloqueo matutino). El día sin distracciones solo evalúa ayer (D-060).
 - **Diario de oración:** marcar «respondida» no se deshace (D-052); borrar una entrada de gratitud no quita su XP (D-053); las peticiones no se pueden editar.
 - **Reglas de vida:** no hay recordatorio por la noche para el check-in (el recordatorio diario es uno solo). No se pueden reordenar. El bonus de misiones solo se registra con la app abierta (D-047). Los eventos con fecha futura (de las pruebas con la hora cambiada en el emulador) aparecen en el historial.
 - El icono de la pestaña Armadura es una persona (no hay escudo en `material-icons-core`, D-046). Falta la figura con las siete piezas del mock-up (`ref_assets/ui_mock-up.jpeg`).
@@ -74,6 +76,16 @@ Después (según el roadmap del spec):
 - Sin icono propio de la app ni tema de ventana (se usa `Theme.Material.NoActionBar`).
 
 ## Registro de trabajo
+
+### 2026-12-22: Fase 2.5, Modo Monje web
+
+- **Modelo y dominio:** `SiteRule`, `FocusSession`, `BlockAttempt`, `BlockTargetKind`; `MonkModeRepository` ampliado; `SiteMatcher`; `BlockPolicy` con `BlockReason.Focus` y `reasonToBlockSite`; `ObserveFocusSession` (duraciones 25/50/90/120); `RecordBlockFreeDays`; `ProgressEvent.BlockFreeDay` (15 XP a la Coraza). 9 pruebas nuevas.
+- **Datos:** Room v8 (`site_rules`, `focus_sessions`, `block_attempts`), respaldo ampliado, fakes actualizados. 2 pruebas (incluida la migración 7 → 8).
+- **Servicio:** lee la barra de direcciones de los navegadores conocidos (`BrowserAddressBar`, D-058), aplica las sesiones de enfoque y registra los intentos (uno por objetivo y minuto). Texto del permiso actualizado.
+- **Pantallas:** en Ajustes del Modo Monje, tarjeta «Sesión de enfoque» (duración, confirmación, estado) y «Sitios web bloqueados por horario» (añadir con validación, editar, borrar, interruptor). En «Esta semana», tarjeta de intentos. 2 pruebas.
+- **Verificado en el emulador** (con el WebView Shell): actualización 0.8.0 → 0.9.0 con datos; dominio inválido rechazado y «www.example.com/hola» guardado como «example.com»; fuera de horario el sitio abre; con una sesión de enfoque de 25 min se bloquean `m.example.com`, Calendar (en la lista con su horario inactivo) y una dirección escrita a mano en la barra; «Esta semana» muestra 2 intentos (Calendar y example.com); la Coraza sube 15 XP por el 21 de diciembre sin intentos. Actualizar la app mantiene activo el servicio. Sin cierres. 214 pruebas en verde, sin warnings.
+- **Nota:** en la primera prueba al escribir la dirección no hubo bloqueo; con un registro temporal se vio que el flujo funciona (bloqueó en cuanto la barra perdió el foco) y no se pudo reproducir el fallo. Vigilarlo en el teléfono real.
+- **El emulador queda con una sesión de enfoque hasta las 20:41 del 22 de diciembre** (Calendar y example.com en pausa hasta entonces).
 
 ### 2026-12-22: historial de XP reducido (D-057)
 

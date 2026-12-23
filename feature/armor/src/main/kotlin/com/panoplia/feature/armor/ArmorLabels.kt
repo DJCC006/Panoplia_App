@@ -34,4 +34,5 @@ internal fun sourceLabel(source: XpSource): Int = when (source) {
     XpSource.GRATITUDE -> R.string.armor_source_gratitude
     XpSource.SERVICE_ACTION -> R.string.armor_source_service
     XpSource.WEEKLY_REFLECTION -> R.string.armor_source_reflection
+    XpSource.BLOCK_FREE_DAY -> R.string.armor_source_block_free
 }

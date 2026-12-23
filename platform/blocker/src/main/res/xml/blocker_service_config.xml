@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Solo avisa de qué app pasa al frente. No lee el contenido de la pantalla. -->
+<!--
+  Avisa de qué app pasa al frente y de los cambios dentro de ella. Puede leer la pantalla solo
+  para encontrar la barra de direcciones de los navegadores conocidos (D-058); el resto se ignora.
+-->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
-    android:canRetrieveWindowContent="false"
+    android:canRetrieveWindowContent="true"
     android:description="@string/blocker_service_description"
-    android:notificationTimeout="50" />
+    android:notificationTimeout="300" />

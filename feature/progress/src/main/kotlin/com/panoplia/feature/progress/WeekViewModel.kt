@@ -4,10 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.panoplia.core.common.TimeProvider
 import com.panoplia.core.common.weekStart
+import com.panoplia.core.model.BlockTargetKind
 import com.panoplia.core.model.ServiceKind
 import com.panoplia.core.model.WeeklyEntry
 import com.panoplia.core.model.event.ProgressEvent
 import com.panoplia.core.model.event.ProgressEventSink
+import com.panoplia.core.model.repository.MonkModeRepository
 import com.panoplia.core.model.repository.WeeklyEntryRepository
 import com.panoplia.domain.srs.ObserveWeeklyGoalStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -39,7 +41,14 @@ data class WeekUiState(
     val serviceDirty: Boolean = false,
     val reflectionDirty: Boolean = false,
     val saving: Boolean = false,
-)
+    /** Intentos de abrir lo bloqueado esta semana, por objetivo, de más a menos. */
+    val attempts: List<AttemptCount> = emptyList(),
+) {
+    val totalAttempts: Int get() = attempts.sumOf { it.count }
+}
+
+/** Intentos de abrir una app ([kind] APP, [target] es el paquete) o un sitio (dominio). */
+data class AttemptCount(val target: String, val kind: BlockTargetKind, val count: Int)
 
 /** null en un campo = "usar lo guardado". Se descarta al cambiar de semana. */
 private data class WeekDraft(
@@ -57,6 +66,7 @@ private data class WeekDraft(
 @HiltViewModel
 class WeekViewModel @Inject constructor(
     private val repository: WeeklyEntryRepository,
+    private val monkModeRepository: MonkModeRepository,
     private val sink: ProgressEventSink,
     observeWeeklyGoalStatus: ObserveWeeklyGoalStatus,
     private val timeProvider: TimeProvider,
@@ -67,7 +77,7 @@ class WeekViewModel @Inject constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<WeekUiState> = timeProvider.observeToday().flatMapLatest { today ->
         val week = today.weekStart()
-        combine(repository.observe(week), observeWeeklyGoalStatus(), draft) { saved, goal, raw ->
+        combine(repository.observe(week), observeWeeklyGoalStatus(), monkModeRepository.observeAttempts(week, week.plusDays(6)), draft) { saved, goal, attempts, raw ->
             val d = if (raw.weekStart == week) raw else WeekDraft(saving = raw.saving)
             val kind = d.serviceKind ?: saved.serviceKind
             val note = d.serviceNote ?: saved.serviceNote.orEmpty()
@@ -85,6 +95,9 @@ class WeekViewModel @Inject constructor(
                 serviceDirty = kind != saved.serviceKind || note.trim() != saved.serviceNote.orEmpty(),
                 reflectionDirty = reflection.trim() != saved.reflection.orEmpty(),
                 saving = d.saving,
+                attempts = attempts.groupBy { it.target to it.kind }
+                    .map { (key, list) -> AttemptCount(key.first, key.second, list.size) }
+                    .sortedWith(compareByDescending<AttemptCount> { it.count }.thenBy { it.target }),
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WeekUiState())

@@ -40,6 +40,9 @@ class RoomBackupRepository @Inject constructor(
                 prayerRequests = dao.prayerRequests().map { it.toDto() },
                 gratitudeEntries = dao.gratitudeEntries().map { it.toDto() },
                 weeklyEntries = dao.weeklyEntries().map { it.toDto() },
+                siteRules = dao.siteRules().map { it.toDto() },
+                focusSessions = dao.focusSessions().map { it.toDto() },
+                blockAttempts = dao.blockAttempts().map { it.toDto() },
             )
         }
         return json.encodeToString(BackupFile.serializer(), file)
@@ -65,6 +68,9 @@ class RoomBackupRepository @Inject constructor(
             dao.clearPrayerRequests()
             dao.clearGratitudeEntries()
             dao.clearWeeklyEntries()
+            dao.clearSiteRules()
+            dao.clearFocusSessions()
+            dao.clearBlockAttempts()
 
             dao.insertVerses(file.verses.map { it.toEntity() })
             dao.insertCards(file.cards.map { it.toEntity() })
@@ -82,6 +88,9 @@ class RoomBackupRepository @Inject constructor(
             dao.insertPrayerRequests(file.prayerRequests.map { it.toEntity() })
             dao.insertGratitudeEntries(file.gratitudeEntries.map { it.toEntity() })
             dao.insertWeeklyEntries(file.weeklyEntries.map { it.toEntity() })
+            dao.insertSiteRules(file.siteRules.map { it.toEntity() })
+            dao.insertFocusSessions(file.focusSessions.map { it.toEntity() })
+            dao.insertBlockAttempts(file.blockAttempts.map { it.toEntity() })
         }
     }
 

@@ -61,6 +61,13 @@ class RecordDailyMissionsTest {
         override suspend fun deleteRule(id: Long) = Unit
         override fun observeEmergencyExit(date: LocalDate): Flow<Boolean> = flowOf(false)
         override suspend fun registerEmergencyExit(date: LocalDate, atEpochMillis: Long) = Unit
+        override fun observeSiteRules(): Flow<List<com.panoplia.core.model.SiteRule>> = flowOf(emptyList())
+        override suspend fun saveSiteRule(rule: com.panoplia.core.model.SiteRule) = Unit
+        override suspend fun deleteSiteRule(id: Long) = Unit
+        override fun observeFocusSession(): Flow<com.panoplia.core.model.FocusSession?> = flowOf(null)
+        override suspend fun startFocusSession(session: com.panoplia.core.model.FocusSession) = Unit
+        override suspend fun recordAttempt(attempt: com.panoplia.core.model.BlockAttempt) = Unit
+        override fun observeAttempts(from: LocalDate, to: LocalDate): Flow<List<com.panoplia.core.model.BlockAttempt>> = flowOf(emptyList())
     }
 
     private fun completions(store: Store) = store.events.value.filterIsInstance<ProgressEvent.DailyMissionsCompleted>()

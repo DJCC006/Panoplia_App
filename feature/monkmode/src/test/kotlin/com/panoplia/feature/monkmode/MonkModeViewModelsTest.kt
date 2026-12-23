@@ -8,6 +8,7 @@ import com.panoplia.core.testing.FakeCircuitStep
 import com.panoplia.core.testing.FakeMonkModeRepository
 import com.panoplia.core.testing.FixedTimeProvider
 import com.panoplia.core.testing.MainDispatcherRule
+import com.panoplia.domain.monkmode.ObserveFocusSession
 import com.panoplia.domain.monkmode.ObserveLockStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -39,7 +40,7 @@ class MonkModeViewModelsTest {
     private val instagram = InstalledApp("com.instagram.android", "Instagram")
 
     private fun circuit() = CircuitViewModel(repository, observe, time)
-    private fun settings() = MonkModeViewModel(repository, observe, FakeBlockerController(apps = listOf(instagram)))
+    private fun settings() = MonkModeViewModel(repository, observe, FakeBlockerController(apps = listOf(instagram)), ObserveFocusSession(repository, time))
 
     @Test
     fun `la salida de emergencia exige esperar y escribir la frase`() = runTest(mainRule.dispatcher) {
@@ -138,5 +139,34 @@ class MonkModeViewModelsTest {
         vm.deleteDraft()
         runCurrent()
         assertTrue(vm.state.value.rules.isEmpty())
+    }
+
+    @Test
+    fun `los sitios se validan y guardan y la sesion de enfoque no se repite`() = runTest(mainRule.dispatcher) {
+        val noon = FixedTimeProvider(today, LocalTime.of(12, 0))
+        val repo = FakeMonkModeRepository(MonkModeConfig(enabled = true))
+        val vm = MonkModeViewModel(repo, ObserveLockStatus(repo, setOf(step), noon), FakeBlockerController(), ObserveFocusSession(repo, noon))
+        runCurrent()
+
+        vm.newSite()
+        vm.onSiteInputChange("youtube")
+        vm.saveSite()
+        assertTrue(vm.state.value.invalidSite)
+        vm.onSiteInputChange("https://www.YouTube.com/feed")
+        vm.saveSite()
+        runCurrent()
+        assertNull(vm.state.value.siteDraft)
+        assertEquals(listOf("youtube.com"), repo.siteRules.value.map { it.domain })
+
+        vm.selectFocusMinutes(50)
+        vm.askStartFocus()
+        assertTrue(vm.state.value.confirmFocus)
+        vm.startFocus()
+        runCurrent()
+        val session = vm.state.value.focus!!
+        assertEquals(noon.now().plusSeconds(50 * 60L), session.endsAt)
+        vm.startFocus()
+        runCurrent()
+        assertEquals(session.endsAt, repo.focusSession.value!!.endsAt)
     }
 }

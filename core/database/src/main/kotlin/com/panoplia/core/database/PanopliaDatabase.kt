@@ -16,7 +16,10 @@ import com.panoplia.core.database.dao.SettingsDao
 import com.panoplia.core.database.dao.VerseDao
 import com.panoplia.core.database.dao.WeeklyEntryDao
 import com.panoplia.core.database.dao.WeeklyGoalDao
+import com.panoplia.core.database.entity.BlockAttemptEntity
 import com.panoplia.core.database.entity.BlockRuleEntity
+import com.panoplia.core.database.entity.FocusSessionEntity
+import com.panoplia.core.database.entity.SiteRuleEntity
 import com.panoplia.core.database.entity.CardEntity
 import com.panoplia.core.database.entity.EmergencyExitEntity
 import com.panoplia.core.database.entity.GratitudeEntryEntity
@@ -47,6 +50,7 @@ import com.panoplia.core.database.entity.WeeklyGoalEntity
  * - v5: life_rules, rule_checks; progress_events.kept_count/rule_count/on_time (AutoMigration).
  * - v6: prayer_requests, gratitude_entries; progress_events.request_id (AutoMigration).
  * - v7: weekly_entries (AutoMigration).
+ * - v8: site_rules, focus_sessions, block_attempts (AutoMigration).
  */
 @Database(
     entities = [
@@ -66,6 +70,9 @@ import com.panoplia.core.database.entity.WeeklyGoalEntity
         PrayerRequestEntity::class,
         GratitudeEntryEntity::class,
         WeeklyEntryEntity::class,
+        SiteRuleEntity::class,
+        FocusSessionEntity::class,
+        BlockAttemptEntity::class,
     ],
     version = PanopliaDatabase.VERSION,
     exportSchema = true,
@@ -76,6 +83,7 @@ import com.panoplia.core.database.entity.WeeklyGoalEntity
         AutoMigration(from = 4, to = 5),
         AutoMigration(from = 5, to = 6),
         AutoMigration(from = 6, to = 7),
+        AutoMigration(from = 7, to = 8),
     ],
 )
 abstract class PanopliaDatabase : RoomDatabase() {
@@ -93,7 +101,7 @@ abstract class PanopliaDatabase : RoomDatabase() {
     abstract fun weeklyEntryDao(): WeeklyEntryDao
 
     companion object {
-        const val VERSION = 7
+        const val VERSION = 8
         const val NAME = "panoplia.db"
     }
 }

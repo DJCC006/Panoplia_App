@@ -60,6 +60,11 @@ sealed interface ProgressEvent {
         override val date: LocalDate,
     ) : ProgressEvent
 
+    /** Un día terminó sin intentos de abrir apps o sitios bloqueados (sección 8.5). */
+    data class BlockFreeDay(
+        override val date: LocalDate,
+    ) : ProgressEvent
+
     /** Check-in nocturno de las reglas de vida. Si se repite el mismo día, cuenta el último. */
     data class LifeRulesCheckedIn(
         override val date: LocalDate,

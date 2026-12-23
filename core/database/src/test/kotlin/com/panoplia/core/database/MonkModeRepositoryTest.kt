@@ -81,4 +81,30 @@ class MonkModeRepositoryTest {
         assertTrue(monk.observeEmergencyExit(monday).first())
         assertEquals("Gracias", prayer.observeLogs(monday).first().single().note)
     }
+
+    @Test
+    fun sitiosSesionesEIntentos_ySuRespaldo() = runTest {
+        monk.saveSiteRule(com.panoplia.core.model.SiteRule(domain = "youtube.com"))
+        val site = monk.observeSiteRules().first().single()
+        monk.saveSiteRule(site.copy(enabled = false))
+        assertFalse(monk.observeSiteRules().first().single().enabled)
+
+        val start = java.time.Instant.parse("2026-12-21T10:00:00Z")
+        monk.startFocusSession(com.panoplia.core.model.FocusSession(startedAt = start, endsAt = start.plusSeconds(1500)))
+        monk.startFocusSession(com.panoplia.core.model.FocusSession(startedAt = start.plusSeconds(3600), endsAt = start.plusSeconds(6600)))
+        assertEquals(start.plusSeconds(6600), monk.observeFocusSession().first()!!.endsAt)
+
+        val attempt = com.panoplia.core.model.BlockAttempt(date = monday, atEpochMillis = 1, target = "youtube.com", kind = com.panoplia.core.model.BlockTargetKind.SITE)
+        monk.recordAttempt(attempt)
+        monk.recordAttempt(attempt.copy(date = monday.plusDays(1), atEpochMillis = 2, target = "a.b", kind = com.panoplia.core.model.BlockTargetKind.APP))
+        assertEquals(listOf("a.b", "youtube.com"), monk.observeAttempts(monday, monday.plusDays(6)).first().map { it.target })
+        assertEquals(listOf("youtube.com"), monk.observeAttempts(monday, monday).first().map { it.target })
+
+        val json = backup.exportJson()
+        monk.deleteSiteRule(site.id)
+        backup.importJson(json)
+        assertEquals("youtube.com", monk.observeSiteRules().first().single().domain)
+        assertEquals(2, monk.observeAttempts(monday, monday.plusDays(6)).first().size)
+        assertEquals(start.plusSeconds(6600), monk.observeFocusSession().first()!!.endsAt)
+    }
 }
