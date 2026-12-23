@@ -66,7 +66,7 @@ Después (según el roadmap del spec):
 - El Modo Monje no tiene pruebas automáticas del servicio de accesibilidad; se verificó a mano en el emulador.
 - Ir al circuito desde la barra «Bloqueo matutino activo» cierra Leer u Orar y descarta un temporizador en marcha, igual que «atrás».
 - `:app` aún no depende de `:feature:progress` (vacío, Fase 3).
-- **Armadura:** el XP se recalcula de todo el registro en cada cambio; con miles de eventos podría notarse (D-043). El Calzado solo gana XP dominando versículos de paz hasta el bloque 4.
+- **Armadura:** el XP se recalcula de todo el registro en cada cambio (unos 25 ms en el PC con 5 años de eventos; ya corre fuera del hilo de la interfaz, D-057). El historial muestra solo las últimas 5 actividades. El Calzado solo gana XP dominando versículos de paz hasta el bloque 4.
 - **Diario de oración:** marcar «respondida» no se deshace (D-052); borrar una entrada de gratitud no quita su XP (D-053); las peticiones no se pueden editar.
 - **Reglas de vida:** no hay recordatorio por la noche para el check-in (el recordatorio diario es uno solo). No se pueden reordenar. El bonus de misiones solo se registra con la app abierta (D-047). Los eventos con fecha futura (de las pruebas con la hora cambiada en el emulador) aparecen en el historial.
 - El icono de la pestaña Armadura es una persona (no hay escudo en `material-icons-core`, D-046). Falta la figura con las siete piezas del mock-up (`ref_assets/ui_mock-up.jpeg`).
@@ -74,6 +74,13 @@ Después (según el roadmap del spec):
 - Sin icono propio de la app ni tema de ventana (se usa `Theme.Material.NoActionBar`).
 
 ## Registro de trabajo
+
+### 2026-12-22: historial de XP reducido (D-057)
+
+- **Pedido del usuario:** que el historial de la Armadura muestre solo las últimas 5 actividades con XP, para que no crezca ni cause lentitud.
+- `ArmorStatus.history` lleva solo 5 premios (`HISTORY_SIZE`); el título pasa a «Últimas actividades con XP». El XP total y los niveles siguen saliendo de todo el registro.
+- **Medido:** el coste real no era la lista sino recalcular todos los eventos: unos 25 ms en el PC con 20 136 eventos. `ObserveArmorStatus` corre ahora en `dispatchers.default` (antes en el hilo de la interfaz). `TestDispatcherProvider` nuevo en `:core:testing`.
+- **Verificado en el emulador:** la Armadura muestra 5 actividades. 202 pruebas en verde, sin warnings.
 
 ### 2026-12-22: Fase 2, bloque 4 (servicio y reflexión semanal)
 

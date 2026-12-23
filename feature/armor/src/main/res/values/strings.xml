@@ -35,7 +35,7 @@
     <string name="armor_earn_sword">Gana XP con cada repaso correcto, cada versículo aprendido, cada versículo dominado y las tres misiones.</string>
     <string name="armor_earn_prayer">Gana XP registrando tus sesiones de oración y completando las tres misiones.</string>
 
-    <string name="armor_history_heading">Historial de XP</string>
+    <string name="armor_history_heading">Últimas actividades con XP</string>
     <string name="armor_history_empty">Todavía no hay XP. Lee, repasa u ora para empezar.</string>
     <string name="armor_history_detail">%1$s · %2$s</string>
     <string name="armor_xp_gain">+%1$d XP</string>

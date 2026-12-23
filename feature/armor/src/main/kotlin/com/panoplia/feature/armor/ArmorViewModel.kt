@@ -13,14 +13,7 @@ import javax.inject.Inject
 
 sealed interface ArmorUiState {
     data object Loading : ArmorUiState
-    data class Ready(val status: ArmorStatus) : ArmorUiState {
-        /** Solo los premios más recientes: el historial completo se recalcula siempre desde los eventos. */
-        val recentHistory get() = status.history.take(HISTORY_LIMIT)
-    }
-
-    companion object {
-        const val HISTORY_LIMIT = 30
-    }
+    data class Ready(val status: ArmorStatus) : ArmorUiState
 }
 
 @HiltViewModel

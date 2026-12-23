@@ -14,6 +14,7 @@ import com.panoplia.core.testing.FakeVerseRepository
 import com.panoplia.core.testing.FakeWeeklyEntryRepository
 import com.panoplia.core.testing.FakeWeeklyGoalRepository
 import com.panoplia.core.testing.FixedTimeProvider
+import com.panoplia.core.testing.TestDispatcherProvider
 import com.panoplia.core.testing.MainDispatcherRule
 import com.panoplia.core.testing.FakeLifeRuleRepository
 import com.panoplia.core.testing.FakeProgressEventRepository
@@ -47,7 +48,7 @@ class TodayViewModelTest {
     private val events = FakeProgressEventRepository()
     private val lifeRules = FakeLifeRuleRepository()
     private val weeklyEntries = FakeWeeklyEntryRepository()
-    private val armor = ObserveArmorStatus(events, XpCalculator(), LevelCurve(), time)
+    private val armor = ObserveArmorStatus(events, XpCalculator(), LevelCurve(), time, TestDispatcherProvider())
 
     private fun viewModel() = TodayViewModel(ObserveTodayUseCase(reading, prayers, lifeRules, weeklyEntries, weekly, StreakCalculator(), armor, time))
 

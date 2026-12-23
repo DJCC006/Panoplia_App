@@ -4,7 +4,9 @@ import app.cash.turbine.test
 import com.panoplia.core.model.event.ProgressEvent
 import com.panoplia.core.testing.FakeProgressEventRepository
 import com.panoplia.core.testing.FixedTimeProvider
+import com.panoplia.core.testing.TestDispatcherProvider
 import com.panoplia.core.testing.MainDispatcherRule
+import com.panoplia.domain.progression.ArmorStatus
 import com.panoplia.domain.progression.LevelCurve
 import com.panoplia.domain.progression.ObserveArmorStatus
 import com.panoplia.domain.progression.Rank
@@ -23,7 +25,7 @@ class ArmorViewModelTest {
 
     private val today = LocalDate.of(2026, 12, 22)
     private val events = FakeProgressEventRepository()
-    private fun viewModel() = ArmorViewModel(ObserveArmorStatus(events, XpCalculator(), LevelCurve(), FixedTimeProvider(today)))
+    private fun viewModel() = ArmorViewModel(ObserveArmorStatus(events, XpCalculator(), LevelCurve(), FixedTimeProvider(today), TestDispatcherProvider()))
 
     @Test
     fun `sin eventos muestra rango E y sin historial`() = runTest {
@@ -32,19 +34,21 @@ class ArmorViewModelTest {
             if (state is ArmorUiState.Loading) state = awaitItem()
             state as ArmorUiState.Ready
             assertEquals(Rank.E, state.status.rank)
-            assertTrue(state.recentHistory.isEmpty())
+            assertTrue(state.status.history.isEmpty())
         }
     }
 
     @Test
-    fun `el historial visible se limita a los premios mas recientes`() = runTest {
+    fun `el historial solo guarda las ultimas 5 actividades`() = runTest {
         events.events.value = (0L until 40L).map { ProgressEvent.ReadingCompleted(today.minusDays(it), 5, false) }
         viewModel().uiState.test {
             var state = awaitItem()
             if (state is ArmorUiState.Loading) state = awaitItem()
             state as ArmorUiState.Ready
-            assertEquals(ArmorUiState.HISTORY_LIMIT, state.recentHistory.size)
-            assertEquals(today, state.recentHistory.first().date)
+            assertEquals(ArmorStatus.HISTORY_SIZE, state.status.history.size)
+            assertEquals(today, state.status.history.first().date)
+            // El historial corto no cambia el XP total: 40 lecturas + 5 bonus de racha.
+            assertEquals(40 * 20 + 5 * 30, state.status.totalXp)
         }
     }
 }

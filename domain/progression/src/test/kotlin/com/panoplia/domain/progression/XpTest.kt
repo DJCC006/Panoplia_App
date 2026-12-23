@@ -1,7 +1,10 @@
 package com.panoplia.domain.progression
 
 import app.cash.turbine.test
+import com.panoplia.core.common.DispatcherProvider
 import com.panoplia.core.common.TimeProvider
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import com.panoplia.core.model.ArmorPieceId
 import com.panoplia.core.model.Grade
 import com.panoplia.core.model.event.ProgressEvent
@@ -110,6 +113,11 @@ class LevelsTest {
 
 class ObserveArmorStatusTest {
 
+    private object SameThread : DispatcherProvider {
+        override val io: CoroutineDispatcher = Dispatchers.Unconfined
+        override val default: CoroutineDispatcher = Dispatchers.Unconfined
+    }
+
     private val today = LocalDate.of(2026, 1, 14)
 
     private class FixedClock(private val date: LocalDate) : TimeProvider {
@@ -128,7 +136,7 @@ class ObserveArmorStatusTest {
     @Test
     fun `sin eventos las siete piezas estan en nivel 1 y rango E`() = runTest {
         val repo = FakeEvents()
-        ObserveArmorStatus(repo, XpCalculator(), LevelCurve(), FixedClock(today))().test {
+        ObserveArmorStatus(repo, XpCalculator(), LevelCurve(), FixedClock(today), SameThread)().test {
             val status = awaitItem()
             assertEquals(ArmorPieces.ALL, status.pieces.map { it.id })
             assertTrue(status.pieces.all { it.progress.level == 1 })
@@ -140,7 +148,7 @@ class ObserveArmorStatusTest {
     @Test
     fun `suma XP por pieza, XP de hoy e historial reciente primero`() = runTest {
         val repo = FakeEvents()
-        ObserveArmorStatus(repo, XpCalculator(), LevelCurve(), FixedClock(today))().test {
+        ObserveArmorStatus(repo, XpCalculator(), LevelCurve(), FixedClock(today), SameThread)().test {
             awaitItem()
             repo.events.value = listOf(
                 ProgressEvent.ReadingCompleted(today.minusDays(1), 10, false),

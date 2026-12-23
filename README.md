@@ -44,7 +44,7 @@ El detalle está en [HANDOFF.md](HANDOFF.md).
 | `:feature:settings` | Ajustes, respaldo y primera vez |
 | `:feature:prayer` | Registro de oración con temporizador y diario (peticiones, gratitud, historial) |
 | `:feature:monkmode` | Circuito, salida de emergencia y ajustes del bloqueo |
-| `:feature:armor` | Rango, siete piezas e historial de XP |
+| `:feature:armor` | Rango, siete piezas y últimas 5 actividades con XP |
 | `:feature:liferules` | Reglas de vida y cierre del día |
 | `:feature:progress` | Esta semana: servicio y reflexión (la revisión completa es de la Fase 3) |
 | `:platform:notifications` | Recordatorio diario: alarma y notificación |

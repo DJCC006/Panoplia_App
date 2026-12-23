@@ -83,7 +83,7 @@ private fun ArmorContent(state: ArmorUiState.Ready, modifier: Modifier = Modifie
         item { SectionTitle(stringResource(R.string.armor_pieces_heading)) }
         items(status.pieces, key = { it.id.value }) { PieceCard(it) }
         item { SectionTitle(stringResource(R.string.armor_history_heading)) }
-        if (state.recentHistory.isEmpty()) {
+        if (status.history.isEmpty()) {
             item {
                 Text(
                     stringResource(R.string.armor_history_empty),
@@ -92,7 +92,7 @@ private fun ArmorContent(state: ArmorUiState.Ready, modifier: Modifier = Modifie
                 )
             }
         } else {
-            items(state.recentHistory) { HistoryRow(it) }
+            items(status.history) { HistoryRow(it) }
         }
     }
 }
@@ -189,7 +189,7 @@ private fun previewStatus(): ArmorStatus {
     val curve = LevelCurve()
     val pieces = ArmorPieces.ALL.map { id -> awards.filter { it.piece == id }.sumOf { it.amount }.let { PieceStatus(id, it, curve.progressFor(it)) } }
     val average = pieces.map { it.progress.level }.average()
-    return ArmorStatus(pieces, Rank.forAverageLevel(average), average, awards.sumOf { it.amount }, 130, awards.asReversed())
+    return ArmorStatus(pieces, Rank.forAverageLevel(average), average, awards.sumOf { it.amount }, 130, awards.takeLast(ArmorStatus.HISTORY_SIZE).asReversed())
 }
 
 @Preview(name = "Armadura", showBackground = true, heightDp = 1400)

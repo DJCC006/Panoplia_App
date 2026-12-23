@@ -7,6 +7,7 @@ import com.panoplia.core.testing.FakeLifeRuleRepository
 import com.panoplia.core.testing.FakeProgressEventRepository
 import com.panoplia.core.testing.FakeProgressEventSink
 import com.panoplia.core.testing.FixedTimeProvider
+import com.panoplia.core.testing.TestDispatcherProvider
 import com.panoplia.core.testing.MainDispatcherRule
 import com.panoplia.domain.progression.LevelCurve
 import com.panoplia.domain.progression.ObserveArmorStatus
@@ -29,7 +30,7 @@ class LifeRulesTest {
     private val time = FixedTimeProvider(today)
     private val repo = FakeLifeRuleRepository()
     private val sink = FakeProgressEventSink()
-    private val armor = ObserveArmorStatus(FakeProgressEventRepository(), XpCalculator(), LevelCurve(), time)
+    private val armor = ObserveArmorStatus(FakeProgressEventRepository(), XpCalculator(), LevelCurve(), time, TestDispatcherProvider())
 
     @Test
     fun `se anaden, editan y quitan reglas con un maximo de cinco`() = runTest {
