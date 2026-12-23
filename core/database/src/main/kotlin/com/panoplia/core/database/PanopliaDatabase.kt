@@ -14,6 +14,7 @@ import com.panoplia.core.database.dao.ReadingLogDao
 import com.panoplia.core.database.dao.ReviewLogDao
 import com.panoplia.core.database.dao.SettingsDao
 import com.panoplia.core.database.dao.VerseDao
+import com.panoplia.core.database.dao.WeeklyEntryDao
 import com.panoplia.core.database.dao.WeeklyGoalDao
 import com.panoplia.core.database.entity.BlockRuleEntity
 import com.panoplia.core.database.entity.CardEntity
@@ -29,6 +30,7 @@ import com.panoplia.core.database.entity.ReviewLogEntity
 import com.panoplia.core.database.entity.RuleCheckEntity
 import com.panoplia.core.database.entity.SettingsEntity
 import com.panoplia.core.database.entity.VerseEntity
+import com.panoplia.core.database.entity.WeeklyEntryEntity
 import com.panoplia.core.database.entity.WeeklyGoalEntity
 
 /**
@@ -44,6 +46,7 @@ import com.panoplia.core.database.entity.WeeklyGoalEntity
  * - v4: prayer_logs, monk_mode, block_rules, emergency_exits (AutoMigration).
  * - v5: life_rules, rule_checks; progress_events.kept_count/rule_count/on_time (AutoMigration).
  * - v6: prayer_requests, gratitude_entries; progress_events.request_id (AutoMigration).
+ * - v7: weekly_entries (AutoMigration).
  */
 @Database(
     entities = [
@@ -62,6 +65,7 @@ import com.panoplia.core.database.entity.WeeklyGoalEntity
         RuleCheckEntity::class,
         PrayerRequestEntity::class,
         GratitudeEntryEntity::class,
+        WeeklyEntryEntity::class,
     ],
     version = PanopliaDatabase.VERSION,
     exportSchema = true,
@@ -71,6 +75,7 @@ import com.panoplia.core.database.entity.WeeklyGoalEntity
         AutoMigration(from = 3, to = 4),
         AutoMigration(from = 4, to = 5),
         AutoMigration(from = 5, to = 6),
+        AutoMigration(from = 6, to = 7),
     ],
 )
 abstract class PanopliaDatabase : RoomDatabase() {
@@ -85,9 +90,10 @@ abstract class PanopliaDatabase : RoomDatabase() {
     abstract fun backupDao(): BackupDao
     abstract fun lifeRuleDao(): LifeRuleDao
     abstract fun prayerJournalDao(): PrayerJournalDao
+    abstract fun weeklyEntryDao(): WeeklyEntryDao
 
     companion object {
-        const val VERSION = 6
+        const val VERSION = 7
         const val NAME = "panoplia.db"
     }
 }

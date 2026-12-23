@@ -5,6 +5,12 @@
     <string name="today_armor_xp">+%1$d XP hoy</string>
     <string name="today_armor_open">Armadura</string>
     <string name="today_closing_heading">Cierre del día</string>
+    <string name="today_week_heading">Esta semana</string>
+    <string name="today_week_title">Servicio y reflexión</string>
+    <string name="today_week_detail">Servicio: %1$s · Reflexión: %2$s</string>
+    <string name="today_week_done">hecho</string>
+    <string name="today_week_done_f">hecha</string>
+    <string name="today_week_pending">pendiente</string>
     <string name="today_closing_title">Reglas de vida</string>
     <string name="today_closing_pending">Check-in de la noche pendiente</string>
     <plurals name="today_closing_done">

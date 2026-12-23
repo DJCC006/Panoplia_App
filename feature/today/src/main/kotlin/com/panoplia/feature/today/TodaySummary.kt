@@ -24,6 +24,9 @@ data class TodaySummary(
     /** XP ganado hoy en todas las piezas. */
     val todayXp: Int = 0,
     val closing: ClosingStatus = ClosingStatus(),
+    /** Acción de servicio y reflexión de esta semana. */
+    val serviceDone: Boolean = false,
+    val reflectionDone: Boolean = false,
 )
 
 /** Check-in nocturno de las reglas de vida. Sin reglas, Hoy no muestra el cierre. */

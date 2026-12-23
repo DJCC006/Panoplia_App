@@ -54,6 +54,8 @@ import com.panoplia.feature.monkmode.navigateToBlocked
 import com.panoplia.feature.monkmode.navigateToCircuit
 import com.panoplia.feature.monkmode.navigateToMonkModeSettings
 import com.panoplia.feature.prayer.PRAYER_ROUTE
+import com.panoplia.feature.progress.WEEK_ROUTE
+import com.panoplia.feature.progress.weekScreen
 import com.panoplia.feature.prayer.PRAYER_STEP_ID
 import com.panoplia.feature.prayer.prayerScreen
 import com.panoplia.feature.reading.READING_ROUTE
@@ -156,7 +158,9 @@ fun PanopliaApp(showOnboarding: Boolean, locked: Boolean, blockedApp: BlockedApp
                         onLearnNew = { navController.navigateToTopLevel(MemorizationDestinations.LIBRARY) },
                         onOpenArmor = { navController.navigateToTopLevel(ARMOR_ROUTE) },
                         onOpenCheckIn = { navController.navigateToCheckIn() },
+                        onOpenWeek = { navController.navigate(WEEK_ROUTE) { launchSingleTop = true } },
                     )
+                    weekScreen(onBack = { navController.popBackStack() })
                     lifeRulesGraph(navController)
                     armorScreen()
                     readingScreen()

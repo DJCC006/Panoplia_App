@@ -8,13 +8,13 @@
 
 | | |
 | --- | --- |
-| **Fase** | **Fase 2 (armadura) en curso: bloques 1, 2 y 3 hechos** (XP, niveles, rango, Armadura; reglas de vida, cierre del día, bonus de misiones, XP del Modo Monje; diario de oración con peticiones y gratitud). Fases 1 y 1.5 con el desarrollo completo; pendiente probarlas en el teléfono real y el criterio de salida (2 semanas de uso diario). |
+| **Fase** | **Fase 2 (armadura): desarrollo completo** (bloques 1 a 4: XP, niveles, rango, Armadura; reglas de vida y cierre del día; bonus de misiones y XP del Modo Monje; diario de oración; servicio y reflexión semanal). Pendiente: su criterio de salida (las reglas de XP se sienten justas tras 2 semanas). Fases 1 y 1.5: pendiente probarlas en el teléfono real y el criterio de salida (2 semanas de uso diario). |
 | **Build** | `./gradlew assembleDebug test` verde, sin warnings del compilador. |
-| **Pruebas** | 195 pasando (dominio 98, común 1, datos 29, features 49, notificaciones 8, arquitectura 10). |
-| **Base de datos** | Room v6 (migraciones automáticas v1→…→v6, probadas). El XP se calcula desde `progress_events` (D-043); v5 añade las reglas de vida (D-049, D-050) y v6 el diario de oración (D-052). |
-| **APK** | `app/build/outputs/apk/debug/app-debug.apk` (versión 0.7.0). Verificado en el emulador `panoplia` (Android 16, API 36). No probado en un teléfono real. |
-| **Git** | Rama `master`. La Fase 1.5 está en `3c15ee4` ("trabajos en fase 2"). El bloque 1 de la Fase 2 está en `09df0fe` ("pending things"). Los bloques 2 y 3 están **sin commit** (incluyen `schemas/.../5.json` y `6.json`). |
-| **Pantallas funcionales** | Primera vez (con reglas de vida), Hoy (con rango, XP del día y cierre del día), Reglas de vida, Cierre del día, Leer, Memorizar (biblioteca, editor, aprendizaje, repaso), Armadura, Ajustes (plan, meta, recordatorio, versión, respaldo), Orar, Diario de oración (peticiones, gratitud, historial), Modo Monje (circuito, app bloqueada, ajustes). |
+| **Pruebas** | 202 pasando (dominio 100, común 1, datos 32, features 51, notificaciones 8, arquitectura 10). |
+| **Base de datos** | Room v7 (migraciones automáticas v1→…→v7, probadas). El XP se calcula desde `progress_events` (D-043); v5 añade las reglas de vida (D-049, D-050), v6 el diario de oración (D-052) y v7 las semanas (D-054). |
+| **APK** | `app/build/outputs/apk/debug/app-debug.apk` (versión 0.8.0). Verificado en el emulador `panoplia` (Android 16, API 36). No probado en un teléfono real. |
+| **Git** | Rama `master`. La Fase 1.5 está en `3c15ee4` ("trabajos en fase 2"). El bloque 1 de la Fase 2 está en `09df0fe` ("pending things"). Los bloques 2, 3 y 4 están **sin commit** (incluyen `schemas/.../5.json`, `6.json` y `7.json`). |
+| **Pantallas funcionales** | Primera vez (con reglas de vida), Hoy (con rango, XP del día y cierre del día), Reglas de vida, Cierre del día, Leer, Memorizar (biblioteca, editor, aprendizaje, repaso), Armadura, Ajustes (plan, meta, recordatorio, versión, respaldo), Orar, Diario de oración (peticiones, gratitud, historial), Esta semana (servicio y reflexión), Modo Monje (circuito, app bloqueada, ajustes). |
 
 ## Entorno de desarrollo
 
@@ -34,7 +34,7 @@
 
 Para cerrar la Fase 1:
 
-1. [x] ~~Commit del cierre de la Fase 1~~ (`7cdb057`). [x] ~~Commit de la Fase 1.5~~ (`3c15ee4`, incluye `4.json`). [x] ~~Commit del bloque 1 de la Fase 2~~ (`09df0fe`). [ ] Commit de los bloques 2 y 3.
+1. [x] ~~Commit del cierre de la Fase 1~~ (`7cdb057`). [x] ~~Commit de la Fase 1.5~~ (`3c15ee4`, incluye `4.json`). [x] ~~Commit del bloque 1 de la Fase 2~~ (`09df0fe`). [ ] Commit de los bloques 2, 3 y 4.
 2. [x] ~~Probar en emulador~~ (hecho: primera vez, editor, 5 pasos de aprendizaje, Hoy, lectura con temporizador, repaso al día siguiente, exportar e importar respaldo).
    [ ] Probar en el teléfono real (`adb install -r app\build\outputs\apk\debug\app-debug.apk`), sobre todo el selector de archivos del respaldo, el teclado y que el recordatorio llegue con el ahorro de batería del fabricante.
 3. [x] ~~Recordatorio diario~~ (hecho, D-033 y D-034).
@@ -48,8 +48,10 @@ Después (según el roadmap del spec):
    - [x] ~~**Bloque 1:** XP calculado desde `progress_events` con `XpRules`, niveles (`100 × n`), siete piezas, rango E-S, pantalla Armadura (quinta pestaña) y tarjeta de rango en Hoy~~ (D-043 a D-046).
    - [x] ~~**Bloque 2:** reglas de vida (Room v5, respaldo, Ajustes, primera vez), cierre del día con check-in → Coraza, bonus de las tres misiones y XP del Modo Monje a tiempo~~ (D-047 a D-050). Queda para la Fase 2.5: "día sin abrir apps bloqueadas → Coraza" (necesita `BlockAttempt`).
    - [x] ~~**Bloque 3, oración completa:** diario con peticiones (respondida → Escudo), gratitud (→ Escudo) e historial de sesiones~~ (D-051 a D-053).
-   - [ ] **Bloque 4:** acción semanal de servicio (Calzado de la paz; `weekly_goals.service_action_done` ya existe) y reflexión semanal (Yelmo). Puede unirse a la revisión del domingo de la Fase 3.
+   - [x] ~~**Bloque 4:** acción de servicio semanal (Calzado) y reflexión semanal (Yelmo) en la pantalla «Esta semana» de `:feature:progress`~~ (D-054 a D-056).
    - [ ] Ajustar el balance de `XpRules` con el uso real (anotar aquí qué se siente injusto).
+7. [ ] **Fase 2.5, Modo Monje web:** bloqueo de sitios, sesiones de enfoque, registro de intentos (`BlockAttempt`) y, con eso, "día sin abrir apps bloqueadas → Coraza" (sección 8.5).
+8. [ ] **Fase 3, pulido:** calendario de constancia, retención, revisión del domingo completa (ampliar «Esta semana» en `:feature:progress`: pieza más fuerte y más débil, elegir versículos), recordatorio del check-in nocturno, icono y splash propios, tema visual del mock-up (`ref_assets/ui_mock-up.jpeg`).
 
 ## Pendientes y deuda conocida
 
@@ -72,6 +74,15 @@ Después (según el roadmap del spec):
 - Sin icono propio de la app ni tema de ventana (se usa `Theme.Material.NoActionBar`).
 
 ## Registro de trabajo
+
+### 2026-12-22: Fase 2, bloque 4 (servicio y reflexión semanal)
+
+- **Dominio:** `ProgressEvent.ServiceActionDone` y `WeeklyReflectionWritten`; 40 XP al Calzado y 40 al Yelmo, una vez por semana (D-055). 2 pruebas.
+- **Datos:** Room v7 con `weekly_entries` (D-054); `WeeklyEntryRepository` / `RoomWeeklyEntryRepository`; respaldo ampliado; `FakeWeeklyEntryRepository`. 3 pruebas (incluida la migración 6 → 7).
+- **`:feature:progress`** (deja de estar vacío): pantalla «Esta semana» con la meta de versículos, la acción de servicio (tipo y nota) y la reflexión con una pregunta que rota cada semana (D-056). 2 pruebas.
+- **Hoy:** sección «Esta semana» con el estado de servicio y reflexión. Textos de la Armadura actualizados.
+- **Verificado en el emulador:** actualización 0.7.0 → 0.8.0 con datos; servicio «Compartir un versículo» con nota; reflexión guardada; Hoy muestra ambos hechos y +195 XP (antes 115). Sin cierres. 202 pruebas en verde, sin warnings.
+- **Con esto, la Fase 2 tiene el desarrollo completo.** Falta su criterio de salida: usarla 2 semanas y ajustar `XpRules` si algo se siente injusto.
 
 ### 2026-12-22: Fase 2, bloque 3 (oración completa)
 

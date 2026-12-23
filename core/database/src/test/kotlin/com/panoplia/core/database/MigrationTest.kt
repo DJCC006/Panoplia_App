@@ -130,4 +130,23 @@ class MigrationTest {
             }
         }
     }
+
+    @Test
+    fun migrate6To7_conservaPeticionesYCreaSemanas() {
+        helper.createDatabase(dbName, 6).apply {
+            execSQL("INSERT INTO prayer_requests (id, text, created_on, archived) VALUES (1, 'Familia', 20000, 0)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 7, true, *PanopliaMigrations.ALL)
+
+        db.query("SELECT text FROM prayer_requests").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("Familia", c.getString(0))
+        }
+        db.query("SELECT COUNT(*) FROM weekly_entries").use { c ->
+            c.moveToFirst()
+            assertEquals(0, c.getInt(0))
+        }
+    }
 }

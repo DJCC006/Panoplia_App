@@ -1,12 +1,13 @@
 package com.panoplia.domain.progression
 
+import com.panoplia.core.common.weekStart
 import com.panoplia.core.model.ArmorPieceId
 import com.panoplia.core.model.Grade
 import com.panoplia.core.model.event.ProgressEvent
 import java.time.LocalDate
 
 /** De dónde sale un premio de XP. Los textos visibles viven en recursos de strings. */
-enum class XpSource { READING, READING_NOTE, STREAK_MILESTONE, REVIEW, VERSE_LEARNED, VERSE_MASTERED, PRAYER, LIFE_RULES, DAILY_MISSIONS, MONK_MODE, PRAYER_ANSWERED, GRATITUDE }
+enum class XpSource { READING, READING_NOTE, STREAK_MILESTONE, REVIEW, VERSE_LEARNED, VERSE_MASTERED, PRAYER, LIFE_RULES, DAILY_MISSIONS, MONK_MODE, PRAYER_ANSWERED, GRATITUDE, SERVICE_ACTION, WEEKLY_REFLECTION }
 
 /** Una cantidad de XP para una pieza, en un día y por un motivo. */
 data class XpAward(
@@ -26,6 +27,8 @@ class XpCalculator(private val rules: XpRules = XpRules()) {
     fun awards(events: List<ProgressEvent>): List<XpAward> {
         val awards = mutableListOf<XpAward>()
         val answeredRequests = mutableSetOf<Long>()
+        val serviceWeeks = mutableSetOf<LocalDate>()
+        val reflectionWeeks = mutableSetOf<LocalDate>()
         events.groupBy { it.date }.toSortedMap().forEach { (date, dayEvents) ->
             awards += readingAwards(date, dayEvents.filterIsInstance<ProgressEvent.ReadingCompleted>())
             awards += prayerAwards(date, dayEvents.filterIsInstance<ProgressEvent.PrayerLogged>())
@@ -37,6 +40,13 @@ class XpCalculator(private val rules: XpRules = XpRules()) {
                 if (answeredRequests.add(event.requestId)) {
                     awards += XpAward(date, ArmorPieceId.SHIELD_OF_FAITH, rules.prayerAnsweredXp, XpSource.PRAYER_ANSWERED)
                 }
+            }
+            // Servicio y reflexión: la primera de cada semana (lunes a domingo).
+            if (dayEvents.any { it is ProgressEvent.ServiceActionDone } && serviceWeeks.add(date.weekStart())) {
+                awards += XpAward(date, ArmorPieceId.GOSPEL_OF_PEACE, rules.serviceActionXp, XpSource.SERVICE_ACTION)
+            }
+            if (dayEvents.any { it is ProgressEvent.WeeklyReflectionWritten } && reflectionWeeks.add(date.weekStart())) {
+                awards += XpAward(date, ArmorPieceId.HELMET_OF_SALVATION, rules.weeklyReflectionXp, XpSource.WEEKLY_REFLECTION)
             }
             dayEvents.forEach { event -> awards += memorizationAwards(event) }
         }
@@ -96,7 +106,8 @@ class XpCalculator(private val rules: XpRules = XpRules()) {
         }
         is ProgressEvent.ReadingCompleted, is ProgressEvent.PrayerLogged,
         is ProgressEvent.LifeRulesCheckedIn, is ProgressEvent.DailyMissionsCompleted,
-        is ProgressEvent.PrayerAnswered, is ProgressEvent.GratitudeLogged -> emptyList()
+        is ProgressEvent.PrayerAnswered, is ProgressEvent.GratitudeLogged,
+        is ProgressEvent.ServiceActionDone, is ProgressEvent.WeeklyReflectionWritten -> emptyList()
     }
 
     /** Bonus cada vez que una racha de días seguidos con lectura llega a un múltiplo de [XpRules.streakMilestoneDays]. */

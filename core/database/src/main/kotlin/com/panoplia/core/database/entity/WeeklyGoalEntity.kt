@@ -13,6 +13,6 @@ data class WeeklyGoalEntity(
     /** Lunes de la semana (epochDay). */
     @PrimaryKey @ColumnInfo(name = "week_start") val weekStartEpochDay: Long,
     val target: Int,
-    /** Acción de servicio de la semana (Calzado de la paz, Fase 2). */
+    /** Sin uso: la acción de servicio vive en weekly_entries (D-054). Se conserva para no migrar a mano. */
     @ColumnInfo(name = "service_action_done") val serviceActionDone: Boolean = false,
 )

@@ -14,6 +14,7 @@ import com.panoplia.core.database.entity.ReviewLogEntity
 import com.panoplia.core.database.entity.RuleCheckEntity
 import com.panoplia.core.database.entity.SettingsEntity
 import com.panoplia.core.database.entity.VerseEntity
+import com.panoplia.core.database.entity.WeeklyEntryEntity
 import com.panoplia.core.database.entity.WeeklyGoalEntity
 import kotlinx.serialization.Serializable
 
@@ -42,6 +43,7 @@ internal data class BackupFile(
     val ruleChecks: List<RuleCheckDto> = emptyList(),
     val prayerRequests: List<PrayerRequestDto> = emptyList(),
     val gratitudeEntries: List<GratitudeEntryDto> = emptyList(),
+    val weeklyEntries: List<WeeklyEntryDto> = emptyList(),
 ) {
     companion object {
         const val FORMAT_ID = "panoplia-backup"
@@ -123,6 +125,12 @@ internal data class PrayerRequestDto(
 @Serializable
 internal data class GratitudeEntryDto(val id: Long, val epochDay: Long, val text: String)
 
+@Serializable
+internal data class WeeklyEntryDto(
+    val weekStartEpochDay: Long, val serviceKind: String? = null, val serviceNote: String? = null,
+    val serviceDoneOnEpochDay: Long? = null, val reflection: String? = null, val reflectionOnEpochDay: Long? = null,
+)
+
 internal fun VerseEntity.toDto() = VerseDto(id, reference, text, version, category, armorPieceId, createdAtEpochMillis)
 internal fun VerseDto.toEntity() = VerseEntity(id, reference, text, version, category, armorPieceId, createdAt)
 
@@ -179,3 +187,6 @@ internal fun PrayerRequestDto.toEntity() = PrayerRequestEntity(id, text, created
 
 internal fun GratitudeEntryEntity.toDto() = GratitudeEntryDto(id, epochDay, text)
 internal fun GratitudeEntryDto.toEntity() = GratitudeEntryEntity(id, epochDay, text)
+
+internal fun WeeklyEntryEntity.toDto() = WeeklyEntryDto(weekStartEpochDay, serviceKind, serviceNote, serviceDoneOn, reflection, reflectionOn)
+internal fun WeeklyEntryDto.toEntity() = WeeklyEntryEntity(weekStartEpochDay, serviceKind, serviceNote, serviceDoneOnEpochDay, reflection, reflectionOnEpochDay)

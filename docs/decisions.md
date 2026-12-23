@@ -123,3 +123,11 @@ Decisiones no cubiertas por `PANOPLIA_SPEC.md`. Regla: la opción más simple qu
 **D-052. Peticiones respondidas.** Marcar una petición como respondida pide confirmación (con una nota opcional de cómo se respondió) y no se puede deshacer: el XP sale de un registro que solo se agrega. `PrayerAnswered` lleva el id de la petición y da 20 XP al Escudo una sola vez por petición, aunque el evento se repita (columna nueva `progress_events.request_id`, Room v6). Quitar una petición la archiva sin XP.
 
 **D-053. Gratitud.** Cada entrada emite `GratitudeLogged`: 5 XP al Escudo, hasta 3 entradas por día. Se pueden borrar (para corregir errores), pero el XP ya ganado se queda; el tope diario evita abusar de eso.
+
+## Fase 2: armadura (bloque 4, servicio y reflexión semanal)
+
+**D-054. Tabla `weekly_entries` aparte.** En `weekly_goals` una fila significa "meta fijada para esa semana" (sin fila se usa la meta por defecto). Guardar ahí el servicio crearía filas con una meta inventada, así que la acción de servicio y la reflexión van en `weekly_entries` (Room v7). La columna `weekly_goals.service_action_done` queda sin uso; no se borra para no escribir una migración manual.
+
+**D-055. Una vez por semana, corregible.** La acción de servicio (servir, reconciliar o compartir un versículo, con nota opcional) da 40 XP al Calzado y la reflexión semanal 40 XP al Yelmo, una vez por semana de lunes a domingo. Ambas se pueden corregir: el ViewModel solo emite el evento la primera vez y `XpCalculator` además cuenta un evento por semana. La fecha de "hecha" es la primera.
+
+**D-056. "Esta semana" vive en `:feature:progress`.** Es el primer trozo de la revisión semanal de la Fase 3 (que añadirá retención, pieza más fuerte y más débil, y elegir versículos), así que no se creó un módulo aparte. Hoy tiene una sección «Esta semana» que lleva a ella. La pregunta de la reflexión rota entre cuatro según el número de semana del año.

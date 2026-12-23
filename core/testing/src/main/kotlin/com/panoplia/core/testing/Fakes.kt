@@ -3,6 +3,8 @@ package com.panoplia.core.testing
 import com.panoplia.core.model.AppSettings
 import com.panoplia.core.model.BlockRule
 import com.panoplia.core.model.Card
+import com.panoplia.core.model.ServiceKind
+import com.panoplia.core.model.WeeklyEntry
 import com.panoplia.core.model.GratitudeEntry
 import com.panoplia.core.model.PrayerRequest
 import com.panoplia.core.model.LifeRule
@@ -27,6 +29,7 @@ import com.panoplia.core.model.repository.ReadingRepository
 import com.panoplia.core.model.repository.ReviewLogRepository
 import com.panoplia.core.model.repository.SettingsRepository
 import com.panoplia.core.model.repository.VerseRepository
+import com.panoplia.core.model.repository.WeeklyEntryRepository
 import com.panoplia.core.model.repository.WeeklyGoalRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -225,5 +228,21 @@ class FakeLifeRuleRepository : LifeRuleRepository {
 
     override suspend fun saveChecks(date: java.time.LocalDate, checks: Map<Long, Boolean>) {
         this.checks.value += date to (this.checks.value[date].orEmpty() + checks)
+    }
+}
+
+class FakeWeeklyEntryRepository : WeeklyEntryRepository {
+    val entries = MutableStateFlow<Map<java.time.LocalDate, WeeklyEntry>>(emptyMap())
+
+    override fun observe(weekStart: java.time.LocalDate): Flow<WeeklyEntry> = entries.map { it[weekStart] ?: WeeklyEntry(weekStart) }
+
+    override suspend fun saveServiceAction(weekStart: java.time.LocalDate, kind: ServiceKind, note: String?, date: java.time.LocalDate) {
+        val current = entries.value[weekStart] ?: WeeklyEntry(weekStart)
+        entries.value += weekStart to current.copy(serviceKind = kind, serviceNote = note?.trim()?.ifEmpty { null }, serviceDoneOn = current.serviceDoneOn ?: date)
+    }
+
+    override suspend fun saveReflection(weekStart: java.time.LocalDate, text: String, date: java.time.LocalDate) {
+        val current = entries.value[weekStart] ?: WeeklyEntry(weekStart)
+        entries.value += weekStart to current.copy(reflection = text.trim().ifEmpty { null }, reflectionOn = date)
     }
 }

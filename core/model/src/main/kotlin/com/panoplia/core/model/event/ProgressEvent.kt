@@ -50,6 +50,16 @@ sealed interface ProgressEvent {
         override val date: LocalDate,
     ) : ProgressEvent
 
+    /** Acción de servicio de la semana (cuenta una vez por semana). */
+    data class ServiceActionDone(
+        override val date: LocalDate,
+    ) : ProgressEvent
+
+    /** Reflexión semanal escrita (cuenta una vez por semana). */
+    data class WeeklyReflectionWritten(
+        override val date: LocalDate,
+    ) : ProgressEvent
+
     /** Check-in nocturno de las reglas de vida. Si se repite el mismo día, cuenta el último. */
     data class LifeRulesCheckedIn(
         override val date: LocalDate,

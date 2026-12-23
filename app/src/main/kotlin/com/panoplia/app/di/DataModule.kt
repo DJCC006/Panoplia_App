@@ -21,6 +21,7 @@ import com.panoplia.core.database.repository.RoomReadingRepository
 import com.panoplia.core.database.repository.RoomReviewLogRepository
 import com.panoplia.core.database.repository.RoomSettingsRepository
 import com.panoplia.core.database.repository.RoomVerseRepository
+import com.panoplia.core.database.repository.RoomWeeklyEntryRepository
 import com.panoplia.core.database.repository.RoomWeeklyGoalRepository
 import com.panoplia.core.model.event.ProgressEventSink
 import com.panoplia.core.model.repository.BackupRepository
@@ -33,6 +34,7 @@ import com.panoplia.core.model.repository.ReadingRepository
 import com.panoplia.core.model.repository.ReviewLogRepository
 import com.panoplia.core.model.repository.SettingsRepository
 import com.panoplia.core.model.repository.VerseRepository
+import com.panoplia.core.model.repository.WeeklyEntryRepository
 import com.panoplia.core.model.repository.WeeklyGoalRepository
 import dagger.Binds
 import dagger.Module
@@ -105,6 +107,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindPrayerJournalRepository(impl: RoomPrayerJournalRepository): PrayerJournalRepository
+
+    @Binds
+    abstract fun bindWeeklyEntryRepository(impl: RoomWeeklyEntryRepository): WeeklyEntryRepository
 
     @Binds
     abstract fun bindLifeRuleRepository(impl: RoomLifeRuleRepository): LifeRuleRepository

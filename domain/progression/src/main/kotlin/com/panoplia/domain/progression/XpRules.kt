@@ -37,6 +37,10 @@ data class XpRules(
     val gratitudeXp: Int = 5,
     /** …hasta este número de entradas por día. */
     val gratitudeMaxEntriesPerDay: Int = 3,
+    /** Acción de servicio de la semana, al Calzado del evangelio de la paz (una por semana). */
+    val serviceActionXp: Int = 40,
+    /** Reflexión semanal, al Yelmo de la salvación (una por semana). */
+    val weeklyReflectionXp: Int = 40,
 ) {
     init {
         require(streakMilestoneDays > 0) { "streakMilestoneDays debe ser positivo" }
@@ -44,7 +48,7 @@ data class XpRules(
             listOf(
                 readingXp, readingNoteBonusXp, streakMilestoneXp, correctReviewXp, verseLearnedXp, verseMasteredXp, prayerXpPerMinute,
                 prayerMaxXpPerDay, lifeRuleKeptXp, lifeRulesMaxXpPerDay, dailyMissionsBonusXpPerPiece, monkModeOnTimeXpPerPiece,
-                prayerAnsweredXp, gratitudeXp, gratitudeMaxEntriesPerDay,
+                prayerAnsweredXp, gratitudeXp, gratitudeMaxEntriesPerDay, serviceActionXp, weeklyReflectionXp,
             )
                 .all { it >= 0 },
         ) { "Los valores de XP no pueden ser negativos" }

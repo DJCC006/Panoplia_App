@@ -17,6 +17,7 @@ import com.panoplia.core.database.entity.ReviewLogEntity
 import com.panoplia.core.database.entity.RuleCheckEntity
 import com.panoplia.core.database.entity.SettingsEntity
 import com.panoplia.core.database.entity.VerseEntity
+import com.panoplia.core.database.entity.WeeklyEntryEntity
 import com.panoplia.core.database.entity.WeeklyGoalEntity
 
 /** Lectura y escritura masiva de todas las tablas para el respaldo JSON. */
@@ -37,6 +38,7 @@ interface BackupDao {
     @Query("SELECT * FROM rule_checks ORDER BY date, rule_id") suspend fun ruleChecks(): List<RuleCheckEntity>
     @Query("SELECT * FROM prayer_requests ORDER BY id") suspend fun prayerRequests(): List<PrayerRequestEntity>
     @Query("SELECT * FROM gratitude_entries ORDER BY id") suspend fun gratitudeEntries(): List<GratitudeEntryEntity>
+    @Query("SELECT * FROM weekly_entries ORDER BY week_start") suspend fun weeklyEntries(): List<WeeklyEntryEntity>
 
     @Insert suspend fun insertVerses(items: List<VerseEntity>)
     @Insert suspend fun insertCards(items: List<CardEntity>)
@@ -53,6 +55,7 @@ interface BackupDao {
     @Insert suspend fun insertRuleChecks(items: List<RuleCheckEntity>)
     @Insert suspend fun insertPrayerRequests(items: List<PrayerRequestEntity>)
     @Insert suspend fun insertGratitudeEntries(items: List<GratitudeEntryEntity>)
+    @Insert suspend fun insertWeeklyEntries(items: List<WeeklyEntryEntity>)
 
     @Query("DELETE FROM review_logs") suspend fun clearReviewLogs()
     @Query("DELETE FROM cards") suspend fun clearCards()
@@ -69,4 +72,5 @@ interface BackupDao {
     @Query("DELETE FROM life_rules") suspend fun clearLifeRules()
     @Query("DELETE FROM prayer_requests") suspend fun clearPrayerRequests()
     @Query("DELETE FROM gratitude_entries") suspend fun clearGratitudeEntries()
+    @Query("DELETE FROM weekly_entries") suspend fun clearWeeklyEntries()
 }

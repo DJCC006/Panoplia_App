@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "com.panoplia.feature.progress"
 }
+
+dependencies {
+    implementation(projects.domain.srs)
+}

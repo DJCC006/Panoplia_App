@@ -208,3 +208,28 @@ class XpBlock3Test {
         assertEquals(30, shield(List(5) { ProgressEvent.GratitudeLogged(day) } + List(4) { ProgressEvent.GratitudeLogged(day.plusDays(1)) }))
     }
 }
+
+class XpBlock4Test {
+    // 2026-01-12 es lunes.
+    private val monday = LocalDate.of(2026, 1, 12)
+    private val calculator = XpCalculator()
+    private fun xp(events: List<ProgressEvent>, piece: ArmorPieceId) = calculator.awards(events).filter { it.piece == piece }.sumOf { it.amount }
+
+    @Test
+    fun `la accion de servicio da 40 XP al calzado una vez por semana`() {
+        val sameWeek = listOf(ProgressEvent.ServiceActionDone(monday), ProgressEvent.ServiceActionDone(monday.plusDays(6)))
+        assertEquals(40, xp(sameWeek, ArmorPieceId.GOSPEL_OF_PEACE))
+        val twoWeeks = listOf(ProgressEvent.ServiceActionDone(monday.plusDays(6)), ProgressEvent.ServiceActionDone(monday.plusDays(7)))
+        assertEquals(80, xp(twoWeeks, ArmorPieceId.GOSPEL_OF_PEACE))
+    }
+
+    @Test
+    fun `la reflexion semanal da 40 XP al yelmo una vez por semana`() {
+        val events = listOf(
+            ProgressEvent.WeeklyReflectionWritten(monday.plusDays(2)),
+            ProgressEvent.WeeklyReflectionWritten(monday.plusDays(3)),
+            ProgressEvent.WeeklyReflectionWritten(monday.plusDays(8)),
+        )
+        assertEquals(80, xp(events, ArmorPieceId.HELMET_OF_SALVATION))
+    }
+}

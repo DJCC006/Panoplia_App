@@ -1,9 +1,11 @@
 package com.panoplia.feature.today
 
 import com.panoplia.core.common.TimeProvider
+import com.panoplia.core.common.weekStart
 import com.panoplia.core.model.repository.LifeRuleRepository
 import com.panoplia.core.model.repository.PrayerRepository
 import com.panoplia.core.model.repository.ReadingRepository
+import com.panoplia.core.model.repository.WeeklyEntryRepository
 import com.panoplia.domain.progression.ObserveArmorStatus
 import com.panoplia.domain.progression.StreakCalculator
 import com.panoplia.domain.srs.ObserveWeeklyGoalStatus
@@ -18,6 +20,7 @@ class ObserveTodayUseCase @Inject constructor(
     private val readingRepository: ReadingRepository,
     private val prayerRepository: PrayerRepository,
     private val lifeRuleRepository: LifeRuleRepository,
+    private val weeklyEntryRepository: WeeklyEntryRepository,
     private val observeWeeklyGoalStatus: ObserveWeeklyGoalStatus,
     private val streakCalculator: StreakCalculator,
     private val observeArmorStatus: ObserveArmorStatus,
@@ -30,13 +33,14 @@ class ObserveTodayUseCase @Inject constructor(
             val ids = rules.map { it.id }.toSet()
             ClosingStatus(total = rules.size, checkedIn = checks.keys.any { it in ids }, kept = checks.count { it.key in ids && it.value })
         }
+        val weekly = combine(observeWeeklyGoalStatus(), weeklyEntryRepository.observe(today.weekStart())) { goal, entry -> goal to entry }
         combine(
             reading,
-            observeWeeklyGoalStatus(),
+            weekly,
             prayerRepository.observeLogs(today),
             observeArmorStatus(),
             closing,
-        ) { (log, readingDates), weekly, prayers, armor, closingStatus ->
+        ) { (log, readingDates), (weekly, weekEntry), prayers, armor, closingStatus ->
             val streak = streakCalculator.calculate(readingDates, today)
             TodaySummary(
                 date = today,
@@ -53,6 +57,8 @@ class ObserveTodayUseCase @Inject constructor(
                 averageLevel = armor.averageLevel,
                 todayXp = armor.todayXp,
                 closing = closingStatus,
+                serviceDone = weekEntry.serviceDone,
+                reflectionDone = weekEntry.reflectionDone,
             )
         }
     }

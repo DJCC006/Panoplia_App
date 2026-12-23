@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="week_title">Esta semana</string>
+    <string name="week_range">Del %1$s al %2$s</string>
+    <string name="week_goal">Versículos nuevos: %1$d de %2$d</string>
+
+    <string name="week_service_title">Acción de servicio</string>
+    <string name="week_service_body">Calzado del evangelio de la paz (Efesios 6:15). Una acción por semana: servir a alguien, reconciliarte o compartir un versículo.</string>
+    <string name="week_service_serve">Servir</string>
+    <string name="week_service_reconcile">Reconciliar</string>
+    <string name="week_service_share">Compartir un versículo</string>
+    <string name="week_service_note">¿Qué hiciste? (opcional)</string>
+    <string name="week_service_save">Marcar como hecha</string>
+    <string name="week_service_update">Guardar cambios</string>
+    <string name="week_service_done">Hecha el %1$s.</string>
+
+    <string name="week_reflection_title">Reflexión semanal</string>
+    <string name="week_reflection_label">Tu reflexión</string>
+    <string name="week_reflection_save">Guardar reflexión</string>
+    <string name="week_reflection_update">Guardar cambios</string>
+    <string name="week_reflection_done">Reflexión guardada. Yelmo de la salvación (Efesios 6:17).</string>
+    <string name="week_prompt_1">¿Qué te enseñó Dios esta semana sobre quién eres en Cristo?</string>
+    <string name="week_prompt_2">¿Qué pensamiento tuviste que llevar cautivo esta semana y qué verdad lo reemplazó?</string>
+    <string name="week_prompt_3">¿Dónde viste la esperanza de la salvación en tu semana?</string>
+    <string name="week_prompt_4">¿Qué versículo te sostuvo esta semana y por qué?</string>
+
+    <string name="week_footer">Cada semana, la acción de servicio y la reflexión suman XP una vez. Puedes corregirlas cuando quieras.</string>
+    <string name="week_action_back">Atrás</string>
+</resources>
