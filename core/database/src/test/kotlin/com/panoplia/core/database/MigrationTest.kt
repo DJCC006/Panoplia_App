@@ -86,4 +86,27 @@ class MigrationTest {
             }
         }
     }
+
+    @Test
+    fun migrate4To5_conservaEventosYCreaReglasDeVida() {
+        helper.createDatabase(dbName, 4).apply {
+            execSQL("INSERT INTO progress_events (id, date, type, minutes, created_at) VALUES (1, 20000, 'prayer_logged', 10, 0)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 5, true, *PanopliaMigrations.ALL)
+
+        db.query("SELECT minutes, kept_count, on_time FROM progress_events").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(10, c.getInt(0))
+            assertTrue(c.isNull(1))
+            assertTrue(c.isNull(2))
+        }
+        for (table in listOf("life_rules", "rule_checks")) {
+            db.query("SELECT COUNT(*) FROM $table").use { c ->
+                c.moveToFirst()
+                assertEquals(table, 0, c.getInt(0))
+            }
+        }
+    }
 }

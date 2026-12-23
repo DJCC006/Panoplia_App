@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +35,7 @@ fun OnboardingRoute(onFinished: () -> Unit, viewModel: OnboardingViewModel = hil
         onSelectPlanType = viewModel::selectPlanType,
         onSelectBook = viewModel::selectBook,
         onGoalChange = viewModel::setWeeklyGoal,
+        onRuleChange = viewModel::setRule,
         onNext = viewModel::next,
         onBack = viewModel::back,
         onFinish = viewModel::finish,
@@ -46,6 +48,7 @@ internal fun OnboardingScreen(
     onSelectPlanType: (ReadingPlanType) -> Unit,
     onSelectBook: (Int) -> Unit,
     onGoalChange: (Int) -> Unit,
+    onRuleChange: (Int, String) -> Unit,
     onNext: () -> Unit,
     onBack: () -> Unit,
     onFinish: () -> Unit,
@@ -70,6 +73,19 @@ internal fun OnboardingScreen(
             OnboardingStep.GOAL -> {
                 ScreenHeader(title = stringResource(R.string.onboarding_goal_title), subtitle = stringResource(R.string.onboarding_goal_body))
                 InfoCard { GoalStepper(goal = state.weeklyGoal, onChange = onGoalChange) }
+            }
+            OnboardingStep.RULES -> {
+                ScreenHeader(title = stringResource(R.string.onboarding_rules_title), subtitle = stringResource(R.string.onboarding_rules_body))
+                state.rules.forEachIndexed { index, text ->
+                    OutlinedTextField(
+                        value = text,
+                        onValueChange = { onRuleChange(index, it) },
+                        label = { Text(stringResource(R.string.onboarding_rule_label, index + 1)) },
+                        placeholder = { Text(stringResource(ruleExamples[index % ruleExamples.size])) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 Text(stringResource(R.string.onboarding_goal_next), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -77,7 +93,7 @@ internal fun OnboardingScreen(
             if (state.step != OnboardingStep.WELCOME) {
                 OutlinedButton(onClick = onBack, modifier = Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.settings_action_back)) }
             }
-            if (state.step == OnboardingStep.GOAL) {
+            if (state.step == OnboardingStep.RULES) {
                 Button(onClick = onFinish, enabled = !state.saving, modifier = Modifier.weight(1f).height(52.dp)) {
                     Text(stringResource(R.string.onboarding_add_first_verse))
                 }
@@ -89,3 +105,5 @@ internal fun OnboardingScreen(
         }
     }
 }
+
+private val ruleExamples = listOf(R.string.onboarding_rule_example_1, R.string.onboarding_rule_example_2, R.string.onboarding_rule_example_3)

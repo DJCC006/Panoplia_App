@@ -14,6 +14,7 @@ import com.panoplia.core.testing.FakeVerseRepository
 import com.panoplia.core.testing.FakeWeeklyGoalRepository
 import com.panoplia.core.testing.FixedTimeProvider
 import com.panoplia.core.testing.MainDispatcherRule
+import com.panoplia.core.testing.FakeLifeRuleRepository
 import com.panoplia.core.testing.FakeProgressEventRepository
 import com.panoplia.domain.progression.LevelCurve
 import com.panoplia.domain.progression.ObserveArmorStatus
@@ -43,9 +44,10 @@ class TodayViewModelTest {
     private val weekly = ObserveWeeklyGoalStatus(verses, FakeWeeklyGoalRepository(), FakeSettingsRepository(), NewVersePolicy(), time)
 
     private val events = FakeProgressEventRepository()
+    private val lifeRules = FakeLifeRuleRepository()
     private val armor = ObserveArmorStatus(events, XpCalculator(), LevelCurve(), time)
 
-    private fun viewModel() = TodayViewModel(ObserveTodayUseCase(reading, prayers, weekly, StreakCalculator(), armor, time))
+    private fun viewModel() = TodayViewModel(ObserveTodayUseCase(reading, prayers, lifeRules, weekly, StreakCalculator(), armor, time))
 
     private suspend fun addDueVerse() {
         val id = verses.addVerse(Verse(reference = "Juan 3:16", text = "Porque de tal manera", version = "RVR1960", category = VerseCategory.PROMISE))
@@ -121,6 +123,17 @@ class TodayViewModelTest {
         while (true) {
             val item = awaitItem()
             if (item is TodayUiState.Ready && predicate(item)) return item
+        }
+    }
+
+    @Test
+    fun `el cierre del dia refleja las reglas y el check-in`() = runTest {
+        val a = lifeRules.saveRule(com.panoplia.core.model.LifeRule(text = "A"))
+        lifeRules.saveRule(com.panoplia.core.model.LifeRule(text = "B"))
+        viewModel().uiState.test {
+            assertEquals(ClosingStatus(total = 2), awaitReadyState().summary.closing)
+            lifeRules.saveChecks(today, mapOf(a to true))
+            assertEquals(ClosingStatus(total = 2, checkedIn = true, kept = 1), (expectMostRecentItem() as TodayUiState.Ready).summary.closing)
         }
     }
 }

@@ -50,12 +50,21 @@
 
     <string name="onboarding_welcome_title">Panoplia</string>
     <string name="onboarding_welcome_verse">«Vestíos de toda la armadura de Dios.» Efesios 6:11</string>
-    <string name="onboarding_welcome_body">Cada día: leer, repasar tus versículos y orar. Unos 15 minutos. Vamos a prepararlo en tres pasos.</string>
+    <string name="onboarding_welcome_body">Cada día: leer, repasar tus versículos y orar. Unos 15 minutos. Vamos a prepararlo en cuatro pasos.</string>
     <string name="onboarding_start">Empezar</string>
     <string name="onboarding_plan_title">Plan de lectura</string>
     <string name="onboarding_plan_body">El plan solo sugiere el pasaje del día. Puedes cambiarlo cuando quieras.</string>
     <string name="onboarding_goal_title">Meta semanal</string>
     <string name="onboarding_goal_body">¿Cuántos versículos nuevos quieres aprender por semana? Empezar con 2 es lo recomendado.</string>
     <string name="onboarding_goal_next">Ahora añadirás tu primer versículo y harás su sesión de aprendizaje.</string>
+    <string name="onboarding_rules_title">Reglas de vida</string>
+    <string name="onboarding_rules_body">Escribe dos o tres compromisos concretos. Cada noche marcarás cuáles cumpliste (Coraza de la justicia). Puedes dejarlo para después.</string>
+    <string name="onboarding_rule_label">Regla %1$d</string>
+    <string name="onboarding_rule_example_1">No usar el teléfono en la cama</string>
+    <string name="onboarding_rule_example_2">Hablar con verdad</string>
+    <string name="onboarding_rule_example_3">Acostarme antes de las 11</string>
+    <string name="settings_liferules">Reglas de vida</string>
+    <string name="settings_liferules_description">Tus 2-3 compromisos diarios. Los revisas cada noche en el cierre del día.</string>
+    <string name="settings_liferules_open">Editar reglas</string>
     <string name="onboarding_add_first_verse">Añadir mi primer versículo</string>
 </resources>

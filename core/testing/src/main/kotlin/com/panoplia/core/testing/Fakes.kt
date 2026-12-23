@@ -3,6 +3,7 @@ package com.panoplia.core.testing
 import com.panoplia.core.model.AppSettings
 import com.panoplia.core.model.BlockRule
 import com.panoplia.core.model.Card
+import com.panoplia.core.model.LifeRule
 import com.panoplia.core.model.MonkModeConfig
 import com.panoplia.core.model.PrayerLog
 import com.panoplia.core.model.ReadingLog
@@ -15,6 +16,7 @@ import com.panoplia.core.model.extension.BlockerController
 import com.panoplia.core.model.extension.CircuitStep
 import com.panoplia.core.model.extension.InstalledApp
 import com.panoplia.core.model.repository.BackupRepository
+import com.panoplia.core.model.repository.LifeRuleRepository
 import com.panoplia.core.model.repository.MonkModeRepository
 import com.panoplia.core.model.repository.PrayerRepository
 import com.panoplia.core.model.repository.ProgressEventRepository
@@ -158,4 +160,32 @@ class FakeCircuitStep(override val id: String, done: Boolean = false, override v
 class FakeBlockerController(var enabled: Boolean = true, private val apps: List<InstalledApp> = emptyList()) : BlockerController {
     override fun isServiceEnabled(): Boolean = enabled
     override suspend fun installedApps(): List<InstalledApp> = apps
+}
+
+class FakeLifeRuleRepository : LifeRuleRepository {
+    val rules = MutableStateFlow<List<LifeRule>>(emptyList())
+    val checks = MutableStateFlow<Map<java.time.LocalDate, Map<Long, Boolean>>>(emptyMap())
+    private var nextId = 1L
+
+    override fun observeActiveRules(): Flow<List<LifeRule>> = rules.map { list -> list.filter { it.active }.sortedBy { it.position } }
+
+    override suspend fun saveRule(rule: LifeRule): Long {
+        if (rule.id == 0L) {
+            val id = nextId++
+            rules.value += rule.copy(id = id, text = rule.text.trim(), position = rules.value.size)
+            return id
+        }
+        rules.value = rules.value.map { if (it.id == rule.id) rule.copy(text = rule.text.trim(), position = it.position) else it }
+        return rule.id
+    }
+
+    override suspend fun deactivateRule(id: Long) {
+        rules.value = rules.value.map { if (it.id == id) it.copy(active = false) else it }
+    }
+
+    override fun observeChecks(date: java.time.LocalDate): Flow<Map<Long, Boolean>> = checks.map { it[date].orEmpty() }
+
+    override suspend fun saveChecks(date: java.time.LocalDate, checks: Map<Long, Boolean>) {
+        this.checks.value += date to (this.checks.value[date].orEmpty() + checks)
+    }
 }

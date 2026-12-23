@@ -6,11 +6,13 @@ import androidx.room.Query
 import com.panoplia.core.database.entity.BlockRuleEntity
 import com.panoplia.core.database.entity.CardEntity
 import com.panoplia.core.database.entity.EmergencyExitEntity
+import com.panoplia.core.database.entity.LifeRuleEntity
 import com.panoplia.core.database.entity.MonkModeEntity
 import com.panoplia.core.database.entity.PrayerLogEntity
 import com.panoplia.core.database.entity.ProgressEventEntity
 import com.panoplia.core.database.entity.ReadingLogEntity
 import com.panoplia.core.database.entity.ReviewLogEntity
+import com.panoplia.core.database.entity.RuleCheckEntity
 import com.panoplia.core.database.entity.SettingsEntity
 import com.panoplia.core.database.entity.VerseEntity
 import com.panoplia.core.database.entity.WeeklyGoalEntity
@@ -29,6 +31,8 @@ interface BackupDao {
     @Query("SELECT * FROM monk_mode") suspend fun monkMode(): List<MonkModeEntity>
     @Query("SELECT * FROM block_rules") suspend fun blockRules(): List<BlockRuleEntity>
     @Query("SELECT * FROM emergency_exits") suspend fun emergencyExits(): List<EmergencyExitEntity>
+    @Query("SELECT * FROM life_rules ORDER BY id") suspend fun lifeRules(): List<LifeRuleEntity>
+    @Query("SELECT * FROM rule_checks ORDER BY date, rule_id") suspend fun ruleChecks(): List<RuleCheckEntity>
 
     @Insert suspend fun insertVerses(items: List<VerseEntity>)
     @Insert suspend fun insertCards(items: List<CardEntity>)
@@ -41,6 +45,8 @@ interface BackupDao {
     @Insert suspend fun insertMonkMode(items: List<MonkModeEntity>)
     @Insert suspend fun insertBlockRules(items: List<BlockRuleEntity>)
     @Insert suspend fun insertEmergencyExits(items: List<EmergencyExitEntity>)
+    @Insert suspend fun insertLifeRules(items: List<LifeRuleEntity>)
+    @Insert suspend fun insertRuleChecks(items: List<RuleCheckEntity>)
 
     @Query("DELETE FROM review_logs") suspend fun clearReviewLogs()
     @Query("DELETE FROM cards") suspend fun clearCards()
@@ -53,4 +59,6 @@ interface BackupDao {
     @Query("DELETE FROM monk_mode") suspend fun clearMonkMode()
     @Query("DELETE FROM block_rules") suspend fun clearBlockRules()
     @Query("DELETE FROM emergency_exits") suspend fun clearEmergencyExits()
+    @Query("DELETE FROM rule_checks") suspend fun clearRuleChecks()
+    @Query("DELETE FROM life_rules") suspend fun clearLifeRules()
 }

@@ -7,7 +7,7 @@ App personal para Android que une lectura diaria, memorización de versículos y
 - **Fase 0** (estructura, dominio SM-2, Room, pantalla Hoy): completada.
 - **Fase 1** (MVP): lectura con plan y racha, biblioteca de versículos, sesión de aprendizaje, repaso SM-2, meta semanal, ajustes, recordatorio diario, respaldo JSON y flujo de primera vez. Desarrollo completo; falta el criterio de salida (2 semanas de uso diario).
 - **Fase 1.5** (Modo Monje base): bloqueo matutino hasta completar el circuito, apps bloqueadas por horario, válvulas de seguridad y registro básico de oración. Desarrollo completo; falta probarlo en un teléfono real.
-- **Fase 2** (armadura): en curso. Hecho: XP calculado desde los eventos de progreso, niveles, siete piezas, rango E-S y pantalla Armadura. Falta: reglas de vida, bonus de misiones, oración completa, acción de servicio.
+- **Fase 2** (armadura): en curso. Hecho: XP calculado desde los eventos de progreso, niveles, siete piezas, rango E-S, pantalla Armadura, reglas de vida con cierre del día, bonus de las tres misiones y XP del Modo Monje. Falta: oración completa y acción de servicio.
 
 El detalle está en [HANDOFF.md](HANDOFF.md).
 
@@ -45,6 +45,7 @@ El detalle está en [HANDOFF.md](HANDOFF.md).
 | `:feature:prayer` | Registro de oración con temporizador |
 | `:feature:monkmode` | Circuito, salida de emergencia y ajustes del bloqueo |
 | `:feature:armor` | Rango, siete piezas e historial de XP |
+| `:feature:liferules` | Reglas de vida y cierre del día |
 | `:feature:*` (resto) | Vacíos hasta su fase |
 | `:platform:notifications` | Recordatorio diario: alarma y notificación |
 | `:platform:blocker` | Servicio de accesibilidad que bloquea apps |

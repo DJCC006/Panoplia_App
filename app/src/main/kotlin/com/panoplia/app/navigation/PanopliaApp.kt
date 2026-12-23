@@ -39,6 +39,9 @@ import androidx.navigation.compose.rememberNavController
 import com.panoplia.app.R
 import com.panoplia.feature.armor.ARMOR_ROUTE
 import com.panoplia.feature.armor.armorScreen
+import com.panoplia.feature.liferules.lifeRulesGraph
+import com.panoplia.feature.liferules.navigateToCheckIn
+import com.panoplia.feature.liferules.navigateToLifeRules
 import com.panoplia.feature.memorization.MemorizationDestinations
 import com.panoplia.feature.memorization.memorizationGraph
 import com.panoplia.feature.memorization.navigateToReview
@@ -152,13 +155,16 @@ fun PanopliaApp(showOnboarding: Boolean, locked: Boolean, blockedApp: BlockedApp
                         onOpenPrayer = { navController.navigate(PRAYER_ROUTE) { launchSingleTop = true } },
                         onLearnNew = { navController.navigateToTopLevel(MemorizationDestinations.LIBRARY) },
                         onOpenArmor = { navController.navigateToTopLevel(ARMOR_ROUTE) },
+                        onOpenCheckIn = { navController.navigateToCheckIn() },
                     )
+                    lifeRulesGraph(navController)
                     armorScreen()
                     readingScreen()
                     memorizationGraph(navController)
                     settingsScreen(
                         onShowMessage = { message -> scope.launch { snackbarHostState.showSnackbar(message) } },
                         onOpenMonkMode = { navController.navigateToMonkModeSettings() },
+                        onOpenLifeRules = { navController.navigateToLifeRules() },
                     )
                     prayerScreen(onBack = { navController.popBackStack() })
                     monkModeGraph(

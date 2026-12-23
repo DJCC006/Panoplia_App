@@ -3,6 +3,7 @@ package com.panoplia.feature.settings
 import com.panoplia.core.model.ReadingPlanConfig
 import com.panoplia.core.model.ReadingPlanType
 import com.panoplia.core.model.repository.InvalidBackupException
+import com.panoplia.core.testing.FakeLifeRuleRepository
 import com.panoplia.core.testing.FakeBackupRepository
 import com.panoplia.core.testing.FakeSettingsRepository
 import com.panoplia.core.testing.FakeWeeklyGoalRepository
@@ -124,13 +125,20 @@ class SettingsTest {
 
     @Test
     fun `el flujo de primera vez guarda plan y meta y se marca completado`() = runTest {
-        val vm = OnboardingViewModel(settings, goals, NewVersePolicy(), time)
+        val rules = FakeLifeRuleRepository()
+        val vm = OnboardingViewModel(settings, goals, rules, NewVersePolicy(), time)
         vm.next()
         assertEquals(OnboardingStep.PLAN, vm.state.value.step)
         vm.selectPlanType(ReadingPlanType.ONE_YEAR)
         vm.next()
         vm.setWeeklyGoal(3)
+        vm.next()
+        assertEquals(OnboardingStep.RULES, vm.state.value.step)
+        vm.setRule(0, " No mentir ")
+        vm.setRule(2, "Dormir temprano")
         vm.finish()
+
+        assertEquals(listOf("No mentir", "Dormir temprano"), rules.rules.value.map { it.text })
 
         assertTrue(vm.state.value.finished)
         val saved = settings.state.value

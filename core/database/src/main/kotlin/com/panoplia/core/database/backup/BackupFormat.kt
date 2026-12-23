@@ -3,11 +3,13 @@ package com.panoplia.core.database.backup
 import com.panoplia.core.database.entity.BlockRuleEntity
 import com.panoplia.core.database.entity.CardEntity
 import com.panoplia.core.database.entity.EmergencyExitEntity
+import com.panoplia.core.database.entity.LifeRuleEntity
 import com.panoplia.core.database.entity.MonkModeEntity
 import com.panoplia.core.database.entity.PrayerLogEntity
 import com.panoplia.core.database.entity.ProgressEventEntity
 import com.panoplia.core.database.entity.ReadingLogEntity
 import com.panoplia.core.database.entity.ReviewLogEntity
+import com.panoplia.core.database.entity.RuleCheckEntity
 import com.panoplia.core.database.entity.SettingsEntity
 import com.panoplia.core.database.entity.VerseEntity
 import com.panoplia.core.database.entity.WeeklyGoalEntity
@@ -34,6 +36,8 @@ internal data class BackupFile(
     val monkMode: MonkModeDto? = null,
     val blockRules: List<BlockRuleDto> = emptyList(),
     val emergencyExits: List<EmergencyExitDto> = emptyList(),
+    val lifeRules: List<LifeRuleDto> = emptyList(),
+    val ruleChecks: List<RuleCheckDto> = emptyList(),
 ) {
     companion object {
         const val FORMAT_ID = "panoplia-backup"
@@ -79,6 +83,7 @@ internal data class WeeklyGoalDto(val weekStartEpochDay: Long, val target: Int, 
 internal data class ProgressEventDto(
     val id: Long, val epochDay: Long, val type: String, val verseId: Long? = null, val minutes: Int? = null,
     val grade: String? = null, val hasNote: Boolean? = null, val armorPieceId: String? = null, val createdAt: Long,
+    val keptCount: Int? = null, val ruleCount: Int? = null, val onTime: Boolean? = null,
 )
 
 @Serializable
@@ -98,6 +103,12 @@ internal data class BlockRuleDto(
 
 @Serializable
 internal data class EmergencyExitDto(val epochDay: Long, val createdAt: Long)
+
+@Serializable
+internal data class LifeRuleDto(val id: Long, val text: String, val active: Boolean, val position: Int, val createdAt: Long)
+
+@Serializable
+internal data class RuleCheckDto(val epochDay: Long, val ruleId: Long, val kept: Boolean)
 
 internal fun VerseEntity.toDto() = VerseDto(id, reference, text, version, category, armorPieceId, createdAtEpochMillis)
 internal fun VerseDto.toEntity() = VerseEntity(id, reference, text, version, category, armorPieceId, createdAt)
@@ -124,8 +135,10 @@ internal fun SettingsDto.toEntity() = SettingsEntity(
 internal fun WeeklyGoalEntity.toDto() = WeeklyGoalDto(weekStartEpochDay, target, serviceActionDone)
 internal fun WeeklyGoalDto.toEntity() = WeeklyGoalEntity(weekStartEpochDay, target, serviceActionDone)
 
-internal fun ProgressEventEntity.toDto() = ProgressEventDto(id, date, type, verseId, minutes, grade, hasNote, armorPieceId, createdAtEpochMillis)
-internal fun ProgressEventDto.toEntity() = ProgressEventEntity(id, epochDay, type, verseId, minutes, grade, hasNote, armorPieceId, createdAt)
+internal fun ProgressEventEntity.toDto() =
+    ProgressEventDto(id, date, type, verseId, minutes, grade, hasNote, armorPieceId, createdAtEpochMillis, keptCount, ruleCount, onTime)
+internal fun ProgressEventDto.toEntity() =
+    ProgressEventEntity(id, epochDay, type, verseId, minutes, grade, hasNote, armorPieceId, keptCount, ruleCount, onTime, createdAt)
 
 internal fun PrayerLogEntity.toDto() = PrayerLogDto(id, epochDay, minutes, note)
 internal fun PrayerLogDto.toEntity() = PrayerLogEntity(id, epochDay, minutes, note)
@@ -141,3 +154,9 @@ internal fun BlockRuleDto.toEntity() = BlockRuleEntity(id, packageName, appName,
 
 internal fun EmergencyExitEntity.toDto() = EmergencyExitDto(epochDay, createdAtEpochMillis)
 internal fun EmergencyExitDto.toEntity() = EmergencyExitEntity(epochDay, createdAt)
+
+internal fun LifeRuleEntity.toDto() = LifeRuleDto(id, text, active, position, createdAtEpochMillis)
+internal fun LifeRuleDto.toEntity() = LifeRuleEntity(id, text, active, position, createdAt)
+
+internal fun RuleCheckEntity.toDto() = RuleCheckDto(epochDay, ruleId, kept)
+internal fun RuleCheckDto.toEntity() = RuleCheckEntity(epochDay, ruleId, kept)

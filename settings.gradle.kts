@@ -54,6 +54,7 @@ if (hasAndroidSdk) {
         ":feature:progress",
         ":feature:settings",
         ":feature:monkmode",
+        ":feature:liferules",
         ":platform:blocker",
         ":platform:notifications",
     )

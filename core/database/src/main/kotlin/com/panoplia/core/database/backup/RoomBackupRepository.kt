@@ -35,6 +35,8 @@ class RoomBackupRepository @Inject constructor(
                 monkMode = dao.monkMode().firstOrNull()?.toDto(),
                 blockRules = dao.blockRules().map { it.toDto() },
                 emergencyExits = dao.emergencyExits().map { it.toDto() },
+                lifeRules = dao.lifeRules().map { it.toDto() },
+                ruleChecks = dao.ruleChecks().map { it.toDto() },
             )
         }
         return json.encodeToString(BackupFile.serializer(), file)
@@ -55,6 +57,8 @@ class RoomBackupRepository @Inject constructor(
             dao.clearMonkMode()
             dao.clearBlockRules()
             dao.clearEmergencyExits()
+            dao.clearRuleChecks()
+            dao.clearLifeRules()
 
             dao.insertVerses(file.verses.map { it.toEntity() })
             dao.insertCards(file.cards.map { it.toEntity() })
@@ -67,6 +71,8 @@ class RoomBackupRepository @Inject constructor(
             file.monkMode?.let { dao.insertMonkMode(listOf(it.toEntity())) }
             dao.insertBlockRules(file.blockRules.map { it.toEntity() })
             dao.insertEmergencyExits(file.emergencyExits.map { it.toEntity() })
+            dao.insertLifeRules(file.lifeRules.map { it.toEntity() })
+            dao.insertRuleChecks(file.ruleChecks.map { it.toEntity() })
         }
     }
 
@@ -91,5 +97,7 @@ class RoomBackupRepository @Inject constructor(
         val cardIds = file.cards.map { it.id }.toSet()
         if (file.cards.any { it.verseId !in verseIds }) throw InvalidBackupException("Hay tarjetas sin versículo")
         if (file.reviewLogs.any { it.cardId !in cardIds }) throw InvalidBackupException("Hay repasos sin tarjeta")
+        val ruleIds = file.lifeRules.map { it.id }.toSet()
+        if (file.ruleChecks.any { it.ruleId !in ruleIds }) throw InvalidBackupException("Hay check-ins sin regla de vida")
     }
 }

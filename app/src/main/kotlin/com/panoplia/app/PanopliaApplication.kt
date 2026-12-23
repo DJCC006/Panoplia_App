@@ -2,6 +2,7 @@ package com.panoplia.app
 
 import android.app.Application
 import com.panoplia.core.common.DispatcherProvider
+import com.panoplia.domain.progression.RecordDailyMissions
 import com.panoplia.platform.notifications.DailyReminder
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
@@ -13,9 +14,13 @@ import javax.inject.Inject
 class PanopliaApplication : Application() {
     @Inject lateinit var dailyReminder: DailyReminder
     @Inject lateinit var dispatchers: DispatcherProvider
+    @Inject lateinit var recordDailyMissions: RecordDailyMissions
 
     override fun onCreate() {
         super.onCreate()
-        CoroutineScope(SupervisorJob() + dispatchers.default).launch { dailyReminder.keepInSync() }
+        val scope = CoroutineScope(SupervisorJob() + dispatchers.default)
+        scope.launch { dailyReminder.keepInSync() }
+        // Bonus de las tres misiones y XP del Modo Monje (D-047).
+        scope.launch { recordDailyMissions.run() }
     }
 }

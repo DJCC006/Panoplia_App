@@ -27,4 +27,7 @@ internal fun sourceLabel(source: XpSource): Int = when (source) {
     XpSource.VERSE_LEARNED -> R.string.armor_source_learned
     XpSource.VERSE_MASTERED -> R.string.armor_source_mastered
     XpSource.PRAYER -> R.string.armor_source_prayer
+    XpSource.LIFE_RULES -> R.string.armor_source_life_rules
+    XpSource.DAILY_MISSIONS -> R.string.armor_source_daily_missions
+    XpSource.MONK_MODE -> R.string.armor_source_monk_mode
 }

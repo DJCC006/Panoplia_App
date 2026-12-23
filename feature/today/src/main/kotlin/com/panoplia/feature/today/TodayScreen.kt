@@ -54,9 +54,13 @@ fun NavGraphBuilder.todayScreen(
     onOpenPrayer: () -> Unit,
     onLearnNew: () -> Unit,
     onOpenArmor: () -> Unit,
+    onOpenCheckIn: () -> Unit,
 ) {
     composable(TODAY_ROUTE) {
-        TodayRoute(onOpenReading = onOpenReading, onOpenReview = onOpenReview, onOpenPrayer = onOpenPrayer, onLearnNew = onLearnNew, onOpenArmor = onOpenArmor)
+        TodayRoute(
+            onOpenReading = onOpenReading, onOpenReview = onOpenReview, onOpenPrayer = onOpenPrayer,
+            onLearnNew = onLearnNew, onOpenArmor = onOpenArmor, onOpenCheckIn = onOpenCheckIn,
+        )
     }
 }
 
@@ -67,6 +71,7 @@ fun TodayRoute(
     onOpenPrayer: () -> Unit,
     onLearnNew: () -> Unit,
     onOpenArmor: () -> Unit,
+    onOpenCheckIn: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TodayViewModel = hiltViewModel(),
 ) {
@@ -78,6 +83,7 @@ fun TodayRoute(
         onOpenPrayer = onOpenPrayer,
         onLearnNew = onLearnNew,
         onOpenArmor = onOpenArmor,
+        onOpenCheckIn = onOpenCheckIn,
         modifier = modifier,
     )
 }
@@ -90,13 +96,14 @@ fun TodayScreen(
     onOpenPrayer: () -> Unit,
     onLearnNew: () -> Unit,
     onOpenArmor: () -> Unit,
+    onOpenCheckIn: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (state) {
         TodayUiState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
-        is TodayUiState.Ready -> TodayContent(state, onOpenReading, onOpenReview, onOpenPrayer, onLearnNew, onOpenArmor, modifier)
+        is TodayUiState.Ready -> TodayContent(state, onOpenReading, onOpenReview, onOpenPrayer, onLearnNew, onOpenArmor, onOpenCheckIn, modifier)
     }
 }
 
@@ -108,6 +115,7 @@ private fun TodayContent(
     onOpenPrayer: () -> Unit,
     onLearnNew: () -> Unit,
     onOpenArmor: () -> Unit,
+    onOpenCheckIn: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val summary = state.summary
@@ -217,6 +225,26 @@ private fun TodayContent(
             )
         }
 
+        val closing = summary.closing
+        if (closing.total > 0) {
+            Text(
+                text = stringResource(R.string.today_closing_heading),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+            )
+            MissionCard(
+                title = stringResource(R.string.today_closing_title),
+                detail = if (closing.checkedIn) {
+                    pluralStringResource(R.plurals.today_closing_done, closing.total, closing.kept, closing.total)
+                } else {
+                    stringResource(R.string.today_closing_pending)
+                },
+                done = closing.checkedIn,
+                stateDescription = if (closing.checkedIn) doneLabel else pendingLabel,
+                onClick = onOpenCheckIn,
+            )
+        }
+
         Spacer(Modifier.height(8.dp))
         val next = state.nextAction
         Button(
@@ -283,7 +311,7 @@ private fun previewState(readingDone: Boolean, due: Int, streak: Int) = TodayUiS
 @Composable
 private fun TodayPendingPreview() {
     PanopliaTheme(darkTheme = false) {
-        TodayScreen(previewState(readingDone = false, due = 4, streak = 6), {}, {}, {}, {}, {})
+        TodayScreen(previewState(readingDone = false, due = 4, streak = 6), {}, {}, {}, {}, {}, {})
     }
 }
 
@@ -291,6 +319,6 @@ private fun TodayPendingPreview() {
 @Composable
 private fun TodayDonePreview() {
     PanopliaTheme(style = PanopliaVisualStyle.SOLO_LEVELING) {
-        TodayScreen(previewState(readingDone = true, due = 0, streak = 7), {}, {}, {}, {}, {})
+        TodayScreen(previewState(readingDone = true, due = 0, streak = 7), {}, {}, {}, {}, {}, {})
     }
 }

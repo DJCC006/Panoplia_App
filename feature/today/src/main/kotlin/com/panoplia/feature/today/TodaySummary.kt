@@ -23,7 +23,11 @@ data class TodaySummary(
     val averageLevel: Double = 1.0,
     /** XP ganado hoy en todas las piezas. */
     val todayXp: Int = 0,
+    val closing: ClosingStatus = ClosingStatus(),
 )
+
+/** Check-in nocturno de las reglas de vida. Sin reglas, Hoy no muestra el cierre. */
+data class ClosingStatus(val total: Int = 0, val checkedIn: Boolean = false, val kept: Int = 0)
 
 /** Siguiente paso del ciclo diario (sección 7): lectura, repaso, oración y versículo nuevo opcional. */
 enum class TodayAction { READ, REVIEW, PRAY, LEARN_NEW }

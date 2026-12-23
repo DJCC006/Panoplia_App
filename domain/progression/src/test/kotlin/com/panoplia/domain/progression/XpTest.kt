@@ -158,3 +158,33 @@ class ObserveArmorStatusTest {
         }
     }
 }
+
+class XpBlock2Test {
+    private val day = LocalDate.of(2026, 1, 12)
+    private val calculator = XpCalculator()
+    private fun xp(events: List<ProgressEvent>, piece: ArmorPieceId) = calculator.awards(events).filter { it.piece == piece }.sumOf { it.amount }
+
+    @Test
+    fun `el check-in da 10 XP por regla cumplida a la coraza, con tope, y cuenta el ultimo del dia`() {
+        assertEquals(20, xp(listOf(ProgressEvent.LifeRulesCheckedIn(day, kept = 2, total = 3)), ArmorPieceId.BREASTPLATE_OF_RIGHTEOUSNESS))
+        assertEquals(30, xp(listOf(ProgressEvent.LifeRulesCheckedIn(day, kept = 5, total = 5)), ArmorPieceId.BREASTPLATE_OF_RIGHTEOUSNESS))
+        val redone = listOf(ProgressEvent.LifeRulesCheckedIn(day, 3, 3), ProgressEvent.LifeRulesCheckedIn(day, 1, 3))
+        assertEquals(10, xp(redone, ArmorPieceId.BREASTPLATE_OF_RIGHTEOUSNESS))
+    }
+
+    @Test
+    fun `las tres misiones dan bonus a cinturon, espada y oracion una vez por dia`() {
+        val events = listOf(ProgressEvent.DailyMissionsCompleted(day, false), ProgressEvent.DailyMissionsCompleted(day, false))
+        assertEquals(10, xp(events, ArmorPieceId.BELT_OF_TRUTH))
+        assertEquals(10, xp(events, ArmorPieceId.SWORD_OF_THE_SPIRIT))
+        assertEquals(10, xp(events, ArmorPieceId.PRAYER))
+        assertEquals(30, calculator.awards(events).sumOf { it.amount })
+    }
+
+    @Test
+    fun `el modo monje a tiempo suma XP al cinturon y a la oracion`() {
+        val awards = calculator.awards(listOf(ProgressEvent.DailyMissionsCompleted(day, monkModeOnTime = true)))
+        assertEquals(listOf(ArmorPieceId.BELT_OF_TRUTH, ArmorPieceId.PRAYER), awards.filter { it.source == XpSource.MONK_MODE }.map { it.piece })
+        assertEquals(60, awards.sumOf { it.amount })
+    }
+}

@@ -27,13 +27,13 @@
     <string name="armor_passage_v17">Efesios 6:17</string>
     <string name="armor_passage_v18">Efesios 6:18</string>
 
-    <string name="armor_earn_belt">Gana XP leyendo el pasaje del día, con extra por la nota y por cada semana de racha.</string>
-    <string name="armor_earn_breastplate">Gana XP dominando versículos de justicia. Pronto: check-in de reglas de vida.</string>
+    <string name="armor_earn_belt">Gana XP leyendo el pasaje del día, con extra por la nota, por cada semana de racha y por completar las tres misiones.</string>
+    <string name="armor_earn_breastplate">Gana XP con el check-in nocturno de tus reglas de vida y dominando versículos de justicia.</string>
     <string name="armor_earn_shoes">Gana XP dominando versículos de paz. Pronto: acción semanal de servicio.</string>
     <string name="armor_earn_shield">Gana XP dominando versículos de promesas.</string>
     <string name="armor_earn_helmet">Gana XP dominando versículos de identidad y esperanza.</string>
-    <string name="armor_earn_sword">Gana XP con cada repaso correcto, cada versículo aprendido y cada versículo dominado.</string>
-    <string name="armor_earn_prayer">Gana XP registrando tus sesiones de oración.</string>
+    <string name="armor_earn_sword">Gana XP con cada repaso correcto, cada versículo aprendido, cada versículo dominado y las tres misiones.</string>
+    <string name="armor_earn_prayer">Gana XP registrando tus sesiones de oración y completando las tres misiones.</string>
 
     <string name="armor_history_heading">Historial de XP</string>
     <string name="armor_history_empty">Todavía no hay XP. Lee, repasa u ora para empezar.</string>
@@ -47,4 +47,7 @@
     <string name="armor_source_learned">Versículo aprendido</string>
     <string name="armor_source_mastered">Versículo dominado</string>
     <string name="armor_source_prayer">Oración</string>
+    <string name="armor_source_life_rules">Reglas de vida</string>
+    <string name="armor_source_daily_missions">Tres misiones del día</string>
+    <string name="armor_source_monk_mode">Circuito del Modo Monje a tiempo</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.panoplia.feature.today
 
 import com.panoplia.core.common.TimeProvider
+import com.panoplia.core.model.repository.LifeRuleRepository
 import com.panoplia.core.model.repository.PrayerRepository
 import com.panoplia.core.model.repository.ReadingRepository
 import com.panoplia.domain.progression.ObserveArmorStatus
@@ -16,6 +17,7 @@ import javax.inject.Inject
 class ObserveTodayUseCase @Inject constructor(
     private val readingRepository: ReadingRepository,
     private val prayerRepository: PrayerRepository,
+    private val lifeRuleRepository: LifeRuleRepository,
     private val observeWeeklyGoalStatus: ObserveWeeklyGoalStatus,
     private val streakCalculator: StreakCalculator,
     private val observeArmorStatus: ObserveArmorStatus,
@@ -23,13 +25,18 @@ class ObserveTodayUseCase @Inject constructor(
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
     operator fun invoke(): Flow<TodaySummary> = timeProvider.observeToday().flatMapLatest { today ->
+        val reading = combine(readingRepository.observeLog(today), readingRepository.observeReadingDates()) { log, dates -> log to dates }
+        val closing = combine(lifeRuleRepository.observeActiveRules(), lifeRuleRepository.observeChecks(today)) { rules, checks ->
+            val ids = rules.map { it.id }.toSet()
+            ClosingStatus(total = rules.size, checkedIn = checks.keys.any { it in ids }, kept = checks.count { it.key in ids && it.value })
+        }
         combine(
-            readingRepository.observeLog(today),
-            readingRepository.observeReadingDates(),
+            reading,
             observeWeeklyGoalStatus(),
             prayerRepository.observeLogs(today),
             observeArmorStatus(),
-        ) { log, readingDates, weekly, prayers, armor ->
+            closing,
+        ) { (log, readingDates), weekly, prayers, armor, closingStatus ->
             val streak = streakCalculator.calculate(readingDates, today)
             TodaySummary(
                 date = today,
@@ -45,6 +52,7 @@ class ObserveTodayUseCase @Inject constructor(
                 rank = armor.rank,
                 averageLevel = armor.averageLevel,
                 todayXp = armor.todayXp,
+                closing = closingStatus,
             )
         }
     }

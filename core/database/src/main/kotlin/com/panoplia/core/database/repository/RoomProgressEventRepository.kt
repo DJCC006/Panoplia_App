@@ -29,6 +29,8 @@ internal fun ProgressEventEntity.toModel(): ProgressEvent? {
         ProgressEventTypes.VERSE_LEARNED -> verseId?.let { ProgressEvent.VerseLearned(day, it) }
         ProgressEventTypes.VERSE_MASTERED -> verseId?.let { ProgressEvent.VerseMastered(day, it, armorPieceId?.let(::ArmorPieceId)) }
         ProgressEventTypes.PRAYER_LOGGED -> ProgressEvent.PrayerLogged(day, minutes ?: 0)
+        ProgressEventTypes.LIFE_RULES_CHECKED_IN -> ProgressEvent.LifeRulesCheckedIn(day, keptCount ?: 0, ruleCount ?: 0)
+        ProgressEventTypes.DAILY_MISSIONS_COMPLETED -> ProgressEvent.DailyMissionsCompleted(day, onTime ?: false)
         else -> null
     }
 }

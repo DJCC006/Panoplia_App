@@ -22,5 +22,11 @@ data class ProgressEventEntity(
     val grade: String? = null,
     @ColumnInfo(name = "has_note") val hasNote: Boolean? = null,
     @ColumnInfo(name = "armor_piece_id") val armorPieceId: String? = null,
+    /** Reglas cumplidas en un check-in (v5). */
+    @ColumnInfo(name = "kept_count") val keptCount: Int? = null,
+    /** Reglas revisadas en un check-in (v5). */
+    @ColumnInfo(name = "rule_count") val ruleCount: Int? = null,
+    /** Misiones completas antes de la hora límite del Modo Monje (v5). */
+    @ColumnInfo(name = "on_time") val onTime: Boolean? = null,
     @ColumnInfo(name = "created_at") val createdAtEpochMillis: Long,
 )

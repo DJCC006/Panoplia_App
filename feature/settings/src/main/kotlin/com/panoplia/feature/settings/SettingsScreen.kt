@@ -46,6 +46,7 @@ import java.time.format.FormatStyle
 fun SettingsRoute(
     onShowMessage: (String) -> Unit,
     onOpenMonkMode: () -> Unit,
+    onOpenLifeRules: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -90,6 +91,7 @@ fun SettingsRoute(
         onReminderTimeChange = viewModel::setReminderTime,
         onReminderHabitChange = viewModel::setReminderHabit,
         onOpenMonkMode = onOpenMonkMode,
+        onOpenLifeRules = onOpenLifeRules,
         onExport = { exportLauncher.launch("panoplia-respaldo-${LocalDate.now()}.json") },
         onImport = { importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
         onConfirmImport = viewModel::confirmImport,
@@ -128,6 +130,7 @@ internal fun SettingsScreen(
     onReminderTimeChange: (LocalTime) -> Unit,
     onReminderHabitChange: (String) -> Unit,
     onOpenMonkMode: () -> Unit,
+    onOpenLifeRules: () -> Unit,
     onExport: () -> Unit,
     onImport: () -> Unit,
     onConfirmImport: () -> Unit,
@@ -176,6 +179,12 @@ internal fun SettingsScreen(
             onTimeChange = onReminderTimeChange,
             onHabitChange = onReminderHabitChange,
         )
+
+        InfoCard {
+            Text(stringResource(R.string.settings_liferules), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.settings_liferules_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedButton(onClick = onOpenLifeRules) { Text(stringResource(R.string.settings_liferules_open)) }
+        }
 
         InfoCard {
             Text(stringResource(R.string.settings_monkmode), style = MaterialTheme.typography.titleMedium)

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="liferules_title">Reglas de vida</string>
+    <string name="liferules_subtitle">Coraza de la justicia · Efesios 6:14</string>
+    <string name="liferules_explanation">Dos o tres compromisos concretos que revisas cada noche. Cada regla cumplida da XP a la Coraza de la justicia.</string>
+    <string name="liferules_empty">Todavía no tienes reglas de vida.</string>
+    <string name="liferules_new_label">Nueva regla</string>
+    <string name="liferules_new_placeholder">Por ejemplo: no usar el teléfono en la cama</string>
+    <string name="liferules_limit">Máximo %1$d reglas activas. Quita una para añadir otra.</string>
+    <string name="liferules_action_add">Añadir regla</string>
+    <string name="liferules_action_edit">Editar</string>
+    <string name="liferules_action_remove">Quitar</string>
+    <string name="liferules_action_save">Guardar</string>
+    <string name="liferules_action_cancel">Cancelar</string>
+    <string name="liferules_action_back">Atrás</string>
+
+    <string name="checkin_title">Cierre del día</string>
+    <string name="checkin_question">¿Qué reglas de vida cumpliste hoy?</string>
+    <plurals name="checkin_kept_summary">
+        <item quantity="one">%1$d de %2$d regla cumplida</item>
+        <item quantity="other">%1$d de %2$d reglas cumplidas</item>
+    </plurals>
+    <string name="checkin_save">Guardar check-in</string>
+    <string name="checkin_update">Actualizar check-in</string>
+    <string name="checkin_saved">Check-in guardado.</string>
+    <string name="checkin_already_done">Ya hiciste el check-in de hoy. Puedes corregirlo.</string>
+    <string name="checkin_no_penalty">Sé honesto: no cumplir una regla no quita XP. Mañana es otro día.</string>
+    <string name="checkin_edit_rules">Editar reglas</string>
+    <string name="checkin_no_rules">Aún no tienes reglas de vida. Escribe dos o tres para hacer el check-in cada noche.</string>
+    <string name="checkin_write_rules">Escribir mis reglas</string>
+    <string name="checkin_day_xp">XP de hoy: %1$d</string>
+</resources>

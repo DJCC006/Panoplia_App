@@ -23,11 +23,22 @@ data class XpRules(
     val prayerXpPerMinute: Int = 2,
     /** Tope diario de XP de oración, para que una sesión larga no desequilibre la armadura. */
     val prayerMaxXpPerDay: Int = 60,
+    /** Check-in de reglas de vida: XP a la Coraza por cada regla cumplida… */
+    val lifeRuleKeptXp: Int = 10,
+    /** …hasta este tope diario (3 reglas). */
+    val lifeRulesMaxXpPerDay: Int = 30,
+    /** Bonus por completar las tres misiones del día, para cada pieza que entrenan (Cinturón, Espada, Oración). */
+    val dailyMissionsBonusXpPerPiece: Int = 10,
+    /** Circuito del Modo Monje antes de la hora límite: al Cinturón y a la Oración (sección 8.5). */
+    val monkModeOnTimeXpPerPiece: Int = 15,
 ) {
     init {
         require(streakMilestoneDays > 0) { "streakMilestoneDays debe ser positivo" }
         require(
-            listOf(readingXp, readingNoteBonusXp, streakMilestoneXp, correctReviewXp, verseLearnedXp, verseMasteredXp, prayerXpPerMinute, prayerMaxXpPerDay)
+            listOf(
+                readingXp, readingNoteBonusXp, streakMilestoneXp, correctReviewXp, verseLearnedXp, verseMasteredXp, prayerXpPerMinute,
+                prayerMaxXpPerDay, lifeRuleKeptXp, lifeRulesMaxXpPerDay, dailyMissionsBonusXpPerPiece, monkModeOnTimeXpPerPiece,
+            )
                 .all { it >= 0 },
         ) { "Los valores de XP no pueden ser negativos" }
     }

@@ -8,13 +8,13 @@
 
 | | |
 | --- | --- |
-| **Fase** | **Fase 2 (armadura) en curso: bloque 1 hecho** (XP, niveles, rango, pantalla Armadura). Fases 1 y 1.5 con el desarrollo completo; pendiente probarlas en el teléfono real y el criterio de salida (2 semanas de uso diario). |
+| **Fase** | **Fase 2 (armadura) en curso: bloques 1 y 2 hechos** (XP, niveles, rango, Armadura; reglas de vida, cierre del día, bonus de misiones, XP del Modo Monje). Fases 1 y 1.5 con el desarrollo completo; pendiente probarlas en el teléfono real y el criterio de salida (2 semanas de uso diario). |
 | **Build** | `./gradlew assembleDebug test` verde, sin warnings del compilador. |
-| **Pruebas** | 171 pasando (dominio 90, común 1, datos 20, features 42, notificaciones 8, arquitectura 10). |
-| **Base de datos** | Room v4 (migraciones automáticas v1→v2→v3→v4, probadas). La Fase 2 no la cambió: el XP se calcula desde `progress_events` (D-043). |
-| **APK** | `app/build/outputs/apk/debug/app-debug.apk` (versión 0.5.0). Verificado en el emulador `panoplia` (Android 16, API 36). No probado en un teléfono real. |
-| **Git** | Rama `master`. La Fase 1.5 está en `3c15ee4` ("trabajos en fase 2"). El bloque 1 de la Fase 2 está **sin commit**. |
-| **Pantallas funcionales** | Primera vez, Hoy (con rango y XP del día), Leer, Memorizar (biblioteca, editor, aprendizaje, repaso), Armadura, Ajustes (plan, meta, recordatorio, versión, respaldo), Orar, Modo Monje (circuito, app bloqueada, ajustes). |
+| **Pruebas** | 186 pasando (dominio 96, común 1, datos 25, features 46, notificaciones 8, arquitectura 10). |
+| **Base de datos** | Room v5 (migraciones automáticas v1→…→v5, probadas). El XP se calcula desde `progress_events` (D-043); v5 añade las reglas de vida (D-049, D-050). |
+| **APK** | `app/build/outputs/apk/debug/app-debug.apk` (versión 0.6.0). Verificado en el emulador `panoplia` (Android 16, API 36). No probado en un teléfono real. |
+| **Git** | Rama `master`. La Fase 1.5 está en `3c15ee4` ("trabajos en fase 2"). El bloque 1 de la Fase 2 está en `09df0fe` ("pending things"). El bloque 2 está **sin commit** (incluye `schemas/.../5.json`). |
+| **Pantallas funcionales** | Primera vez (con reglas de vida), Hoy (con rango, XP del día y cierre del día), Reglas de vida, Cierre del día, Leer, Memorizar (biblioteca, editor, aprendizaje, repaso), Armadura, Ajustes (plan, meta, recordatorio, versión, respaldo), Orar, Modo Monje (circuito, app bloqueada, ajustes). |
 
 ## Entorno de desarrollo
 
@@ -34,7 +34,7 @@
 
 Para cerrar la Fase 1:
 
-1. [x] ~~Commit del cierre de la Fase 1~~ (`7cdb057`). [x] ~~Commit de la Fase 1.5~~ (`3c15ee4`, incluye `4.json`). [ ] Commit del bloque 1 de la Fase 2.
+1. [x] ~~Commit del cierre de la Fase 1~~ (`7cdb057`). [x] ~~Commit de la Fase 1.5~~ (`3c15ee4`, incluye `4.json`). [x] ~~Commit del bloque 1 de la Fase 2~~ (`09df0fe`). [ ] Commit del bloque 2.
 2. [x] ~~Probar en emulador~~ (hecho: primera vez, editor, 5 pasos de aprendizaje, Hoy, lectura con temporizador, repaso al día siguiente, exportar e importar respaldo).
    [ ] Probar en el teléfono real (`adb install -r app\build\outputs\apk\debug\app-debug.apk`), sobre todo el selector de archivos del respaldo, el teclado y que el recordatorio llegue con el ahorro de batería del fabricante.
 3. [x] ~~Recordatorio diario~~ (hecho, D-033 y D-034).
@@ -46,7 +46,7 @@ Después (según el roadmap del spec):
    [ ] Probarlo en el teléfono real: activar el permiso de accesibilidad (con «Permitir ajustes restringidos»), una llamada y la alarma durante el bloqueo, y que el ahorro de batería del fabricante no detenga el servicio.
 6. **Fase 2, armadura** (por bloques; criterio de salida: las reglas de XP se sienten justas tras 2 semanas):
    - [x] ~~**Bloque 1:** XP calculado desde `progress_events` con `XpRules`, niveles (`100 × n`), siete piezas, rango E-S, pantalla Armadura (quinta pestaña) y tarjeta de rango en Hoy~~ (D-043 a D-046).
-   - [ ] **Bloque 2, reglas de vida y cierre del día:** entidades `HabitRule` y `HabitCheck` (Room v5 + respaldo), reglas en Ajustes y en la primera vez (2-3 reglas), check-in nocturno → XP a la Coraza. Un evento de cierre del día (o `DayCompleted`) para el **bonus de las tres misiones** y el XP del Modo Monje (circuito antes de la hora límite → Cinturón y Oración; día sin abrir apps bloqueadas → Coraza, sección 8.5). Ver la nota de D-044.
+   - [x] ~~**Bloque 2:** reglas de vida (Room v5, respaldo, Ajustes, primera vez), cierre del día con check-in → Coraza, bonus de las tres misiones y XP del Modo Monje a tiempo~~ (D-047 a D-050). Queda para la Fase 2.5: "día sin abrir apps bloqueadas → Coraza" (necesita `BlockAttempt`).
    - [ ] **Bloque 3, oración completa:** peticiones (lista, marcar respondida → XP al Escudo), entradas de gratitud, historial en `:feature:prayer`.
    - [ ] **Bloque 4:** acción semanal de servicio (Calzado de la paz; `weekly_goals.service_action_done` ya existe) y reflexión semanal (Yelmo). Puede unirse a la revisión del domingo de la Fase 3.
    - [ ] Ajustar el balance de `XpRules` con el uso real (anotar aquí qué se siente injusto).
@@ -64,12 +64,22 @@ Después (según el roadmap del spec):
 - El Modo Monje no tiene pruebas automáticas del servicio de accesibilidad; se verificó a mano en el emulador.
 - Ir al circuito desde la barra «Bloqueo matutino activo» cierra Leer u Orar y descarta un temporizador en marcha, igual que «atrás».
 - `:app` aún no depende de `:feature:progress` (vacío, Fase 3).
-- **Armadura:** el XP se recalcula de todo el registro en cada cambio; con miles de eventos podría notarse (D-043). Las piezas Coraza y Calzado solo ganan XP dominando versículos de su categoría hasta el bloque 2 y 4. Los eventos con fecha futura (de las pruebas con la hora cambiada en el emulador) aparecen en el historial.
+- **Armadura:** el XP se recalcula de todo el registro en cada cambio; con miles de eventos podría notarse (D-043). El Calzado solo gana XP dominando versículos de paz hasta el bloque 4.
+- **Reglas de vida:** no hay recordatorio por la noche para el check-in (el recordatorio diario es uno solo). No se pueden reordenar. El bonus de misiones solo se registra con la app abierta (D-047). Los eventos con fecha futura (de las pruebas con la hora cambiada en el emulador) aparecen en el historial.
 - El icono de la pestaña Armadura es una persona (no hay escudo en `material-icons-core`, D-046). Falta la figura con las siete piezas del mock-up (`ref_assets/ui_mock-up.jpeg`).
 - Migración a AGP 9 / Gradle 9 pendiente (D-001).
 - Sin icono propio de la app ni tema de ventana (se usa `Theme.Material.NoActionBar`).
 
 ## Registro de trabajo
+
+### 2026-12-22: Fase 2, bloque 2 (reglas de vida y cierre del día)
+
+- **Dominio:** `ProgressEvent.LifeRulesCheckedIn` y `DailyMissionsCompleted`; `XpRules` con reglas de vida, bonus de misiones y Modo Monje; `RecordDailyMissions` (D-047, D-048). 6 pruebas nuevas.
+- **Datos:** Room v5 con `life_rules`, `rule_checks` y tres columnas nuevas en `progress_events` (D-049, D-050); `LifeRuleRepository` / `RoomLifeRuleRepository`; respaldo ampliado y validado; `FakeLifeRuleRepository`. 5 pruebas nuevas (incluida la migración 4 → 5).
+- **`:feature:liferules`** (módulo nuevo): editar reglas (añadir, editar, quitar, máximo 5) y cierre del día (marcar, guardar, corregir, XP del día). 3 pruebas.
+- **Conexiones:** tarjeta en Ajustes, cuarto paso en la primera vez, sección «Cierre del día» en Hoy (solo si hay reglas), vigilante en `PanopliaApplication`. Textos de la Armadura actualizados.
+- **Verificado en el emulador:** actualización 0.5.0 → 0.6.0 con datos; las tres misiones hechas generan el bonus (+30 XP, 70 en el día); crear dos reglas desde Ajustes; la tarjeta del cierre en Hoy; check-in 2/2 → +20 XP; corregirlo a 1/2 → el XP baja a 80; historial con «Tres misiones del día» y «Reglas de vida». Sin cierres. 186 pruebas en verde, sin warnings.
+- **No verificado en pantalla:** el paso nuevo de la primera vez (habría que borrar los datos del emulador; está cubierto por la prueba del ViewModel) y el XP del Modo Monje a tiempo (habría que cambiar la hora; cubierto por pruebas). Editar una regla solo se probó en pruebas.
 
 ### 2026-12-22: revisión de la Fase 1.5 y Fase 2, bloque 1 (XP y Armadura)
 

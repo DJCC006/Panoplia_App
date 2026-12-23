@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import com.panoplia.core.database.dao.BackupDao
+import com.panoplia.core.database.dao.LifeRuleDao
 import com.panoplia.core.database.dao.MonkModeDao
 import com.panoplia.core.database.dao.PrayerLogDao
 import com.panoplia.core.database.dao.ProgressEventDao
@@ -16,11 +17,13 @@ import com.panoplia.core.database.dao.WeeklyGoalDao
 import com.panoplia.core.database.entity.BlockRuleEntity
 import com.panoplia.core.database.entity.CardEntity
 import com.panoplia.core.database.entity.EmergencyExitEntity
+import com.panoplia.core.database.entity.LifeRuleEntity
 import com.panoplia.core.database.entity.MonkModeEntity
 import com.panoplia.core.database.entity.PrayerLogEntity
 import com.panoplia.core.database.entity.ProgressEventEntity
 import com.panoplia.core.database.entity.ReadingLogEntity
 import com.panoplia.core.database.entity.ReviewLogEntity
+import com.panoplia.core.database.entity.RuleCheckEntity
 import com.panoplia.core.database.entity.SettingsEntity
 import com.panoplia.core.database.entity.VerseEntity
 import com.panoplia.core.database.entity.WeeklyGoalEntity
@@ -36,6 +39,7 @@ import com.panoplia.core.database.entity.WeeklyGoalEntity
  * - v2: cards.learned_at; settings, weekly_goals, progress_events (AutoMigration).
  * - v3: recordatorio diario en settings (AutoMigration).
  * - v4: prayer_logs, monk_mode, block_rules, emergency_exits (AutoMigration).
+ * - v5: life_rules, rule_checks; progress_events.kept_count/rule_count/on_time (AutoMigration).
  */
 @Database(
     entities = [
@@ -50,6 +54,8 @@ import com.panoplia.core.database.entity.WeeklyGoalEntity
         MonkModeEntity::class,
         BlockRuleEntity::class,
         EmergencyExitEntity::class,
+        LifeRuleEntity::class,
+        RuleCheckEntity::class,
     ],
     version = PanopliaDatabase.VERSION,
     exportSchema = true,
@@ -57,6 +63,7 @@ import com.panoplia.core.database.entity.WeeklyGoalEntity
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
+        AutoMigration(from = 4, to = 5),
     ],
 )
 abstract class PanopliaDatabase : RoomDatabase() {
@@ -69,9 +76,10 @@ abstract class PanopliaDatabase : RoomDatabase() {
     abstract fun prayerLogDao(): PrayerLogDao
     abstract fun monkModeDao(): MonkModeDao
     abstract fun backupDao(): BackupDao
+    abstract fun lifeRuleDao(): LifeRuleDao
 
     companion object {
-        const val VERSION = 4
+        const val VERSION = 5
         const val NAME = "panoplia.db"
     }
 }
