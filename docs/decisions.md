@@ -115,3 +115,11 @@ Decisiones no cubiertas por `PANOPLIA_SPEC.md`. Regla: la opción más simple qu
 **D-049. Reglas de vida.** Tablas `life_rules` y `rule_checks` (Room v5). Quitar una regla la desactiva (`active = 0`) para conservar sus check-ins; máximo 5 activas (el spec recomienda 2-3) y 80 caracteres. El check-in nocturno se puede hacer a cualquier hora del día y corregir: cada guardado emite `LifeRulesCheckedIn(kept, total)` y el XP usa solo el último del día (10 XP por regla cumplida a la Coraza, tope de 30). No cumplir no resta. Vive en el módulo nuevo `:feature:liferules` (editar reglas y cierre del día); Ajustes y Hoy solo llevan a él por callbacks. La primera vez tiene un cuarto paso con tres campos opcionales.
 
 **D-050. Columnas nuevas en `progress_events`.** `kept_count`, `rule_count` y `on_time` (nulas, AutoMigration 4 → 5), en lugar de reutilizar `minutes` o `has_note` con otro significado. El respaldo las lleva como campos opcionales.
+
+## Fase 2: armadura (bloque 3, oración completa)
+
+**D-051. Diario de oración en `:feature:prayer`.** Peticiones, gratitud e historial viven en una segunda pantalla (`prayer/journal`, con pestañas) y no en Orar, para que la pantalla del circuito matutino siga siendo solo temporizador, minutos y nota. Orar muestra una tarjeta con las peticiones pendientes que lleva al diario. Repositorio propio (`PrayerJournalRepository`) para no ampliar el contrato que usa el circuito; `PrayerRepository` solo gana `observeRecentLogs` para el historial.
+
+**D-052. Peticiones respondidas.** Marcar una petición como respondida pide confirmación (con una nota opcional de cómo se respondió) y no se puede deshacer: el XP sale de un registro que solo se agrega. `PrayerAnswered` lleva el id de la petición y da 20 XP al Escudo una sola vez por petición, aunque el evento se repita (columna nueva `progress_events.request_id`, Room v6). Quitar una petición la archiva sin XP.
+
+**D-053. Gratitud.** Cada entrada emite `GratitudeLogged`: 5 XP al Escudo, hasta 3 entradas por día. Se pueden borrar (para corregir errores), pero el XP ya ganado se queda; el tope diario evita abusar de eso.

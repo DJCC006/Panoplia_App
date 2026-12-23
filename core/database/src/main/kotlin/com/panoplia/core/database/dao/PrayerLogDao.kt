@@ -13,4 +13,7 @@ interface PrayerLogDao {
 
     @Query("SELECT * FROM prayer_logs WHERE date = :epochDay ORDER BY id")
     fun observeForDay(epochDay: Long): Flow<List<PrayerLogEntity>>
+
+    @Query("SELECT * FROM prayer_logs ORDER BY date DESC, id DESC LIMIT :limit")
+    fun observeRecent(limit: Int): Flow<List<PrayerLogEntity>>
 }

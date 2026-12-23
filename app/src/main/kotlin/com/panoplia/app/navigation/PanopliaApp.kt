@@ -166,7 +166,7 @@ fun PanopliaApp(showOnboarding: Boolean, locked: Boolean, blockedApp: BlockedApp
                         onOpenMonkMode = { navController.navigateToMonkModeSettings() },
                         onOpenLifeRules = { navController.navigateToLifeRules() },
                     )
-                    prayerScreen(onBack = { navController.popBackStack() })
+                    prayerScreen(navController = navController, onBack = { navController.popBackStack() })
                     monkModeGraph(
                         navController = navController,
                         stepLabel = { id -> stepLabels[id] ?: CircuitStepLabel(id, "") },

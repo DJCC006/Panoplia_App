@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -27,6 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.panoplia.core.ui.component.InfoCard
@@ -35,15 +37,20 @@ import com.panoplia.core.ui.component.TimerCard
 import com.panoplia.core.ui.theme.PanopliaTheme
 
 const val PRAYER_ROUTE = "prayer"
+const val PRAYER_JOURNAL_ROUTE = "prayer/journal"
 
-fun NavGraphBuilder.prayerScreen(onBack: () -> Unit) {
-    composable(PRAYER_ROUTE) { PrayerRoute(onBack) }
+/** Orar y su diario. [onBack] sale de Orar; dentro del diario, "atrás" vuelve a Orar. */
+fun NavGraphBuilder.prayerScreen(navController: NavController, onBack: () -> Unit) {
+    composable(PRAYER_ROUTE) {
+        PrayerRoute(onBack = onBack, onOpenJournal = { navController.navigate(PRAYER_JOURNAL_ROUTE) { launchSingleTop = true } })
+    }
+    composable(PRAYER_JOURNAL_ROUTE) { PrayerJournalRoute(onBack = { navController.popBackStack() }) }
 }
 
 @Composable
-fun PrayerRoute(onBack: () -> Unit, viewModel: PrayerViewModel = hiltViewModel()) {
+fun PrayerRoute(onBack: () -> Unit, onOpenJournal: () -> Unit, viewModel: PrayerViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    PrayerScreen(state, viewModel::onMinutesChange, viewModel::onNoteChange, viewModel::toggleTimer, viewModel::save, onBack)
+    PrayerScreen(state, viewModel::onMinutesChange, viewModel::onNoteChange, viewModel::toggleTimer, viewModel::save, onOpenJournal, onBack)
 }
 
 @Composable
@@ -53,6 +60,7 @@ fun PrayerScreen(
     onNoteChange: (String) -> Unit,
     onToggleTimer: () -> Unit,
     onSave: () -> Unit,
+    onOpenJournal: () -> Unit,
     onBack: () -> Unit,
 ) {
     if (state.loading) {
@@ -104,6 +112,19 @@ fun PrayerScreen(
         Button(onClick = onSave, enabled = !state.saving, modifier = Modifier.fillMaxWidth().height(52.dp)) {
             Text(stringResource(R.string.prayer_save))
         }
+        InfoCard {
+            Text(stringResource(R.string.journal_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                if (state.pendingRequests > 0) {
+                    pluralStringResource(R.plurals.prayer_journal_pending, state.pendingRequests, state.pendingRequests)
+                } else {
+                    stringResource(R.string.prayer_journal_description)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedButton(onClick = onOpenJournal) { Text(stringResource(R.string.prayer_journal_open)) }
+        }
         TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.prayer_action_back)) }
     }
 }
@@ -112,6 +133,6 @@ fun PrayerScreen(
 @Composable
 private fun PrayerPreview() {
     PanopliaTheme(darkTheme = false) {
-        PrayerScreen(PrayerUiState(loading = false, todayMinutes = 5, elapsedSeconds = 130), {}, {}, {}, {}, {})
+        PrayerScreen(PrayerUiState(loading = false, todayMinutes = 5, elapsedSeconds = 130, pendingRequests = 2), {}, {}, {}, {}, {}, {})
     }
 }

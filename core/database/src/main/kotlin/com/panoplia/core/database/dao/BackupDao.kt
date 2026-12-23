@@ -6,9 +6,11 @@ import androidx.room.Query
 import com.panoplia.core.database.entity.BlockRuleEntity
 import com.panoplia.core.database.entity.CardEntity
 import com.panoplia.core.database.entity.EmergencyExitEntity
+import com.panoplia.core.database.entity.GratitudeEntryEntity
 import com.panoplia.core.database.entity.LifeRuleEntity
 import com.panoplia.core.database.entity.MonkModeEntity
 import com.panoplia.core.database.entity.PrayerLogEntity
+import com.panoplia.core.database.entity.PrayerRequestEntity
 import com.panoplia.core.database.entity.ProgressEventEntity
 import com.panoplia.core.database.entity.ReadingLogEntity
 import com.panoplia.core.database.entity.ReviewLogEntity
@@ -33,6 +35,8 @@ interface BackupDao {
     @Query("SELECT * FROM emergency_exits") suspend fun emergencyExits(): List<EmergencyExitEntity>
     @Query("SELECT * FROM life_rules ORDER BY id") suspend fun lifeRules(): List<LifeRuleEntity>
     @Query("SELECT * FROM rule_checks ORDER BY date, rule_id") suspend fun ruleChecks(): List<RuleCheckEntity>
+    @Query("SELECT * FROM prayer_requests ORDER BY id") suspend fun prayerRequests(): List<PrayerRequestEntity>
+    @Query("SELECT * FROM gratitude_entries ORDER BY id") suspend fun gratitudeEntries(): List<GratitudeEntryEntity>
 
     @Insert suspend fun insertVerses(items: List<VerseEntity>)
     @Insert suspend fun insertCards(items: List<CardEntity>)
@@ -47,6 +51,8 @@ interface BackupDao {
     @Insert suspend fun insertEmergencyExits(items: List<EmergencyExitEntity>)
     @Insert suspend fun insertLifeRules(items: List<LifeRuleEntity>)
     @Insert suspend fun insertRuleChecks(items: List<RuleCheckEntity>)
+    @Insert suspend fun insertPrayerRequests(items: List<PrayerRequestEntity>)
+    @Insert suspend fun insertGratitudeEntries(items: List<GratitudeEntryEntity>)
 
     @Query("DELETE FROM review_logs") suspend fun clearReviewLogs()
     @Query("DELETE FROM cards") suspend fun clearCards()
@@ -61,4 +67,6 @@ interface BackupDao {
     @Query("DELETE FROM emergency_exits") suspend fun clearEmergencyExits()
     @Query("DELETE FROM rule_checks") suspend fun clearRuleChecks()
     @Query("DELETE FROM life_rules") suspend fun clearLifeRules()
+    @Query("DELETE FROM prayer_requests") suspend fun clearPrayerRequests()
+    @Query("DELETE FROM gratitude_entries") suspend fun clearGratitudeEntries()
 }

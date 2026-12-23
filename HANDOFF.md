@@ -8,13 +8,13 @@
 
 | | |
 | --- | --- |
-| **Fase** | **Fase 2 (armadura) en curso: bloques 1 y 2 hechos** (XP, niveles, rango, Armadura; reglas de vida, cierre del día, bonus de misiones, XP del Modo Monje). Fases 1 y 1.5 con el desarrollo completo; pendiente probarlas en el teléfono real y el criterio de salida (2 semanas de uso diario). |
+| **Fase** | **Fase 2 (armadura) en curso: bloques 1, 2 y 3 hechos** (XP, niveles, rango, Armadura; reglas de vida, cierre del día, bonus de misiones, XP del Modo Monje; diario de oración con peticiones y gratitud). Fases 1 y 1.5 con el desarrollo completo; pendiente probarlas en el teléfono real y el criterio de salida (2 semanas de uso diario). |
 | **Build** | `./gradlew assembleDebug test` verde, sin warnings del compilador. |
-| **Pruebas** | 186 pasando (dominio 96, común 1, datos 25, features 46, notificaciones 8, arquitectura 10). |
-| **Base de datos** | Room v5 (migraciones automáticas v1→…→v5, probadas). El XP se calcula desde `progress_events` (D-043); v5 añade las reglas de vida (D-049, D-050). |
-| **APK** | `app/build/outputs/apk/debug/app-debug.apk` (versión 0.6.0). Verificado en el emulador `panoplia` (Android 16, API 36). No probado en un teléfono real. |
-| **Git** | Rama `master`. La Fase 1.5 está en `3c15ee4` ("trabajos en fase 2"). El bloque 1 de la Fase 2 está en `09df0fe` ("pending things"). El bloque 2 está **sin commit** (incluye `schemas/.../5.json`). |
-| **Pantallas funcionales** | Primera vez (con reglas de vida), Hoy (con rango, XP del día y cierre del día), Reglas de vida, Cierre del día, Leer, Memorizar (biblioteca, editor, aprendizaje, repaso), Armadura, Ajustes (plan, meta, recordatorio, versión, respaldo), Orar, Modo Monje (circuito, app bloqueada, ajustes). |
+| **Pruebas** | 195 pasando (dominio 98, común 1, datos 29, features 49, notificaciones 8, arquitectura 10). |
+| **Base de datos** | Room v6 (migraciones automáticas v1→…→v6, probadas). El XP se calcula desde `progress_events` (D-043); v5 añade las reglas de vida (D-049, D-050) y v6 el diario de oración (D-052). |
+| **APK** | `app/build/outputs/apk/debug/app-debug.apk` (versión 0.7.0). Verificado en el emulador `panoplia` (Android 16, API 36). No probado en un teléfono real. |
+| **Git** | Rama `master`. La Fase 1.5 está en `3c15ee4` ("trabajos en fase 2"). El bloque 1 de la Fase 2 está en `09df0fe` ("pending things"). Los bloques 2 y 3 están **sin commit** (incluyen `schemas/.../5.json` y `6.json`). |
+| **Pantallas funcionales** | Primera vez (con reglas de vida), Hoy (con rango, XP del día y cierre del día), Reglas de vida, Cierre del día, Leer, Memorizar (biblioteca, editor, aprendizaje, repaso), Armadura, Ajustes (plan, meta, recordatorio, versión, respaldo), Orar, Diario de oración (peticiones, gratitud, historial), Modo Monje (circuito, app bloqueada, ajustes). |
 
 ## Entorno de desarrollo
 
@@ -34,7 +34,7 @@
 
 Para cerrar la Fase 1:
 
-1. [x] ~~Commit del cierre de la Fase 1~~ (`7cdb057`). [x] ~~Commit de la Fase 1.5~~ (`3c15ee4`, incluye `4.json`). [x] ~~Commit del bloque 1 de la Fase 2~~ (`09df0fe`). [ ] Commit del bloque 2.
+1. [x] ~~Commit del cierre de la Fase 1~~ (`7cdb057`). [x] ~~Commit de la Fase 1.5~~ (`3c15ee4`, incluye `4.json`). [x] ~~Commit del bloque 1 de la Fase 2~~ (`09df0fe`). [ ] Commit de los bloques 2 y 3.
 2. [x] ~~Probar en emulador~~ (hecho: primera vez, editor, 5 pasos de aprendizaje, Hoy, lectura con temporizador, repaso al día siguiente, exportar e importar respaldo).
    [ ] Probar en el teléfono real (`adb install -r app\build\outputs\apk\debug\app-debug.apk`), sobre todo el selector de archivos del respaldo, el teclado y que el recordatorio llegue con el ahorro de batería del fabricante.
 3. [x] ~~Recordatorio diario~~ (hecho, D-033 y D-034).
@@ -47,7 +47,7 @@ Después (según el roadmap del spec):
 6. **Fase 2, armadura** (por bloques; criterio de salida: las reglas de XP se sienten justas tras 2 semanas):
    - [x] ~~**Bloque 1:** XP calculado desde `progress_events` con `XpRules`, niveles (`100 × n`), siete piezas, rango E-S, pantalla Armadura (quinta pestaña) y tarjeta de rango en Hoy~~ (D-043 a D-046).
    - [x] ~~**Bloque 2:** reglas de vida (Room v5, respaldo, Ajustes, primera vez), cierre del día con check-in → Coraza, bonus de las tres misiones y XP del Modo Monje a tiempo~~ (D-047 a D-050). Queda para la Fase 2.5: "día sin abrir apps bloqueadas → Coraza" (necesita `BlockAttempt`).
-   - [ ] **Bloque 3, oración completa:** peticiones (lista, marcar respondida → XP al Escudo), entradas de gratitud, historial en `:feature:prayer`.
+   - [x] ~~**Bloque 3, oración completa:** diario con peticiones (respondida → Escudo), gratitud (→ Escudo) e historial de sesiones~~ (D-051 a D-053).
    - [ ] **Bloque 4:** acción semanal de servicio (Calzado de la paz; `weekly_goals.service_action_done` ya existe) y reflexión semanal (Yelmo). Puede unirse a la revisión del domingo de la Fase 3.
    - [ ] Ajustar el balance de `XpRules` con el uso real (anotar aquí qué se siente injusto).
 
@@ -65,12 +65,21 @@ Después (según el roadmap del spec):
 - Ir al circuito desde la barra «Bloqueo matutino activo» cierra Leer u Orar y descarta un temporizador en marcha, igual que «atrás».
 - `:app` aún no depende de `:feature:progress` (vacío, Fase 3).
 - **Armadura:** el XP se recalcula de todo el registro en cada cambio; con miles de eventos podría notarse (D-043). El Calzado solo gana XP dominando versículos de paz hasta el bloque 4.
+- **Diario de oración:** marcar «respondida» no se deshace (D-052); borrar una entrada de gratitud no quita su XP (D-053); las peticiones no se pueden editar.
 - **Reglas de vida:** no hay recordatorio por la noche para el check-in (el recordatorio diario es uno solo). No se pueden reordenar. El bonus de misiones solo se registra con la app abierta (D-047). Los eventos con fecha futura (de las pruebas con la hora cambiada en el emulador) aparecen en el historial.
 - El icono de la pestaña Armadura es una persona (no hay escudo en `material-icons-core`, D-046). Falta la figura con las siete piezas del mock-up (`ref_assets/ui_mock-up.jpeg`).
 - Migración a AGP 9 / Gradle 9 pendiente (D-001).
 - Sin icono propio de la app ni tema de ventana (se usa `Theme.Material.NoActionBar`).
 
 ## Registro de trabajo
+
+### 2026-12-22: Fase 2, bloque 3 (oración completa)
+
+- **Dominio:** `ProgressEvent.PrayerAnswered` y `GratitudeLogged`; `XpRules` con 20 XP por petición respondida (una vez por petición) y 5 por gratitud (hasta 3 al día), al Escudo. 2 pruebas.
+- **Datos:** Room v6 con `prayer_requests`, `gratitude_entries` y `progress_events.request_id`; `PrayerJournalRepository` / `RoomPrayerJournalRepository`; `PrayerRepository.observeRecentLogs`; respaldo ampliado; `FakePrayerJournalRepository`. 4 pruebas (incluida la migración 5 → 6).
+- **`:feature:prayer`:** pantalla `prayer/journal` con pestañas Peticiones (añadir, quitar, marcar respondida con nota y confirmación), Gratitud (añadir, borrar) e Historial (últimas 50 sesiones). Tarjeta en Orar con las peticiones pendientes. «Nota o petición» pasa a «Nota». 3 pruebas.
+- **Verificado en el emulador:** actualización 0.6.0 → 0.7.0 con datos; dos peticiones; marcar una respondida con nota (pasa a Respondidas); cuatro entradas de gratitud (el Escudo suma 15, por el tope de 3); historial de sesiones; Escudo con 35 XP y Hoy con +115 XP. Sin cierres. 195 pruebas en verde, sin warnings.
+- **Observado:** cerrar el teclado con la tecla Escape de adb cierra también el diálogo de «respondida». No pasa con el botón atrás normal del teléfono, así que no lo cambié. Desde Armadura, la pestaña «Hoy» reabre el diario si quedó abierto (pila de la pestaña, D-045); un segundo toque vuelve a Hoy.
 
 ### 2026-12-22: Fase 2, bloque 2 (reglas de vida y cierre del día)
 

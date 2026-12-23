@@ -109,4 +109,25 @@ class MigrationTest {
             }
         }
     }
+
+    @Test
+    fun migrate5To6_conservaReglasYCreaDiarioDeOracion() {
+        helper.createDatabase(dbName, 5).apply {
+            execSQL("INSERT INTO life_rules (id, text, active, position, created_at) VALUES (1, 'No mentir', 1, 0, 0)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 6, true, *PanopliaMigrations.ALL)
+
+        db.query("SELECT text FROM life_rules").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("No mentir", c.getString(0))
+        }
+        for (table in listOf("prayer_requests", "gratitude_entries")) {
+            db.query("SELECT COUNT(*) FROM $table").use { c ->
+                c.moveToFirst()
+                assertEquals(table, 0, c.getInt(0))
+            }
+        }
+    }
 }

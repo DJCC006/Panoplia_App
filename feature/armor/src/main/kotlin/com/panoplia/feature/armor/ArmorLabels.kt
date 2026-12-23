@@ -30,4 +30,6 @@ internal fun sourceLabel(source: XpSource): Int = when (source) {
     XpSource.LIFE_RULES -> R.string.armor_source_life_rules
     XpSource.DAILY_MISSIONS -> R.string.armor_source_daily_missions
     XpSource.MONK_MODE -> R.string.armor_source_monk_mode
+    XpSource.PRAYER_ANSWERED -> R.string.armor_source_prayer_answered
+    XpSource.GRATITUDE -> R.string.armor_source_gratitude
 }

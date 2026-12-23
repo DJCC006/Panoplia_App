@@ -188,3 +188,23 @@ class XpBlock2Test {
         assertEquals(60, awards.sumOf { it.amount })
     }
 }
+
+class XpBlock3Test {
+    private val day = LocalDate.of(2026, 1, 12)
+    private val calculator = XpCalculator()
+    private fun shield(events: List<ProgressEvent>) =
+        calculator.awards(events).filter { it.piece == ArmorPieceId.SHIELD_OF_FAITH }.sumOf { it.amount }
+
+    @Test
+    fun `una peticion respondida da 20 XP al escudo una sola vez`() {
+        assertEquals(20, shield(listOf(ProgressEvent.PrayerAnswered(day, 1), ProgressEvent.PrayerAnswered(day.plusDays(1), 1))))
+        assertEquals(40, shield(listOf(ProgressEvent.PrayerAnswered(day, 1), ProgressEvent.PrayerAnswered(day, 2))))
+    }
+
+    @Test
+    fun `la gratitud da 5 XP por entrada hasta 3 al dia`() {
+        assertEquals(10, shield(List(2) { ProgressEvent.GratitudeLogged(day) }))
+        assertEquals(15, shield(List(5) { ProgressEvent.GratitudeLogged(day) }))
+        assertEquals(30, shield(List(5) { ProgressEvent.GratitudeLogged(day) } + List(4) { ProgressEvent.GratitudeLogged(day.plusDays(1)) }))
+    }
+}

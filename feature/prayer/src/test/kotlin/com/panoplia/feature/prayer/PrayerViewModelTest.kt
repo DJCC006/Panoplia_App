@@ -4,6 +4,7 @@ import com.panoplia.core.model.MonkModeConfig
 import com.panoplia.core.model.PrayerLog
 import com.panoplia.core.model.event.ProgressEvent
 import com.panoplia.core.testing.FakeMonkModeRepository
+import com.panoplia.core.testing.FakePrayerJournalRepository
 import com.panoplia.core.testing.FakePrayerRepository
 import com.panoplia.core.testing.FakeProgressEventSink
 import com.panoplia.core.testing.FixedTimeProvider
@@ -36,7 +37,9 @@ class PrayerViewModelTest {
     private val sink = FakeProgressEventSink()
     private val step = PrayerCircuitStep(prayers, monk, time)
 
-    private fun viewModel() = PrayerViewModel(prayers, sink, ObserveLockStatus(monk, setOf(step), time), time)
+    private val journal = FakePrayerJournalRepository()
+
+    private fun viewModel() = PrayerViewModel(prayers, journal, sink, ObserveLockStatus(monk, setOf(step), time), time)
 
     @Test
     fun `registra la oracion, emite el evento y limpia el formulario`() = runTest(mainRule.dispatcher) {

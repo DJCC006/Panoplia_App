@@ -31,6 +31,12 @@ data class XpRules(
     val dailyMissionsBonusXpPerPiece: Int = 10,
     /** Circuito del Modo Monje antes de la hora límite: al Cinturón y a la Oración (sección 8.5). */
     val monkModeOnTimeXpPerPiece: Int = 15,
+    /** Petición respondida, al Escudo de la fe. */
+    val prayerAnsweredXp: Int = 20,
+    /** Entrada de gratitud, al Escudo… */
+    val gratitudeXp: Int = 5,
+    /** …hasta este número de entradas por día. */
+    val gratitudeMaxEntriesPerDay: Int = 3,
 ) {
     init {
         require(streakMilestoneDays > 0) { "streakMilestoneDays debe ser positivo" }
@@ -38,6 +44,7 @@ data class XpRules(
             listOf(
                 readingXp, readingNoteBonusXp, streakMilestoneXp, correctReviewXp, verseLearnedXp, verseMasteredXp, prayerXpPerMinute,
                 prayerMaxXpPerDay, lifeRuleKeptXp, lifeRulesMaxXpPerDay, dailyMissionsBonusXpPerPiece, monkModeOnTimeXpPerPiece,
+                prayerAnsweredXp, gratitudeXp, gratitudeMaxEntriesPerDay,
             )
                 .all { it >= 0 },
         ) { "Los valores de XP no pueden ser negativos" }

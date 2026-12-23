@@ -28,5 +28,7 @@ data class ProgressEventEntity(
     @ColumnInfo(name = "rule_count") val ruleCount: Int? = null,
     /** Misiones completas antes de la hora límite del Modo Monje (v5). */
     @ColumnInfo(name = "on_time") val onTime: Boolean? = null,
+    /** Petición respondida (v6). */
+    @ColumnInfo(name = "request_id") val requestId: Long? = null,
     @ColumnInfo(name = "created_at") val createdAtEpochMillis: Long,
 )

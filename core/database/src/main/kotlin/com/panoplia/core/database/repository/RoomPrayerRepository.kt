@@ -17,4 +17,7 @@ class RoomPrayerRepository @Inject constructor(
 
     override fun observeLogs(date: LocalDate): Flow<List<PrayerLog>> =
         dao.observeForDay(date.toEpochDay()).map { logs -> logs.map { it.toModel() } }
+
+    override fun observeRecentLogs(limit: Int): Flow<List<PrayerLog>> =
+        dao.observeRecent(limit).map { logs -> logs.map { it.toModel() } }
 }

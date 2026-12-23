@@ -7,6 +7,7 @@ import com.panoplia.core.common.stopwatch
 import com.panoplia.core.model.PrayerLog
 import com.panoplia.core.model.event.ProgressEvent
 import com.panoplia.core.model.event.ProgressEventSink
+import com.panoplia.core.model.repository.PrayerJournalRepository
 import com.panoplia.core.model.repository.PrayerRepository
 import com.panoplia.domain.monkmode.ObserveLockStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -27,6 +28,8 @@ data class PrayerUiState(
     val loading: Boolean = true,
     /** Minutos ya registrados hoy. */
     val todayMinutes: Int = 0,
+    /** Peticiones sin responder, para la tarjeta del diario. */
+    val pendingRequests: Int = 0,
     /** Minutos de temporizador que faltan para el bloqueo matutino; 0 si no está activo. */
     val requiredMinutes: Int = 0,
     val minutes: String = "",
@@ -41,6 +44,7 @@ data class PrayerUiState(
 @HiltViewModel
 class PrayerViewModel @Inject constructor(
     private val prayerRepository: PrayerRepository,
+    private val journalRepository: PrayerJournalRepository,
     private val progressEventSink: ProgressEventSink,
     private val observeLockStatus: ObserveLockStatus,
     private val timeProvider: TimeProvider,
@@ -60,6 +64,9 @@ class PrayerViewModel @Inject constructor(
             }.collect { (done, required) ->
                 _state.update { it.copy(loading = false, todayMinutes = done, requiredMinutes = required) }
             }
+        }
+        viewModelScope.launch {
+            journalRepository.observeRequests().collect { requests -> _state.update { it.copy(pendingRequests = requests.count { r -> !r.answered }) } }
         }
     }
 

@@ -13,8 +13,48 @@
     <string name="prayer_error_timer">Aún no llegas al mínimo del temporizador.</string>
     <string name="prayer_minutes_label">Minutos</string>
     <string name="prayer_error_minutes">Indica entre 1 y 600 minutos.</string>
-    <string name="prayer_note_label">Nota o petición (opcional)</string>
+    <string name="prayer_note_label">Nota (opcional)</string>
     <string name="prayer_note_hint">Solo se guarda en este teléfono.</string>
     <string name="prayer_save">Registrar oración</string>
     <string name="prayer_action_back">Atrás</string>
+    <string name="prayer_journal_description">Peticiones, gratitud e historial de tus oraciones.</string>
+    <plurals name="prayer_journal_pending">
+        <item quantity="one">%1$d petición pendiente</item>
+        <item quantity="other">%1$d peticiones pendientes</item>
+    </plurals>
+    <string name="prayer_journal_open">Abrir el diario</string>
+
+    <string name="journal_title">Diario de oración</string>
+    <string name="journal_subtitle">Escudo de la fe · Efesios 6:16</string>
+    <string name="journal_tab_requests">Peticiones</string>
+    <string name="journal_tab_gratitude">Gratitud</string>
+    <string name="journal_tab_history">Historial</string>
+    <string name="journal_new_request">Nueva petición</string>
+    <string name="journal_add_request">Añadir petición</string>
+    <plurals name="journal_pending_heading">
+        <item quantity="one">%1$d pendiente</item>
+        <item quantity="other">%1$d pendientes</item>
+    </plurals>
+    <string name="journal_pending_empty">No tienes peticiones pendientes.</string>
+    <string name="journal_since">Desde el %1$s</string>
+    <string name="journal_archive">Quitar</string>
+    <string name="journal_mark_answered">Respondida</string>
+    <string name="journal_answered_heading">Respondidas</string>
+    <string name="journal_answered_empty">Aquí verás las oraciones respondidas.</string>
+    <string name="journal_answered_on">Respondida el %1$s</string>
+    <string name="journal_answer_title">¿Oración respondida?</string>
+    <string name="journal_answer_note">¿Cómo se respondió? (opcional)</string>
+    <string name="journal_answer_final">No se puede deshacer. Suma XP al Escudo de la fe.</string>
+    <string name="journal_answer_confirm">Marcar respondida</string>
+    <string name="journal_action_cancel">Cancelar</string>
+    <string name="journal_new_gratitude">¿Por qué das gracias hoy?</string>
+    <string name="journal_add_gratitude">Añadir</string>
+    <string name="journal_gratitude_hint">Hasta tres entradas al día suman XP al Escudo de la fe.</string>
+    <string name="journal_gratitude_empty">Todavía no hay entradas de gratitud.</string>
+    <string name="journal_delete">Borrar</string>
+    <string name="journal_history_empty">Todavía no hay sesiones de oración.</string>
+    <plurals name="journal_history_item">
+        <item quantity="one">%1$s · %2$d minuto</item>
+        <item quantity="other">%1$s · %2$d minutos</item>
+    </plurals>
 </resources>

@@ -6,7 +6,7 @@ import com.panoplia.core.model.event.ProgressEvent
 import java.time.LocalDate
 
 /** De dónde sale un premio de XP. Los textos visibles viven en recursos de strings. */
-enum class XpSource { READING, READING_NOTE, STREAK_MILESTONE, REVIEW, VERSE_LEARNED, VERSE_MASTERED, PRAYER, LIFE_RULES, DAILY_MISSIONS, MONK_MODE }
+enum class XpSource { READING, READING_NOTE, STREAK_MILESTONE, REVIEW, VERSE_LEARNED, VERSE_MASTERED, PRAYER, LIFE_RULES, DAILY_MISSIONS, MONK_MODE, PRAYER_ANSWERED, GRATITUDE }
 
 /** Una cantidad de XP para una pieza, en un día y por un motivo. */
 data class XpAward(
@@ -25,11 +25,19 @@ class XpCalculator(private val rules: XpRules = XpRules()) {
 
     fun awards(events: List<ProgressEvent>): List<XpAward> {
         val awards = mutableListOf<XpAward>()
+        val answeredRequests = mutableSetOf<Long>()
         events.groupBy { it.date }.toSortedMap().forEach { (date, dayEvents) ->
             awards += readingAwards(date, dayEvents.filterIsInstance<ProgressEvent.ReadingCompleted>())
             awards += prayerAwards(date, dayEvents.filterIsInstance<ProgressEvent.PrayerLogged>())
             awards += lifeRuleAwards(date, dayEvents.filterIsInstance<ProgressEvent.LifeRulesCheckedIn>())
             awards += dailyMissionAwards(date, dayEvents.filterIsInstance<ProgressEvent.DailyMissionsCompleted>())
+            awards += gratitudeAwards(date, dayEvents.count { it is ProgressEvent.GratitudeLogged })
+            dayEvents.filterIsInstance<ProgressEvent.PrayerAnswered>().forEach { event ->
+                // Una petición da XP una sola vez, aunque el evento se repita.
+                if (answeredRequests.add(event.requestId)) {
+                    awards += XpAward(date, ArmorPieceId.SHIELD_OF_FAITH, rules.prayerAnsweredXp, XpSource.PRAYER_ANSWERED)
+                }
+            }
             dayEvents.forEach { event -> awards += memorizationAwards(event) }
         }
         awards += streakAwards(events.filterIsInstance<ProgressEvent.ReadingCompleted>().map { it.date }.toSortedSet())
@@ -47,6 +55,12 @@ class XpCalculator(private val rules: XpRules = XpRules()) {
         if (prayers.isEmpty()) return emptyList()
         val xp = (prayers.sumOf { it.minutes.coerceAtLeast(0) } * rules.prayerXpPerMinute).coerceAtMost(rules.prayerMaxXpPerDay)
         return listOf(XpAward(date, ArmorPieceId.PRAYER, xp, XpSource.PRAYER))
+    }
+
+    private fun gratitudeAwards(date: LocalDate, entries: Int): List<XpAward> {
+        val counted = entries.coerceAtMost(rules.gratitudeMaxEntriesPerDay)
+        if (counted == 0) return emptyList()
+        return listOf(XpAward(date, ArmorPieceId.SHIELD_OF_FAITH, counted * rules.gratitudeXp, XpSource.GRATITUDE))
     }
 
     /** Cuenta solo el último check-in del día: rehacerlo corrige, no suma. */
@@ -81,7 +95,8 @@ class XpCalculator(private val rules: XpRules = XpRules()) {
             if (piece != null && piece != ArmorPieceId.SWORD_OF_THE_SPIRIT) add(XpAward(event.date, piece, rules.verseMasteredXp, XpSource.VERSE_MASTERED))
         }
         is ProgressEvent.ReadingCompleted, is ProgressEvent.PrayerLogged,
-        is ProgressEvent.LifeRulesCheckedIn, is ProgressEvent.DailyMissionsCompleted -> emptyList()
+        is ProgressEvent.LifeRulesCheckedIn, is ProgressEvent.DailyMissionsCompleted,
+        is ProgressEvent.PrayerAnswered, is ProgressEvent.GratitudeLogged -> emptyList()
     }
 
     /** Bonus cada vez que una racha de días seguidos con lectura llega a un múltiplo de [XpRules.streakMilestoneDays]. */

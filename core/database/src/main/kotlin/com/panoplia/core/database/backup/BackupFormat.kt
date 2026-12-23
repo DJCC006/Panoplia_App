@@ -3,9 +3,11 @@ package com.panoplia.core.database.backup
 import com.panoplia.core.database.entity.BlockRuleEntity
 import com.panoplia.core.database.entity.CardEntity
 import com.panoplia.core.database.entity.EmergencyExitEntity
+import com.panoplia.core.database.entity.GratitudeEntryEntity
 import com.panoplia.core.database.entity.LifeRuleEntity
 import com.panoplia.core.database.entity.MonkModeEntity
 import com.panoplia.core.database.entity.PrayerLogEntity
+import com.panoplia.core.database.entity.PrayerRequestEntity
 import com.panoplia.core.database.entity.ProgressEventEntity
 import com.panoplia.core.database.entity.ReadingLogEntity
 import com.panoplia.core.database.entity.ReviewLogEntity
@@ -38,6 +40,8 @@ internal data class BackupFile(
     val emergencyExits: List<EmergencyExitDto> = emptyList(),
     val lifeRules: List<LifeRuleDto> = emptyList(),
     val ruleChecks: List<RuleCheckDto> = emptyList(),
+    val prayerRequests: List<PrayerRequestDto> = emptyList(),
+    val gratitudeEntries: List<GratitudeEntryDto> = emptyList(),
 ) {
     companion object {
         const val FORMAT_ID = "panoplia-backup"
@@ -83,7 +87,7 @@ internal data class WeeklyGoalDto(val weekStartEpochDay: Long, val target: Int, 
 internal data class ProgressEventDto(
     val id: Long, val epochDay: Long, val type: String, val verseId: Long? = null, val minutes: Int? = null,
     val grade: String? = null, val hasNote: Boolean? = null, val armorPieceId: String? = null, val createdAt: Long,
-    val keptCount: Int? = null, val ruleCount: Int? = null, val onTime: Boolean? = null,
+    val keptCount: Int? = null, val ruleCount: Int? = null, val onTime: Boolean? = null, val requestId: Long? = null,
 )
 
 @Serializable
@@ -109,6 +113,15 @@ internal data class LifeRuleDto(val id: Long, val text: String, val active: Bool
 
 @Serializable
 internal data class RuleCheckDto(val epochDay: Long, val ruleId: Long, val kept: Boolean)
+
+@Serializable
+internal data class PrayerRequestDto(
+    val id: Long, val text: String, val createdOnEpochDay: Long, val answeredOnEpochDay: Long? = null,
+    val answerNote: String? = null, val archived: Boolean = false,
+)
+
+@Serializable
+internal data class GratitudeEntryDto(val id: Long, val epochDay: Long, val text: String)
 
 internal fun VerseEntity.toDto() = VerseDto(id, reference, text, version, category, armorPieceId, createdAtEpochMillis)
 internal fun VerseDto.toEntity() = VerseEntity(id, reference, text, version, category, armorPieceId, createdAt)
@@ -136,9 +149,9 @@ internal fun WeeklyGoalEntity.toDto() = WeeklyGoalDto(weekStartEpochDay, target,
 internal fun WeeklyGoalDto.toEntity() = WeeklyGoalEntity(weekStartEpochDay, target, serviceActionDone)
 
 internal fun ProgressEventEntity.toDto() =
-    ProgressEventDto(id, date, type, verseId, minutes, grade, hasNote, armorPieceId, createdAtEpochMillis, keptCount, ruleCount, onTime)
+    ProgressEventDto(id, date, type, verseId, minutes, grade, hasNote, armorPieceId, createdAtEpochMillis, keptCount, ruleCount, onTime, requestId)
 internal fun ProgressEventDto.toEntity() =
-    ProgressEventEntity(id, epochDay, type, verseId, minutes, grade, hasNote, armorPieceId, keptCount, ruleCount, onTime, createdAt)
+    ProgressEventEntity(id, epochDay, type, verseId, minutes, grade, hasNote, armorPieceId, keptCount, ruleCount, onTime, requestId, createdAt)
 
 internal fun PrayerLogEntity.toDto() = PrayerLogDto(id, epochDay, minutes, note)
 internal fun PrayerLogDto.toEntity() = PrayerLogEntity(id, epochDay, minutes, note)
@@ -160,3 +173,9 @@ internal fun LifeRuleDto.toEntity() = LifeRuleEntity(id, text, active, position,
 
 internal fun RuleCheckEntity.toDto() = RuleCheckDto(epochDay, ruleId, kept)
 internal fun RuleCheckDto.toEntity() = RuleCheckEntity(epochDay, ruleId, kept)
+
+internal fun PrayerRequestEntity.toDto() = PrayerRequestDto(id, text, createdOn, answeredOn, answerNote, archived)
+internal fun PrayerRequestDto.toEntity() = PrayerRequestEntity(id, text, createdOnEpochDay, answeredOnEpochDay, answerNote, archived)
+
+internal fun GratitudeEntryEntity.toDto() = GratitudeEntryDto(id, epochDay, text)
+internal fun GratitudeEntryDto.toEntity() = GratitudeEntryEntity(id, epochDay, text)

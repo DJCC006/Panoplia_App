@@ -37,6 +37,8 @@ class RoomBackupRepository @Inject constructor(
                 emergencyExits = dao.emergencyExits().map { it.toDto() },
                 lifeRules = dao.lifeRules().map { it.toDto() },
                 ruleChecks = dao.ruleChecks().map { it.toDto() },
+                prayerRequests = dao.prayerRequests().map { it.toDto() },
+                gratitudeEntries = dao.gratitudeEntries().map { it.toDto() },
             )
         }
         return json.encodeToString(BackupFile.serializer(), file)
@@ -59,6 +61,8 @@ class RoomBackupRepository @Inject constructor(
             dao.clearEmergencyExits()
             dao.clearRuleChecks()
             dao.clearLifeRules()
+            dao.clearPrayerRequests()
+            dao.clearGratitudeEntries()
 
             dao.insertVerses(file.verses.map { it.toEntity() })
             dao.insertCards(file.cards.map { it.toEntity() })
@@ -73,6 +77,8 @@ class RoomBackupRepository @Inject constructor(
             dao.insertEmergencyExits(file.emergencyExits.map { it.toEntity() })
             dao.insertLifeRules(file.lifeRules.map { it.toEntity() })
             dao.insertRuleChecks(file.ruleChecks.map { it.toEntity() })
+            dao.insertPrayerRequests(file.prayerRequests.map { it.toEntity() })
+            dao.insertGratitudeEntries(file.gratitudeEntries.map { it.toEntity() })
         }
     }
 

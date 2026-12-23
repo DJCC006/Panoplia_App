@@ -31,6 +31,8 @@ internal fun ProgressEventEntity.toModel(): ProgressEvent? {
         ProgressEventTypes.PRAYER_LOGGED -> ProgressEvent.PrayerLogged(day, minutes ?: 0)
         ProgressEventTypes.LIFE_RULES_CHECKED_IN -> ProgressEvent.LifeRulesCheckedIn(day, keptCount ?: 0, ruleCount ?: 0)
         ProgressEventTypes.DAILY_MISSIONS_COMPLETED -> ProgressEvent.DailyMissionsCompleted(day, onTime ?: false)
+        ProgressEventTypes.PRAYER_ANSWERED -> requestId?.let { ProgressEvent.PrayerAnswered(day, it) }
+        ProgressEventTypes.GRATITUDE_LOGGED -> ProgressEvent.GratitudeLogged(day)
         else -> null
     }
 }

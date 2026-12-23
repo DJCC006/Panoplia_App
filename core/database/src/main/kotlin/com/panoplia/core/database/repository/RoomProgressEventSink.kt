@@ -24,6 +24,8 @@ internal object ProgressEventTypes {
     const val PRAYER_LOGGED = "prayer_logged"
     const val LIFE_RULES_CHECKED_IN = "life_rules_checked_in"
     const val DAILY_MISSIONS_COMPLETED = "daily_missions_completed"
+    const val PRAYER_ANSWERED = "prayer_answered"
+    const val GRATITUDE_LOGGED = "gratitude_logged"
 }
 
 internal fun ProgressEvent.toEntity(createdAt: Long): ProgressEventEntity {
@@ -36,5 +38,7 @@ internal fun ProgressEvent.toEntity(createdAt: Long): ProgressEventEntity {
         is ProgressEvent.PrayerLogged -> base.copy(type = ProgressEventTypes.PRAYER_LOGGED, minutes = minutes)
         is ProgressEvent.LifeRulesCheckedIn -> base.copy(type = ProgressEventTypes.LIFE_RULES_CHECKED_IN, keptCount = kept, ruleCount = total)
         is ProgressEvent.DailyMissionsCompleted -> base.copy(type = ProgressEventTypes.DAILY_MISSIONS_COMPLETED, onTime = monkModeOnTime)
+        is ProgressEvent.PrayerAnswered -> base.copy(type = ProgressEventTypes.PRAYER_ANSWERED, requestId = requestId)
+        is ProgressEvent.GratitudeLogged -> base.copy(type = ProgressEventTypes.GRATITUDE_LOGGED)
     }
 }

@@ -3,6 +3,8 @@ package com.panoplia.core.testing
 import com.panoplia.core.model.AppSettings
 import com.panoplia.core.model.BlockRule
 import com.panoplia.core.model.Card
+import com.panoplia.core.model.GratitudeEntry
+import com.panoplia.core.model.PrayerRequest
 import com.panoplia.core.model.LifeRule
 import com.panoplia.core.model.MonkModeConfig
 import com.panoplia.core.model.PrayerLog
@@ -18,6 +20,7 @@ import com.panoplia.core.model.extension.InstalledApp
 import com.panoplia.core.model.repository.BackupRepository
 import com.panoplia.core.model.repository.LifeRuleRepository
 import com.panoplia.core.model.repository.MonkModeRepository
+import com.panoplia.core.model.repository.PrayerJournalRepository
 import com.panoplia.core.model.repository.PrayerRepository
 import com.panoplia.core.model.repository.ProgressEventRepository
 import com.panoplia.core.model.repository.ReadingRepository
@@ -131,6 +134,41 @@ class FakePrayerRepository : PrayerRepository {
         return id
     }
     override fun observeLogs(date: java.time.LocalDate): Flow<List<PrayerLog>> = logs.map { list -> list.filter { it.date == date } }
+    override fun observeRecentLogs(limit: Int): Flow<List<PrayerLog>> =
+        logs.map { list -> list.sortedWith(compareByDescending<PrayerLog> { it.date }.thenByDescending { it.id }).take(limit) }
+}
+
+class FakePrayerJournalRepository : PrayerJournalRepository {
+    val requests = MutableStateFlow<List<PrayerRequest>>(emptyList())
+    val gratitude = MutableStateFlow<List<GratitudeEntry>>(emptyList())
+    private var nextId = 1L
+
+    override fun observeRequests(): Flow<List<PrayerRequest>> = requests.map { list ->
+        list.filter { !it.archived }.sortedWith(compareBy<PrayerRequest> { it.answered }.thenByDescending { it.answeredOn ?: it.createdOn }.thenByDescending { it.id })
+    }
+    override suspend fun addRequest(request: PrayerRequest): Long {
+        val id = nextId++
+        requests.value += request.copy(id = id, text = request.text.trim())
+        return id
+    }
+    override suspend fun markAnswered(id: Long, date: java.time.LocalDate, note: String?): Boolean {
+        val target = requests.value.firstOrNull { it.id == id && !it.answered } ?: return false
+        requests.value = requests.value.map { if (it.id == target.id) it.copy(answeredOn = date, answerNote = note?.trim()?.ifEmpty { null }) else it }
+        return true
+    }
+    override suspend fun archiveRequest(id: Long) {
+        requests.value = requests.value.map { if (it.id == id) it.copy(archived = true) else it }
+    }
+    override fun observeGratitude(limit: Int): Flow<List<GratitudeEntry>> =
+        gratitude.map { list -> list.sortedWith(compareByDescending<GratitudeEntry> { it.date }.thenByDescending { it.id }).take(limit) }
+    override suspend fun addGratitude(entry: GratitudeEntry): Long {
+        val id = nextId++
+        gratitude.value += entry.copy(id = id, text = entry.text.trim())
+        return id
+    }
+    override suspend fun deleteGratitude(id: Long) {
+        gratitude.value = gratitude.value.filter { it.id != id }
+    }
 }
 
 class FakeMonkModeRepository(initial: MonkModeConfig = MonkModeConfig()) : MonkModeRepository {

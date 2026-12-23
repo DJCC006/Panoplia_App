@@ -39,6 +39,17 @@ sealed interface ProgressEvent {
         val minutes: Int,
     ) : ProgressEvent
 
+    /** Una petición se marcó como respondida (cuenta una vez por petición). */
+    data class PrayerAnswered(
+        override val date: LocalDate,
+        val requestId: Long,
+    ) : ProgressEvent
+
+    /** Una entrada de gratitud. */
+    data class GratitudeLogged(
+        override val date: LocalDate,
+    ) : ProgressEvent
+
     /** Check-in nocturno de las reglas de vida. Si se repite el mismo día, cuenta el último. */
     data class LifeRulesCheckedIn(
         override val date: LocalDate,
