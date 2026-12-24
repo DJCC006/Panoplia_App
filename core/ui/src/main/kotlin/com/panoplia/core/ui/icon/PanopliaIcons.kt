@@ -19,6 +19,7 @@ import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
@@ -47,6 +48,7 @@ object PanopliaIcons {
 
     // Generales.
     val Add: ImageVector = Icons.Outlined.Add
+    val Remove: ImageVector = Icons.Outlined.Remove
     val Check: ImageVector = Icons.Outlined.Check
     val Chevron: ImageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight
     val Book: ImageVector = Icons.AutoMirrored.Outlined.MenuBook

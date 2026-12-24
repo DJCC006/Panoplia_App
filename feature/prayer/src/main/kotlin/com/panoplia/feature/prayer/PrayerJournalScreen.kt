@@ -12,10 +12,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -41,6 +39,9 @@ import com.panoplia.core.ui.component.formatDate
 import com.panoplia.core.ui.theme.PanopliaTheme
 import java.time.LocalDate
 import java.time.format.FormatStyle
+import com.panoplia.core.ui.component.PrimaryButton
+import com.panoplia.core.ui.component.PanopliaTextField
+import com.panoplia.core.ui.theme.PanopliaSpacing
 
 @Composable
 fun PrayerJournalRoute(onBack: () -> Unit, viewModel: PrayerJournalViewModel = hiltViewModel()) {
@@ -89,20 +90,25 @@ internal fun PrayerJournalScreen(state: PrayerJournalUiState, actions: JournalAc
         ScreenHeader(
             title = stringResource(R.string.journal_title),
             subtitle = stringResource(R.string.journal_subtitle),
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 8.dp),
+            modifier = Modifier.padding(start = PanopliaSpacing.ScreenHorizontal, end = PanopliaSpacing.ScreenHorizontal, top = 24.dp, bottom = 8.dp),
         )
-        PrimaryTabRow(selectedTabIndex = state.tab.ordinal) {
+        PrimaryTabRow(
+            selectedTabIndex = state.tab.ordinal,
+            containerColor = MaterialTheme.colorScheme.background,
+            contentColor = MaterialTheme.colorScheme.primary,
+        ) {
             JournalTab.entries.forEach { tab ->
                 Tab(
                     selected = state.tab == tab,
                     onClick = { actions.onSelectTab(tab) },
-                    text = { Text(stringResource(tabLabel(tab))) },
+                    text = { Text(stringResource(tabLabel(tab)), style = MaterialTheme.typography.labelLarge) },
+                    unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
         LazyColumn(
             modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+            contentPadding = PaddingValues(horizontal = PanopliaSpacing.ScreenHorizontal, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             when (state.tab) {
@@ -121,13 +127,14 @@ internal fun PrayerJournalScreen(state: PrayerJournalUiState, actions: JournalAc
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(request.text, style = MaterialTheme.typography.bodyLarge)
-                    OutlinedTextField(
+                    PanopliaTextField(
                         value = state.answerNote,
+                        singleLine = false,
                         onValueChange = actions.onAnswerNoteChange,
-                        label = { Text(stringResource(R.string.journal_answer_note)) },
+                        label = stringResource(R.string.journal_answer_note),
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Text(stringResource(R.string.journal_answer_final), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.journal_answer_final), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
             confirmButton = { TextButton(onClick = actions.onConfirmAnswered) { Text(stringResource(R.string.journal_answer_confirm)) } },
@@ -155,15 +162,14 @@ private fun Hint(text: String) {
 private fun LazyListScope.requestsTab(state: PrayerJournalUiState, actions: JournalActions) {
     item {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
+            PanopliaTextField(
                 value = state.newRequest,
+                singleLine = false,
                 onValueChange = actions.onNewRequestChange,
-                label = { Text(stringResource(R.string.journal_new_request)) },
+                label = stringResource(R.string.journal_new_request),
                 modifier = Modifier.fillMaxWidth(),
             )
-            Button(onClick = actions.onAddRequest, enabled = state.newRequest.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.journal_add_request))
-            }
+            PrimaryButton(stringResource(R.string.journal_add_request), onClick = actions.onAddRequest, enabled = state.newRequest.isNotBlank(), modifier = Modifier.fillMaxWidth())
         }
     }
     item { SectionTitle(pluralStringResource(R.plurals.journal_pending_heading, state.pending.size, state.pending.size)) }
@@ -173,11 +179,13 @@ private fun LazyListScope.requestsTab(state: PrayerJournalUiState, actions: Jour
             Text(request.text, style = MaterialTheme.typography.bodyLarge)
             Text(
                 stringResource(R.string.journal_since, formatDate(request.createdOn, FormatStyle.MEDIUM)),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-                TextButton(onClick = { actions.onArchiveRequest(request.id) }) { Text(stringResource(R.string.journal_archive)) }
+                TextButton(onClick = { actions.onArchiveRequest(request.id) }) {
+                    Text(stringResource(R.string.journal_archive), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 TextButton(onClick = { actions.onStartAnswering(request.id) }) { Text(stringResource(R.string.journal_mark_answered)) }
             }
         }
@@ -188,7 +196,7 @@ private fun LazyListScope.requestsTab(state: PrayerJournalUiState, actions: Jour
         InfoCard(highlighted = true) {
             Text(request.text, style = MaterialTheme.typography.bodyLarge)
             request.answeredOn?.let {
-                Text(stringResource(R.string.journal_answered_on, formatDate(it, FormatStyle.MEDIUM)), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.journal_answered_on, formatDate(it, FormatStyle.MEDIUM)), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             }
             request.answerNote?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         }
@@ -198,26 +206,29 @@ private fun LazyListScope.requestsTab(state: PrayerJournalUiState, actions: Jour
 private fun LazyListScope.gratitudeTab(state: PrayerJournalUiState, actions: JournalActions) {
     item {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
+            PanopliaTextField(
                 value = state.newGratitude,
+                singleLine = false,
                 onValueChange = actions.onNewGratitudeChange,
-                label = { Text(stringResource(R.string.journal_new_gratitude)) },
+                label = stringResource(R.string.journal_new_gratitude),
                 modifier = Modifier.fillMaxWidth(),
             )
-            Button(onClick = actions.onAddGratitude, enabled = state.newGratitude.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.journal_add_gratitude))
-            }
+            PrimaryButton(stringResource(R.string.journal_add_gratitude), onClick = actions.onAddGratitude, enabled = state.newGratitude.isNotBlank(), modifier = Modifier.fillMaxWidth())
             Hint(stringResource(R.string.journal_gratitude_hint))
         }
     }
     if (state.gratitude.isEmpty()) item { Hint(stringResource(R.string.journal_gratitude_empty)) }
     items(state.gratitude, key = { it.id }) { entry ->
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(entry.text, style = MaterialTheme.typography.bodyLarge)
-                Text(formatDate(entry.date, FormatStyle.MEDIUM), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        InfoCard {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(entry.text, style = MaterialTheme.typography.bodyLarge)
+                    Text(formatDate(entry.date, FormatStyle.MEDIUM), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                TextButton(onClick = { actions.onDeleteGratitude(entry.id) }) {
+                    Text(stringResource(R.string.journal_delete), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
-            TextButton(onClick = { actions.onDeleteGratitude(entry.id) }) { Text(stringResource(R.string.journal_delete)) }
         }
     }
 }
@@ -228,7 +239,7 @@ private fun LazyListScope.historyTab(history: List<PrayerLog>) {
         InfoCard {
             Text(
                 pluralStringResource(R.plurals.journal_history_item, log.minutes, formatDate(log.date, FormatStyle.MEDIUM), log.minutes),
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
             )
             log.note?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         }

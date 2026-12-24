@@ -16,8 +16,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,6 +36,8 @@ import com.panoplia.core.ui.component.TimeSelectDialog
 import com.panoplia.core.ui.component.rememberAppLocale
 import java.time.DayOfWeek
 import java.time.format.TextStyle
+import com.panoplia.core.ui.component.PanopliaTextField
+import com.panoplia.core.ui.component.ChoiceChip
 
 @Composable
 internal fun AllowedAppsDialog(apps: List<InstalledApp>?, initial: Set<String>, onConfirm: (Set<String>) -> Unit, onDismiss: () -> Unit) {
@@ -105,10 +105,10 @@ internal fun RuleDialog(rule: BlockRule, viewModel: MonkModeViewModel) {
                 if (rule.start == rule.end) Hint(stringResource(R.string.monkmode_rule_all_day))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     DayOfWeek.entries.forEach { day ->
-                        FilterChip(
+                        ChoiceChip(
+                            text = day.getDisplayName(TextStyle.SHORT, locale),
                             selected = day in rule.days,
                             onClick = { viewModel.toggleDraftDay(day) },
-                            label = { Text(day.getDisplayName(TextStyle.SHORT, locale)) },
                         )
                     }
                 }
@@ -148,14 +148,14 @@ internal fun SiteDialog(rule: SiteRule, state: MonkModeUiState, viewModel: MonkM
         title = { Text(stringResource(if (rule.id == 0L) R.string.monkmode_site_new else R.string.monkmode_site_edit)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
-                OutlinedTextField(
+                PanopliaTextField(
                     value = state.siteInput,
                     onValueChange = viewModel::onSiteInputChange,
-                    label = { Text(stringResource(R.string.monkmode_site_domain)) },
-                    placeholder = { Text("youtube.com") },
+                    label = stringResource(R.string.monkmode_site_domain),
+                    placeholder = "youtube.com",
                     singleLine = true,
                     isError = state.invalidSite,
-                    supportingText = { Text(stringResource(if (state.invalidSite) R.string.monkmode_site_invalid else R.string.monkmode_site_hint)) },
+                    supportingText = stringResource(if (state.invalidSite) R.string.monkmode_site_invalid else R.string.monkmode_site_hint),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -165,10 +165,10 @@ internal fun SiteDialog(rule: SiteRule, state: MonkModeUiState, viewModel: MonkM
                 if (rule.start == rule.end) Hint(stringResource(R.string.monkmode_rule_all_day))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     DayOfWeek.entries.forEach { day ->
-                        FilterChip(
+                        ChoiceChip(
+                            text = day.getDisplayName(TextStyle.SHORT, locale),
                             selected = day in rule.days,
                             onClick = { viewModel.toggleSiteDay(day) },
-                            label = { Text(day.getDisplayName(TextStyle.SHORT, locale)) },
                         )
                     }
                 }

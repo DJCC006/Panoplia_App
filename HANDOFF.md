@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| **Fase** | **Nuevo UI (RPG oscuro y dorado, D-065 y D-066): bloques 1 y 2 hechos** (sistema de diseño en `:core:ui`, barra inferior, ventana oscura; Hoy, Leer y Memorizar según los mock-ups). Faltan el bloque 3 (Armadura y Ajustes) y el 4 (pantallas sin mock-up). **Fase 3 (pulido), primera parte hecha:** revisión semanal completa y recordatorio de la noche (D-062 a D-064). Por decisión del usuario, el calendario de constancia, las estadísticas, la pantalla Progreso y el tema visual quedan para decidir con el uso. **Fase 2.5 (Modo Monje web): desarrollo completo** (sitios bloqueados, sesiones de enfoque, intentos registrados, día sin distracciones → Coraza). **Fase 2 (armadura): desarrollo completo** (bloques 1 a 4: XP, niveles, rango, Armadura; reglas de vida y cierre del día; bonus de misiones y XP del Modo Monje; diario de oración; servicio y reflexión semanal). Pendiente: su criterio de salida (las reglas de XP se sienten justas tras 2 semanas). Fases 1 y 1.5: pendiente probarlas en el teléfono real y el criterio de salida (2 semanas de uso diario). |
+| **Fase** | **Nuevo UI (RPG oscuro y dorado, D-065 a D-068): completo** (bloques 1 a 4: sistema de diseño en `:core:ui`; Hoy, Leer, Memorizar, Armadura y Ajustes según los mock-ups; el resto de pantallas con los mismos componentes). **Fase 3 (pulido), primera parte hecha:** revisión semanal completa y recordatorio de la noche (D-062 a D-064). Por decisión del usuario, el calendario de constancia, las estadísticas, la pantalla Progreso y el tema visual quedan para decidir con el uso. **Fase 2.5 (Modo Monje web): desarrollo completo** (sitios bloqueados, sesiones de enfoque, intentos registrados, día sin distracciones → Coraza). **Fase 2 (armadura): desarrollo completo** (bloques 1 a 4: XP, niveles, rango, Armadura; reglas de vida y cierre del día; bonus de misiones y XP del Modo Monje; diario de oración; servicio y reflexión semanal). Pendiente: su criterio de salida (las reglas de XP se sienten justas tras 2 semanas). Fases 1 y 1.5: pendiente probarlas en el teléfono real y el criterio de salida (2 semanas de uso diario). |
 | **Build** | `./gradlew assembleDebug test` verde, sin warnings del compilador. |
 | **Pruebas** | 235 pasando (dominio 114, común 1, datos 38, features 58, notificaciones 14, arquitectura 10). |
 | **Base de datos** | Room v9 (migraciones automáticas v1→…→v9, probadas; v9 añade `planned_verses` y el recordatorio de la noche, D-064; v8 añade sitios, sesiones de enfoque e intentos, D-061). El XP se calcula desde `progress_events` (D-043); v5 añade las reglas de vida (D-049, D-050), v6 el diario de oración (D-052) y v7 las semanas (D-054). |
@@ -55,7 +55,7 @@ Después (según el roadmap del spec):
 8. **Fase 3, pulido:**
    - [x] ~~Revisión semanal completa (retención, pieza más fuerte y más débil, plan de la próxima semana con meta y versículos) y recordatorio de la noche (cierre del día y revisión del domingo)~~ (D-062 a D-064).
    - [ ] Probar el recordatorio de la noche en el teléfono real (ahorro de batería del fabricante).
-   - [ ] **A decidir por el usuario con el uso:** calendario de constancia, estadísticas, pantalla Progreso (dónde va: la barra ya tiene 5 pestañas), icono y splash propios, tema visual del mock-up (`ref_assets/ui_mock-up.jpeg`).
+   - [ ] **A decidir por el usuario con el uso:** calendario de constancia, estadísticas, pantalla Progreso (dónde va: la barra ya tiene 5 pestañas). ~~Icono y splash propios~~ (hecho, D-069) y ~~tema visual de los mock-ups~~ (hecho, D-065 a D-068).
 
 ## Pendientes y deuda conocida
 
@@ -80,6 +80,28 @@ Después (según el roadmap del spec):
 
 ## Registro de trabajo
 
+### 2026-12-24: nuevo UI, bloque 4 (pantallas sin mock-up)
+
+- **Pedido del usuario:** llevar el bloque 4 manteniendo la misma idea de diseño en las pantallas sin mock-up.
+- **`:core:ui`:** `ChoiceChip` (chip de selección: borde fino sin elegir; borde, texto y marca dorados al elegir, visible también dentro de una tarjeta destacada); `PanopliaTextField` admite `enabled`, `maxLines` y `keyboardActions`; el `PrimaryButton` desactivado pasa a dorado apagado en lugar de gris.
+- **Reglas aplicadas en todas las pantallas:** botones `PrimaryButton` / `SecondaryButton`, campos `PanopliaTextField` (los que eran de varias líneas siguen siéndolo), barras `XpProgressBar`, chips `ChoiceChip`, márgenes `PanopliaSpacing`, textos secundarios en 12 sp, acciones destructivas o secundarias en texto neutro.
+- **Memorizar:** editor, aprendizaje (barra de pasos dorada, referencia en dorado) y repaso («Bien» dorado relleno, «Otra vez» neutro, «Difícil» / «Fácil» con borde dorado).
+- **Orar:** subtítulo «Efesios 6:18 · Orando en todo tiempo», tarjeta de oración hecha con indicador, diario con ícono; diario con pestañas sobre el fondo, gratitud en tarjetas y fecha de respuesta en dorado.
+- **Revisión semanal:** resumen con dos cifras destacadas (versículos y retención) y las piezas más fuerte y más débil con su ícono; «Próxima semana» con `Stepper`; confirmaciones en dorado.
+- **Reglas de vida y cierre:** número de cada regla en un círculo dorado; el check-in usa el mismo indicador circular que las misiones y la fecha dorada; XP del día con el ícono de la Coraza.
+- **Modo Monje:** subtítulo, minutos mínimos con `Stepper`, circuito con el paso que toca en dorado, pantalla de app bloqueada con candado dorado.
+- **Primera vez:** retrato del caballero con el anillo lleno en la bienvenida y barra de avance de los pasos.
+- **Verificado en el emulador:** Orar, diario, cierre del día, revisión semanal, reglas de vida, Modo Monje, editor y aprendizaje; sin cierres. 235 pruebas en verde, sin warnings.
+- **Primera vez (revisada después, con los datos del emulador respaldados y restaurados):** la bienvenida pasa a estar centrada (retrato de 160 dp, nombre, versículo dorado y texto en un mismo eje); en el último paso, «Añadir mi primer versículo» y «Atrás» van apilados a todo el ancho porque el texto no cabía en media pantalla.
+- **Ícono de la app (D-069):** el usuario dejó `ref_assets/icon-1.jpeg` (escudo y espada dorados). Ícono adaptativo en `app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` (y `_round`): fondo `@color/panoplia_background`, primer plano con la imagen en `mipmap-*/ic_launcher_foreground.png` (108–432 px) y capa monocroma `ic_launcher_monochrome.png` para los íconos con tema. Verificado en el cajón de apps y en la pantalla de arranque (Android 12+ usa el ícono). Para regenerarlo desde otra imagen cuadrada: el script de PowerShell está descrito en D-069.
+
+### 2026-12-24: nuevo UI, bloque 3 (Armadura y Ajustes)
+
+- **`:core:ui`:** `RankMedallion` (moneda dorada con la letra del rango), `Stepper` (botones redondos − / + con descripción para lector de pantalla), `PanopliaIcons.Remove`; `PanopliaTextField` admite etiqueta nula.
+- **Armadura:** tarjeta de rango destacada con medalla, nivel promedio, XP total y de hoy, siguiente rango y barra dorada de avance (`rankProgress`); tarjetas de pieza con ícono propio (`ArmorPieceIcons`), «Nv.» dorado, `XpProgressBar` y XP para el siguiente nivel; historial en una tarjeta con divisores y «+N XP» dorado.
+- **Ajustes:** descripciones en 12 sp; meta semanal con `Stepper` (también en la primera vez); campos con `PanopliaTextField`; «Editar reglas» y «Configurar» como botones secundarios dorados; «Exportar» dorado con ícono e «Importar» secundario; selector de libro como botón secundario neutro.
+- **Verificado en el emulador:** Armadura (medalla, barra de rango, siete piezas con íconos y barras, historial con divisores) y Ajustes (radios dorados, `Stepper` redondo, interruptores, «Editar reglas» / «Configurar», «Exportar» / «Importar») siguen el mock-up 02; sin cierres. 235 pruebas en verde, sin warnings. El historial muestra un evento del 2 de enero de 2027: es un dato de prueba de cuando se adelantó el reloj del emulador, no un error.
+
 ### 2026-12-24: nuevo UI, bloque 2 (Hoy, Leer y Memorizar)
 
 - **Pedido del usuario:** seguir con el bloque 2. El usuario dejó el retrato `ref_assets/profile-1.jpg` (caballero con corona de espinas), que ahora es el avatar.
@@ -89,6 +111,7 @@ Después (según el roadmap del spec):
 - **Leer:** subtítulo «Lectura y Quest», tarjeta del plan con ícono de libro, campos `PanopliaTextField`, botón dorado con marca; tarjeta de lectura hecha con indicador.
 - **Memorizar:** «+ Añadir» compacto en la cabecera; tarjeta de repasos con ícono de premio y botón dorado (o marca neutra si está al día); meta semanal con `XpProgressBar`; versículos en `InfoCard` con etiquetas (categoría, etapa, próximo repaso, elegido para la semana) y botón secundario para aprender. Los elegidos para la semana se destacan en dorado.
 - **Verificado en el emulador:** las tres pantallas siguen los mock-ups; sin cierres. 235 pruebas en verde, sin warnings.
+- **Ajuste pedido por el usuario:** el bloque del retrato y STATS se salía un poco del margen. Ahora son dos mitades iguales, cada una centrada (retrato a la izquierda, STATS en dos columnas a la derecha), y el brillo del retrato ya no pasa del tamaño del componente.
 
 ### 2026-12-24: nuevo UI, bloque 1 (sistema de diseño)
 

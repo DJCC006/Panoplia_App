@@ -52,7 +52,7 @@ internal fun ComparisonText(result: ComparisonResult, modifier: Modifier = Modif
         }
         Text(
             text = stringResource(R.string.comparison_legend),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

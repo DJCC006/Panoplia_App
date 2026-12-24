@@ -5,16 +5,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,6 +31,14 @@ import com.panoplia.core.ui.component.InfoCard
 import com.panoplia.core.ui.component.ScreenHeader
 import com.panoplia.core.ui.component.TimerCard
 import com.panoplia.core.ui.theme.PanopliaTheme
+import com.panoplia.core.ui.component.PrimaryButton
+import com.panoplia.core.ui.component.SecondaryButton
+import com.panoplia.core.ui.component.PanopliaTextField
+import com.panoplia.core.ui.theme.PanopliaSpacing
+import com.panoplia.core.ui.component.CompletionIndicator
+import com.panoplia.core.ui.component.IconBadge
+import com.panoplia.core.ui.icon.PanopliaIcons
+import androidx.compose.foundation.layout.Row
 
 const val PRAYER_ROUTE = "prayer"
 const val PRAYER_JOURNAL_ROUTE = "prayer/journal"
@@ -68,13 +72,16 @@ fun PrayerScreen(
         return
     }
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = PanopliaSpacing.ScreenHorizontal, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(PanopliaSpacing.BetweenCards),
     ) {
-        ScreenHeader(title = stringResource(R.string.prayer_title))
+        ScreenHeader(title = stringResource(R.string.prayer_title), subtitle = stringResource(R.string.prayer_subtitle))
         if (state.todayMinutes > 0) {
             InfoCard(highlighted = true) {
-                Text(pluralStringResource(R.plurals.prayer_today, state.todayMinutes, state.todayMinutes), style = MaterialTheme.typography.titleMedium)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    CompletionIndicator(done = true, size = 28.dp)
+                    Text(pluralStringResource(R.plurals.prayer_today, state.todayMinutes, state.todayMinutes), style = MaterialTheme.typography.titleMedium)
+                }
             }
         }
         TimerCard(
@@ -90,40 +97,40 @@ fun PrayerScreen(
         if (state.error == PrayerError.TIMER_REQUIRED) {
             Text(stringResource(R.string.prayer_error_timer), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         }
-        OutlinedTextField(
+        PanopliaTextField(
             value = state.minutes,
             onValueChange = onMinutesChange,
-            label = { Text(stringResource(R.string.prayer_minutes_label)) },
+            label = stringResource(R.string.prayer_minutes_label),
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             isError = state.error == PrayerError.MINUTES_INVALID,
-            supportingText = if (state.error == PrayerError.MINUTES_INVALID) {
-                { Text(stringResource(R.string.prayer_error_minutes)) }
-            } else null,
+            supportingText = if (state.error == PrayerError.MINUTES_INVALID) stringResource(R.string.prayer_error_minutes) else null,
             modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedTextField(
+        PanopliaTextField(
             value = state.note,
+            singleLine = false,
             onValueChange = onNoteChange,
-            label = { Text(stringResource(R.string.prayer_note_label)) },
-            supportingText = { Text(stringResource(R.string.prayer_note_hint)) },
+            label = stringResource(R.string.prayer_note_label),
+            supportingText = stringResource(R.string.prayer_note_hint),
             modifier = Modifier.fillMaxWidth(),
         )
-        Button(onClick = onSave, enabled = !state.saving, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-            Text(stringResource(R.string.prayer_save))
-        }
+        PrimaryButton(stringResource(R.string.prayer_save), onClick = onSave, enabled = !state.saving, icon = PanopliaIcons.Check, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
         InfoCard {
-            Text(stringResource(R.string.journal_title), style = MaterialTheme.typography.titleMedium)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                IconBadge(PanopliaIcons.Prayer, size = 36.dp)
+                Text(stringResource(R.string.journal_title), style = MaterialTheme.typography.titleMedium)
+            }
             Text(
                 if (state.pendingRequests > 0) {
                     pluralStringResource(R.plurals.prayer_journal_pending, state.pendingRequests, state.pendingRequests)
                 } else {
                     stringResource(R.string.prayer_journal_description)
                 },
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            OutlinedButton(onClick = onOpenJournal) { Text(stringResource(R.string.prayer_journal_open)) }
+            SecondaryButton(stringResource(R.string.prayer_journal_open), onClick = onOpenJournal, modifier = Modifier.padding(top = 4.dp))
         }
         TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.prayer_action_back)) }
     }

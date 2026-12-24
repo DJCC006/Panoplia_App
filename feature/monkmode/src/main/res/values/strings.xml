@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="monkmode_title">Modo Monje</string>
+    <string name="monkmode_subtitle">Protege tu mañana y tu atención</string>
+    <string name="monkmode_minutes_unit">min</string>
+    <string name="monkmode_minutes_less">Menos minutos: %1$s</string>
+    <string name="monkmode_minutes_more">Más minutos: %1$s</string>
     <string name="monkmode_action_back">Atrás</string>
     <string name="monkmode_action_cancel">Cancelar</string>
     <string name="monkmode_save">Guardar</string>

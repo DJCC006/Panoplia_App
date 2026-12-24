@@ -35,6 +35,8 @@
     <string name="week_action_back">Atrás</string>
 
     <string name="week_summary_title">Resumen de la semana</string>
+    <string name="week_stat_verses">versículos nuevos</string>
+    <string name="week_stat_retention">retención</string>
     <string name="week_retention">Retención: %1$d %% (%2$d de %3$d repasos en Bien o Fácil)</string>
     <string name="week_retention_none">Retención: aún no hay repasos esta semana.</string>
     <string name="week_pieces_none">Ninguna pieza de la armadura ha ganado XP esta semana.</string>
@@ -57,6 +59,9 @@
 
     <string name="week_plan_title">Próxima semana</string>
     <string name="week_plan_goal">Meta de versículos nuevos</string>
+    <string name="week_plan_unit">versículos</string>
+    <string name="week_plan_decrease">Bajar la meta</string>
+    <string name="week_plan_increase">Subir la meta</string>
     <string name="week_plan_choose">Elige qué versículos aprender: %1$d de %2$d.</string>
     <string name="week_plan_no_verses">No tienes versículos sin aprender. Agrega alguno en Memorizar para elegirlo aquí.</string>
     <string name="week_plan_save">Guardar plan</string>

@@ -8,24 +8,20 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -34,10 +30,16 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.panoplia.core.model.ArmorPieceId
 import com.panoplia.core.model.event.ProgressEvent
+import com.panoplia.core.ui.component.IconBadge
 import com.panoplia.core.ui.component.InfoCard
+import com.panoplia.core.ui.component.RankMedallion
 import com.panoplia.core.ui.component.ScreenHeader
+import com.panoplia.core.ui.component.SectionHeader
+import com.panoplia.core.ui.component.XpProgressBar
 import com.panoplia.core.ui.component.formatDate
 import com.panoplia.core.ui.component.rememberAppLocale
+import com.panoplia.core.ui.icon.ArmorPieceIcons
+import com.panoplia.core.ui.theme.PanopliaSpacing
 import com.panoplia.core.ui.theme.PanopliaTheme
 import com.panoplia.core.ui.theme.PanopliaVisualStyle
 import com.panoplia.domain.progression.ArmorPieces
@@ -75,14 +77,14 @@ private fun ArmorContent(state: ArmorUiState.Ready, modifier: Modifier = Modifie
     val status = state.status
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(horizontal = PanopliaSpacing.ScreenHorizontal, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(PanopliaSpacing.BetweenCards),
     ) {
         item { ScreenHeader(title = stringResource(R.string.armor_title), subtitle = stringResource(R.string.armor_subtitle)) }
         item { RankCard(status) }
-        item { SectionTitle(stringResource(R.string.armor_pieces_heading)) }
+        item { SectionHeader(stringResource(R.string.armor_pieces_heading), Modifier.padding(top = 12.dp)) }
         items(status.pieces, key = { it.id.value }) { PieceCard(it) }
-        item { SectionTitle(stringResource(R.string.armor_history_heading)) }
+        item { SectionHeader(stringResource(R.string.armor_history_heading), Modifier.padding(top = 12.dp)) }
         if (status.history.isEmpty()) {
             item {
                 Text(
@@ -92,14 +94,9 @@ private fun ArmorContent(state: ArmorUiState.Ready, modifier: Modifier = Modifie
                 )
             }
         } else {
-            items(status.history) { HistoryRow(it) }
+            item { HistoryCard(status.history) }
         }
     }
-}
-
-@Composable
-private fun SectionTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp).semantics { heading() })
 }
 
 @Composable
@@ -107,12 +104,8 @@ private fun RankCard(status: ArmorStatus) {
     val rankDescription = stringResource(R.string.armor_rank_description, status.rank.name)
     InfoCard(highlighted = true) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(72.dp).semantics { contentDescription = rankDescription }) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(status.rank.name, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
-                }
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            RankMedallion(status.rank.name, size = 64.dp, modifier = Modifier.semantics { contentDescription = rankDescription })
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.armor_rank_label, status.rank.name), style = MaterialTheme.typography.titleLarge)
                 Text(
                     stringResource(R.string.armor_average_level, String.format(rememberAppLocale(), "%.1f", status.averageLevel)),
@@ -122,12 +115,13 @@ private fun RankCard(status: ArmorStatus) {
                 nextRank(status.rank)?.let { next ->
                     Text(
                         stringResource(R.string.armor_next_rank, next.name, next.minAverageLevel),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
         }
+        XpProgressBar(progress = status.rankProgress, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
     }
 }
 
@@ -138,26 +132,32 @@ private fun PieceCard(piece: PieceStatus) {
     val labels = pieceLabels(piece.id)
     val progress = piece.progress
     InfoCard {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            IconBadge(pieceIcon(piece.id), size = 36.dp)
             Column(Modifier.weight(1f)) {
                 Text(labels?.let { stringResource(it.name) } ?: piece.id.value, style = MaterialTheme.typography.titleMedium)
-                labels?.let { Text(stringResource(it.passage), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                labels?.let { Text(stringResource(it.passage), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
-            Text(stringResource(R.string.armor_level, progress.level), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.armor_level, progress.level), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
-        LinearProgressIndicator(
-            progress = { progress.fraction },
-            modifier = Modifier.fillMaxWidth(),
-            trackColor = MaterialTheme.colorScheme.surface,
-            drawStopIndicator = {},
-        )
+        XpProgressBar(progress = progress.fraction, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
         Text(
             stringResource(R.string.armor_level_progress, progress.xpIntoLevel, progress.xpForNextLevel),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (piece.totalXp == 0 && labels != null) {
-            Text(stringResource(labels.howToEarn), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(labels.howToEarn), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun HistoryCard(history: List<XpAward>) {
+    InfoCard {
+        history.forEachIndexed { index, award ->
+            if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            HistoryRow(award)
         }
     }
 }
@@ -165,17 +165,27 @@ private fun PieceCard(piece: PieceStatus) {
 @Composable
 private fun HistoryRow(award: XpAward) {
     val piece = pieceLabels(award.piece)?.let { stringResource(it.name) } ?: award.piece.value
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(sourceLabel(award.source)), style = MaterialTheme.typography.bodyMedium)
             Text(
                 stringResource(R.string.armor_history_detail, formatDate(award.date, FormatStyle.MEDIUM), piece),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Text(stringResource(R.string.armor_xp_gain, award.amount), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        Text(stringResource(R.string.armor_xp_gain, award.amount), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
     }
+}
+
+private fun pieceIcon(id: ArmorPieceId): ImageVector = when (id) {
+    ArmorPieceId.BELT_OF_TRUTH -> ArmorPieceIcons.Belt
+    ArmorPieceId.BREASTPLATE_OF_RIGHTEOUSNESS -> ArmorPieceIcons.Breastplate
+    ArmorPieceId.GOSPEL_OF_PEACE -> ArmorPieceIcons.Shoes
+    ArmorPieceId.SHIELD_OF_FAITH -> ArmorPieceIcons.Shield
+    ArmorPieceId.HELMET_OF_SALVATION -> ArmorPieceIcons.Helmet
+    ArmorPieceId.SWORD_OF_THE_SPIRIT -> ArmorPieceIcons.Sword
+    else -> ArmorPieceIcons.Prayer
 }
 
 private fun previewStatus(): ArmorStatus {

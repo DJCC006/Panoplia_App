@@ -14,10 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -33,6 +31,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.panoplia.core.model.ReadingPlanType
 import com.panoplia.core.ui.component.InfoCard
+import com.panoplia.core.ui.component.PrimaryButton
+import com.panoplia.core.ui.component.SecondaryButton
+import com.panoplia.core.ui.icon.PanopliaIcons
+import com.panoplia.core.ui.theme.PanopliaSpacing
 import com.panoplia.core.ui.component.ScreenHeader
 import com.panoplia.core.ui.component.formatDate
 import kotlinx.coroutines.Dispatchers
@@ -149,8 +151,8 @@ internal fun SettingsScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(horizontal = PanopliaSpacing.ScreenHorizontal, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(PanopliaSpacing.BetweenCards),
     ) {
         ScreenHeader(title = stringResource(R.string.settings_title))
 
@@ -162,7 +164,7 @@ internal fun SettingsScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         stringResource(R.string.settings_plan_started, formatDate(start, FormatStyle.LONG)),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
@@ -173,7 +175,7 @@ internal fun SettingsScreen(
 
         InfoCard {
             Text(stringResource(R.string.settings_goal), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.settings_goal_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.settings_goal_description), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             GoalStepper(goal = state.weeklyGoal, onChange = onWeeklyGoalChange)
         }
 
@@ -192,14 +194,14 @@ internal fun SettingsScreen(
 
         InfoCard {
             Text(stringResource(R.string.settings_liferules), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.settings_liferules_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedButton(onClick = onOpenLifeRules) { Text(stringResource(R.string.settings_liferules_open)) }
+            Text(stringResource(R.string.settings_liferules_description), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SecondaryButton(stringResource(R.string.settings_liferules_open), onClick = onOpenLifeRules, modifier = Modifier.padding(top = 4.dp))
         }
 
         InfoCard {
             Text(stringResource(R.string.settings_monkmode), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.settings_monkmode_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedButton(onClick = onOpenMonkMode) { Text(stringResource(R.string.settings_monkmode_open)) }
+            Text(stringResource(R.string.settings_monkmode_description), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SecondaryButton(stringResource(R.string.settings_monkmode_open), onClick = onOpenMonkMode, modifier = Modifier.padding(top = 4.dp))
         }
 
         InfoCard {
@@ -215,16 +217,16 @@ internal fun SettingsScreen(
 
         InfoCard {
             Text(stringResource(R.string.settings_backup), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.settings_backup_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = onExport, enabled = !state.busy, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.settings_export)) }
-                OutlinedButton(onClick = onImport, enabled = !state.busy, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.settings_import)) }
+            Text(stringResource(R.string.settings_backup_description), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 4.dp)) {
+                PrimaryButton(stringResource(R.string.settings_export), onClick = onExport, enabled = !state.busy, icon = PanopliaIcons.Backup, modifier = Modifier.weight(1f))
+                SecondaryButton(stringResource(R.string.settings_import), onClick = onImport, enabled = !state.busy, modifier = Modifier.weight(1f))
             }
         }
 
         Text(
             stringResource(R.string.settings_privacy),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

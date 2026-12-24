@@ -16,10 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -47,6 +44,10 @@ import com.panoplia.domain.monkmode.ObserveFocusSession
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.LocalTime
+import com.panoplia.core.ui.component.SecondaryButton
+import com.panoplia.core.ui.theme.PanopliaSpacing
+import com.panoplia.core.ui.component.Stepper
+import com.panoplia.core.ui.component.ChoiceChip
 
 private enum class Picker { START, DEADLINE, ALLOWED, NEW_RULE }
 
@@ -63,10 +64,10 @@ internal fun MonkModeSettingsRoute(onBack: () -> Unit, viewModel: MonkModeViewMo
         return
     }
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = PanopliaSpacing.ScreenHorizontal, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(PanopliaSpacing.BetweenCards),
     ) {
-        ScreenHeader(title = stringResource(R.string.monkmode_title))
+        ScreenHeader(title = stringResource(R.string.monkmode_title), subtitle = stringResource(R.string.monkmode_subtitle))
         if (!state.editable) {
             InfoCard(highlighted = true) { Text(stringResource(R.string.monkmode_read_only)) }
         }
@@ -106,15 +107,15 @@ private fun FocusCard(state: MonkModeUiState, viewModel: MonkModeViewModel) {
             Hint(stringResource(R.string.monkmode_focus_description))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ObserveFocusSession.DURATIONS_MINUTES.forEach { minutes ->
-                    FilterChip(
+                    ChoiceChip(
+                        text = stringResource(R.string.monkmode_minutes, minutes),
                         selected = state.focusMinutes == minutes,
                         onClick = { viewModel.selectFocusMinutes(minutes) },
-                        label = { Text(stringResource(R.string.monkmode_minutes, minutes)) },
                     )
                 }
             }
             val empty = state.rules.isEmpty() && state.siteRules.isEmpty()
-            FilledTonalButton(onClick = viewModel::askStartFocus, enabled = !empty) { Text(stringResource(R.string.monkmode_focus_start)) }
+            SecondaryButton(stringResource(R.string.monkmode_focus_start), onClick = viewModel::askStartFocus, enabled = !empty)
             if (empty) Hint(stringResource(R.string.monkmode_focus_empty))
         }
     }
@@ -130,14 +131,14 @@ private fun SitesCard(state: MonkModeUiState, viewModel: MonkModeViewModel) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.monkmode_rule_summary, formatTime(rule.start), formatTime(rule.end), daysSummary(rule.days)),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
                 TextButton(onClick = { viewModel.editSite(rule) }, enabled = state.editable) { Text(stringResource(R.string.monkmode_rule_edit)) }
             }
         }
-        OutlinedButton(onClick = viewModel::newSite, enabled = state.editable) { Text(stringResource(R.string.monkmode_site_add)) }
+        SecondaryButton(stringResource(R.string.monkmode_site_add), onClick = viewModel::newSite, enabled = state.editable)
         Hint(stringResource(R.string.monkmode_sites_browsers))
     }
 }
@@ -149,9 +150,7 @@ private fun ServiceCard() {
     InfoCard {
         Text(stringResource(R.string.monkmode_service_title), style = MaterialTheme.typography.titleMedium)
         Text(stringResource(R.string.monkmode_service_description), style = MaterialTheme.typography.bodyMedium)
-        FilledTonalButton(onClick = { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }) {
-            Text(stringResource(R.string.monkmode_service_open))
-        }
+        SecondaryButton(stringResource(R.string.monkmode_service_open), onClick = { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) })
         Hint(stringResource(R.string.monkmode_service_restricted))
         TextButton(
             onClick = {
@@ -170,7 +169,7 @@ private fun MorningCard(state: MonkModeUiState, viewModel: MonkModeViewModel, on
         TimeRow(stringResource(R.string.monkmode_start), config.start, state.editable) { onPick(Picker.START) }
         TimeRow(stringResource(R.string.monkmode_deadline), config.deadline, state.editable) { onPick(Picker.DEADLINE) }
         if (state.invalidWindow) {
-            Text(stringResource(R.string.monkmode_invalid_window), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            Text(stringResource(R.string.monkmode_invalid_window), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
         }
         MinutesRow(stringResource(R.string.monkmode_min_reading), config.minReadingMinutes, state.editable, viewModel::setMinReading)
         MinutesRow(stringResource(R.string.monkmode_min_prayer), config.minPrayerMinutes, state.editable, viewModel::setMinPrayer)
@@ -191,7 +190,7 @@ private fun RulesCard(state: MonkModeUiState, viewModel: MonkModeViewModel, onAd
         Text(stringResource(R.string.monkmode_rules), style = MaterialTheme.typography.titleMedium)
         Hint(stringResource(R.string.monkmode_rules_description))
         state.rules.forEach { rule -> RuleRow(rule, state.editable, viewModel) }
-        OutlinedButton(onClick = onAdd, enabled = state.editable) { Text(stringResource(R.string.monkmode_rule_add)) }
+        SecondaryButton(stringResource(R.string.monkmode_rule_add), onClick = onAdd, enabled = state.editable)
     }
 }
 
@@ -201,7 +200,7 @@ private fun RuleRow(rule: BlockRule, editable: Boolean, viewModel: MonkModeViewM
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             stringResource(R.string.monkmode_rule_summary, formatTime(rule.start), formatTime(rule.end), daysSummary(rule.days)),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
@@ -223,7 +222,7 @@ private fun SwitchRow(label: String, checked: Boolean, enabled: Boolean, onChang
 @Composable
 internal fun TimeRow(label: String, time: LocalTime, enabled: Boolean = true, onChange: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label, modifier = Modifier.weight(1f))
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         TextButton(onClick = onChange, enabled = enabled) { Text(formatTime(time), style = MaterialTheme.typography.titleMedium) }
     }
 }
@@ -231,13 +230,20 @@ internal fun TimeRow(label: String, time: LocalTime, enabled: Boolean = true, on
 @Composable
 private fun MinutesRow(label: String, minutes: Int, enabled: Boolean, onChange: (Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label, modifier = Modifier.weight(1f))
-        TextButton(onClick = { onChange(minutes - 1) }, enabled = enabled && minutes > MonkModeViewModel.MINUTES_RANGE.first) { Text("−") }
-        Text(stringResource(R.string.monkmode_minutes, minutes))
-        TextButton(onClick = { onChange(minutes + 1) }, enabled = enabled && minutes < MonkModeViewModel.MINUTES_RANGE.last) { Text("+") }
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Stepper(
+            value = minutes,
+            onDecrease = { onChange(minutes - 1) },
+            onIncrease = { onChange(minutes + 1) },
+            canDecrease = enabled && minutes > MonkModeViewModel.MINUTES_RANGE.first,
+            canIncrease = enabled && minutes < MonkModeViewModel.MINUTES_RANGE.last,
+            decreaseDescription = stringResource(R.string.monkmode_minutes_less, label),
+            increaseDescription = stringResource(R.string.monkmode_minutes_more, label),
+            unit = stringResource(R.string.monkmode_minutes_unit),
+        )
     }
 }
 
 @Composable
 internal fun Hint(text: String) =
-    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

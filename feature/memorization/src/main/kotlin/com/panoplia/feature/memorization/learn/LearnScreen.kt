@@ -6,17 +6,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,6 +34,11 @@ import com.panoplia.domain.srs.recall.LearningStep
 import com.panoplia.feature.memorization.R
 import com.panoplia.feature.memorization.common.ComparisonText
 import java.time.format.FormatStyle
+import com.panoplia.core.ui.component.PrimaryButton
+import com.panoplia.core.ui.component.SecondaryButton
+import com.panoplia.core.ui.component.XpProgressBar
+import com.panoplia.core.ui.component.PanopliaTextField
+import com.panoplia.core.ui.theme.PanopliaSpacing
 
 @Composable
 internal fun LearnRoute(onFinish: () -> Unit, viewModel: LearnViewModel = hiltViewModel()) {
@@ -75,14 +75,14 @@ internal fun LearnScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(horizontal = PanopliaSpacing.ScreenHorizontal, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(PanopliaSpacing.BetweenCards),
     ) {
         when (state) {
             LearnUiState.Loading -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             LearnUiState.NotFound -> {
                 Text(stringResource(R.string.learn_not_found))
-                Button(onClick = onFinish) { Text(stringResource(R.string.memorization_action_back)) }
+                PrimaryButton(stringResource(R.string.memorization_action_back), onClick = onFinish)
             }
             is LearnUiState.Finished -> FinishedContent(state, onFinish)
             is LearnUiState.Step -> {
@@ -91,10 +91,7 @@ internal fun LearnScreen(
                     title = state.item.verse.reference,
                     subtitle = stringResource(R.string.learn_step_counter, state.step.number, LearningStep.total, stepTitle(state.step)),
                 )
-                LinearProgressIndicator(
-                    progress = { state.step.number.toFloat() / LearningStep.total },
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                XpProgressBar(progress = state.step.number.toFloat() / LearningStep.total, modifier = Modifier.fillMaxWidth())
                 when (state.step) {
                     LearningStep.READ_ALOUD -> ReadAloudStep(state, onReadAloud, onNext)
                     LearningStep.CLOZE_25, LearningStep.CLOZE_50 -> ClozeStep(state, onClozeAnswer, onCheckCloze, onNext)
@@ -122,14 +119,14 @@ private fun ReadAloudStep(state: LearnUiState.Step, onReadAloud: () -> Unit, onN
     Text(stringResource(R.string.learn_read_instructions), style = MaterialTheme.typography.bodyLarge)
     InfoCard {
         Text(state.item.verse.text, style = MaterialTheme.typography.headlineSmall)
-        Text(state.item.verse.reference, style = MaterialTheme.typography.titleMedium)
+        Text(state.item.verse.reference, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
     }
     val done = state.readCount >= state.readTarget
     Text(stringResource(R.string.learn_read_count, state.readCount, state.readTarget), style = MaterialTheme.typography.titleMedium)
     if (done) {
-        Button(onClick = onNext, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.memorization_action_continue)) }
+        PrimaryButton(stringResource(R.string.memorization_action_continue), onClick = onNext, modifier = Modifier.fillMaxWidth())
     } else {
-        Button(onClick = onReadAloud, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.learn_read_done)) }
+        PrimaryButton(stringResource(R.string.learn_read_done), onClick = onReadAloud, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -160,23 +157,22 @@ private fun ClozeStep(
     }
     cloze.blanks.forEach { blank ->
         val result = cloze.results?.get(blank.id)
-        OutlinedTextField(
+        PanopliaTextField(
             value = cloze.answers[blank.id].orEmpty(),
             onValueChange = { onAnswer(blank.id, it) },
-            label = { Text(stringResource(R.string.learn_cloze_blank, blank.id + 1)) },
-            singleLine = true,
+            label = stringResource(R.string.learn_cloze_blank, blank.id + 1),
             isError = result == false,
             supportingText = when (result) {
-                true -> ({ Text(stringResource(R.string.learn_cloze_correct)) })
-                false -> ({ Text(stringResource(R.string.learn_cloze_answer, blank.answer)) })
+                true -> stringResource(R.string.learn_cloze_correct)
+                false -> stringResource(R.string.learn_cloze_answer, blank.answer)
                 null -> null
             },
             modifier = Modifier.fillMaxWidth(),
         )
     }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedButton(onClick = onCheck, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.memorization_action_check)) }
-        Button(onClick = onNext, enabled = cloze.results != null, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.memorization_action_continue)) }
+        SecondaryButton(stringResource(R.string.memorization_action_check), onClick = onCheck, modifier = Modifier.weight(1f))
+        PrimaryButton(stringResource(R.string.memorization_action_continue), onClick = onNext, enabled = cloze.results != null, modifier = Modifier.weight(1f))
     }
 }
 
@@ -190,10 +186,8 @@ private fun FirstLettersStep(state: LearnUiState.Step, onReveal: () -> Unit, onN
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedButton(onClick = onReveal, modifier = Modifier.weight(1f)) {
-            Text(stringResource(if (state.firstLettersRevealed) R.string.learn_hide_text else R.string.learn_show_text))
-        }
-        Button(onClick = onNext, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.memorization_action_continue)) }
+        SecondaryButton(stringResource(if (state.firstLettersRevealed) R.string.learn_hide_text else R.string.learn_show_text), onClick = onReveal, modifier = Modifier.weight(1f))
+        PrimaryButton(stringResource(R.string.memorization_action_continue), onClick = onNext, modifier = Modifier.weight(1f))
     }
 }
 
@@ -206,19 +200,18 @@ private fun WriteStep(
     onNext: () -> Unit,
 ) {
     Text(stringResource(R.string.learn_write_instructions), style = MaterialTheme.typography.bodyLarge)
-    OutlinedTextField(
+    PanopliaTextField(
         value = state.written,
+        singleLine = false,
         onValueChange = onWrittenChange,
-        label = { Text(stringResource(R.string.learn_write_label)) },
+        label = stringResource(R.string.learn_write_label),
         minLines = 4,
         enabled = state.comparison == null,
         modifier = Modifier.fillMaxWidth(),
     )
     val comparison = state.comparison
     if (comparison == null) {
-        Button(onClick = onCheck, enabled = state.written.isNotBlank(), modifier = Modifier.fillMaxWidth().height(52.dp)) {
-            Text(stringResource(R.string.memorization_action_check))
-        }
+        PrimaryButton(stringResource(R.string.memorization_action_check), onClick = onCheck, enabled = state.written.isNotBlank(), modifier = Modifier.fillMaxWidth())
     } else {
         InfoCard(highlighted = state.writePassed) {
             Text(
@@ -228,8 +221,8 @@ private fun WriteStep(
             ComparisonText(comparison)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = onRetry, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.learn_write_retry)) }
-            Button(onClick = onNext, enabled = !state.finishing, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.learn_finish)) }
+            SecondaryButton(stringResource(R.string.learn_write_retry), onClick = onRetry, modifier = Modifier.weight(1f))
+            PrimaryButton(stringResource(R.string.learn_finish), onClick = onNext, enabled = !state.finishing, modifier = Modifier.weight(1f))
         }
     }
 }
@@ -247,5 +240,5 @@ private fun FinishedContent(state: LearnUiState.Finished, onFinish: () -> Unit) 
         )
     }
     Box(Modifier.width(1.dp))
-    Button(onClick = onFinish, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.memorization_action_done)) }
+    PrimaryButton(stringResource(R.string.memorization_action_done), onClick = onFinish, modifier = Modifier.fillMaxWidth())
 }

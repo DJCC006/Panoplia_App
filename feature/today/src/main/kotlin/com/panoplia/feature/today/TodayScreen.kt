@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -312,12 +311,16 @@ private fun HeroSection(summary: TodaySummary, onOpenArmor: () -> Unit) {
                 contentDescription = description
             },
     ) {
+        // Dos mitades iguales, cada una centrada: el bloque queda simétrico y dentro de los márgenes.
         Row(
-            modifier = Modifier.padding(vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 RingedAvatar(progress = summary.rankProgress, size = 120.dp)
                 TagChip(text = stringResource(R.string.today_rank_chip, summary.rank.name, level))
                 Text(
@@ -326,16 +329,22 @@ private fun HeroSection(summary: TodaySummary, onOpenArmor: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 Text(
                     text = stringResource(R.string.today_stats_heading),
                     style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.5.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                summary.pieceLevels.chunked(2).forEach { pair ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        pair.forEach { piece -> PieceStat(piece, Modifier.weight(1f)) }
-                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+                // Columnas: piezas 1, 3, 5, 7 a la izquierda y 2, 4, 6 a la derecha.
+                Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    listOf(0, 1).forEach { column ->
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            summary.pieceLevels.filterIndexed { i, _ -> i % 2 == column }.forEach { PieceStat(it) }
+                        }
                     }
                 }
             }

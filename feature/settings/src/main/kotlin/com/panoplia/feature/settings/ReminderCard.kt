@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,6 +30,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.panoplia.core.model.EveningReminderConfig
 import com.panoplia.core.model.ReminderConfig
 import com.panoplia.core.ui.component.InfoCard
+import com.panoplia.core.ui.component.PanopliaTextField
 import com.panoplia.core.ui.component.TimeSelectDialog
 import com.panoplia.core.ui.component.formatTime
 import java.time.LocalTime
@@ -120,14 +120,14 @@ private fun ReminderCardBase(
         }
         Text(
             description,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (enabled) {
             if (!notificationsAllowed) {
                 Text(
                     stringResource(R.string.settings_reminder_blocked),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.error,
                 )
                 TextButton(
@@ -139,7 +139,7 @@ private fun ReminderCardBase(
                 ) { Text(stringResource(R.string.settings_reminder_open_system)) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.settings_reminder_time), modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.settings_reminder_time), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 Text(formatTime(time), style = MaterialTheme.typography.titleMedium)
                 TextButton(onClick = { choosingTime = true }) { Text(stringResource(R.string.settings_reminder_change_time)) }
             }
@@ -175,15 +175,14 @@ internal fun SettingsTextField(
 ) {
     var draft by rememberSaveable { mutableStateOf(value) }
     var focused by remember { mutableStateOf(false) }
-    OutlinedTextField(
+    PanopliaTextField(
         value = if (focused) draft else value,
         onValueChange = {
             draft = it.take(maxLength)
             onValueChange(draft)
         },
-        singleLine = true,
-        label = label?.let { { Text(it) } },
-        supportingText = supportingText?.let { { Text(it) } },
+        label = label,
+        supportingText = supportingText,
         modifier = modifier.onFocusChanged {
             if (it.isFocused && !focused) draft = value
             focused = it.isFocused

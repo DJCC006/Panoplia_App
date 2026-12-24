@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,6 +26,14 @@ import com.panoplia.core.model.LifeRule
 import com.panoplia.core.ui.component.InfoCard
 import com.panoplia.core.ui.component.ScreenHeader
 import com.panoplia.core.ui.theme.PanopliaTheme
+import com.panoplia.core.ui.component.PrimaryButton
+import com.panoplia.core.ui.component.PanopliaTextField
+import com.panoplia.core.ui.theme.PanopliaSpacing
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Surface
+import com.panoplia.core.ui.icon.PanopliaIcons
 
 @Composable
 fun LifeRulesRoute(onBack: () -> Unit, viewModel: LifeRulesViewModel = hiltViewModel()) {
@@ -63,7 +69,7 @@ internal fun LifeRulesScreen(
         return
     }
     Column(
-        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = PanopliaSpacing.ScreenHorizontal, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ScreenHeader(title = stringResource(R.string.liferules_title), subtitle = stringResource(R.string.liferules_subtitle))
@@ -72,12 +78,13 @@ internal fun LifeRulesScreen(
         if (state.rules.isEmpty()) {
             Text(stringResource(R.string.liferules_empty), style = MaterialTheme.typography.bodyMedium)
         }
-        state.rules.forEach { rule ->
+        state.rules.forEachIndexed { index, rule ->
             InfoCard {
                 if (state.editingId == rule.id) {
-                    OutlinedTextField(
+                    PanopliaTextField(
                         value = state.editingText,
                         onValueChange = onEditingTextChange,
+                        label = null,
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -86,9 +93,14 @@ internal fun LifeRulesScreen(
                         TextButton(onClick = onSaveEditing, enabled = state.editingText.isNotBlank()) { Text(stringResource(R.string.liferules_action_save)) }
                     }
                 } else {
-                    Text(rule.text, style = MaterialTheme.typography.titleMedium)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        RuleNumber(index + 1)
+                        Text(rule.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    }
                     Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-                        TextButton(onClick = { onRemove(rule.id) }) { Text(stringResource(R.string.liferules_action_remove)) }
+                        TextButton(onClick = { onRemove(rule.id) }) {
+                            Text(stringResource(R.string.liferules_action_remove), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                         TextButton(onClick = { onStartEditing(rule) }) { Text(stringResource(R.string.liferules_action_edit)) }
                     }
                 }
@@ -96,21 +108,33 @@ internal fun LifeRulesScreen(
         }
 
         if (state.canAdd) {
-            OutlinedTextField(
+            PanopliaTextField(
                 value = state.newText,
                 onValueChange = onNewTextChange,
-                label = { Text(stringResource(R.string.liferules_new_label)) },
-                placeholder = { Text(stringResource(R.string.liferules_new_placeholder)) },
+                label = stringResource(R.string.liferules_new_label),
+                placeholder = stringResource(R.string.liferules_new_placeholder),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Button(onClick = onAdd, enabled = state.newText.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.liferules_action_add))
-            }
+            PrimaryButton(stringResource(R.string.liferules_action_add), icon = PanopliaIcons.Add, onClick = onAdd, enabled = state.newText.isNotBlank(), modifier = Modifier.fillMaxWidth())
         } else {
-            Text(stringResource(R.string.liferules_limit, LifeRule.MAX_ACTIVE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.liferules_limit, LifeRule.MAX_ACTIVE), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.liferules_action_back)) }
+    }
+}
+
+/** Número de la regla en un círculo con borde dorado. */
+@Composable
+private fun RuleNumber(number: Int) {
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.primary,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+        modifier = Modifier.size(32.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) { Text(number.toString(), style = MaterialTheme.typography.labelLarge) }
     }
 }
 

@@ -5,15 +5,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,6 +32,12 @@ import com.panoplia.core.ui.component.formatTime
 import com.panoplia.core.ui.theme.PanopliaTheme
 import com.panoplia.domain.monkmode.CircuitStepStatus
 import com.panoplia.domain.monkmode.LockStatus
+import com.panoplia.core.ui.component.PrimaryButton
+import com.panoplia.core.ui.component.PanopliaTextField
+import com.panoplia.core.ui.theme.PanopliaSpacing
+import androidx.compose.foundation.layout.Row
+import com.panoplia.core.ui.component.IconBadge
+import com.panoplia.core.ui.icon.PanopliaIcons
 
 @Composable
 fun CircuitRoute(
@@ -74,13 +77,14 @@ internal fun CircuitScreen(
         return
     }
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = PanopliaSpacing.ScreenHorizontal, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (status.isLocked) {
             ScreenHeader(
                 title = stringResource(R.string.monkmode_locked_title),
                 subtitle = stringResource(R.string.monkmode_locked_subtitle, formatTime(status.config.deadline)),
+                accentSubtitle = true,
             )
         } else {
             ScreenHeader(
@@ -94,6 +98,8 @@ internal fun CircuitScreen(
                 ),
             )
         }
+        // El primer paso pendiente va en dorado, como la misión que toca en Hoy.
+        val current = status.steps.firstOrNull { !it.done }?.id
         status.steps.forEach { step ->
             val label = stepLabel(step.id)
             MissionCard(
@@ -102,15 +108,21 @@ internal fun CircuitScreen(
                 done = step.done,
                 stateDescription = stringResource(if (step.done) R.string.monkmode_step_done else R.string.monkmode_step_pending),
                 onClick = { onOpenStep(step.id) },
+                active = step.id == current,
             )
         }
         if (status.isLocked) {
             InfoCard {
-                Text(stringResource(R.string.monkmode_always_allowed), style = MaterialTheme.typography.bodyMedium)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    IconBadge(PanopliaIcons.Lock, size = 36.dp)
+                    Text(stringResource(R.string.monkmode_always_allowed), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                }
             }
-            TextButton(onClick = onStartEmergency, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.monkmode_emergency)) }
+            TextButton(onClick = onStartEmergency, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.monkmode_emergency), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         } else {
-            Button(onClick = onClose, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.monkmode_continue)) }
+            PrimaryButton(stringResource(R.string.monkmode_continue), onClick = onClose, modifier = Modifier.fillMaxWidth())
         }
     }
 
@@ -132,13 +144,13 @@ private fun EmergencyDialog(emergency: EmergencyState, onPhraseChange: (String) 
                     )
                 }
                 Text(stringResource(R.string.monkmode_emergency_write, stringResource(R.string.monkmode_emergency_phrase)))
-                OutlinedTextField(
+                PanopliaTextField(
                     value = emergency.typed,
+                    singleLine = false,
                     onValueChange = onPhraseChange,
+                    label = null,
                     isError = emergency.mismatch,
-                    supportingText = if (emergency.mismatch) {
-                        { Text(stringResource(R.string.monkmode_emergency_mismatch)) }
-                    } else null,
+                    supportingText = if (emergency.mismatch) stringResource(R.string.monkmode_emergency_mismatch) else null,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

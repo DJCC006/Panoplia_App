@@ -44,14 +44,14 @@ fun RingedAvatar(
             .size(size)
             .drawBehind {
                 val stroke = ringWidth.toPx()
-                // Brillo dorado difuso detrás del anillo.
+                // Brillo dorado difuso dentro del anillo: no se sale del tamaño del componente.
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(PanopliaPalette.AccentGoldGlow.copy(alpha = 0.18f), PanopliaPalette.AccentGoldGlow.copy(alpha = 0f)),
                         center = center,
-                        radius = this.size.minDimension * 0.62f,
+                        radius = this.size.minDimension / 2,
                     ),
-                    radius = this.size.minDimension * 0.62f,
+                    radius = this.size.minDimension / 2,
                 )
                 val inset = stroke / 2
                 val arcSize = Size(this.size.width - stroke, this.size.height - stroke)

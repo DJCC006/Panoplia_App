@@ -6,16 +6,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,6 +32,12 @@ import com.panoplia.core.ui.component.formatDate
 import com.panoplia.core.ui.theme.PanopliaTheme
 import java.time.LocalDate
 import java.time.format.FormatStyle
+import com.panoplia.core.ui.component.PrimaryButton
+import com.panoplia.core.ui.component.SecondaryButton
+import com.panoplia.core.ui.theme.PanopliaSpacing
+import com.panoplia.core.ui.component.CompletionIndicator
+import com.panoplia.core.ui.component.IconBadge
+import com.panoplia.core.ui.icon.ArmorPieceIcons
 
 @Composable
 fun CheckInRoute(onBack: () -> Unit, onEditRules: () -> Unit, viewModel: CheckInViewModel = hiltViewModel()) {
@@ -57,16 +59,17 @@ internal fun CheckInScreen(
         return
     }
     Column(
-        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = PanopliaSpacing.ScreenHorizontal, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ScreenHeader(
             title = stringResource(R.string.checkin_title),
-            subtitle = state.date?.let { formatDate(it, FormatStyle.FULL) },
+            subtitle = state.date?.let { formatDate(it, FormatStyle.FULL).replaceFirstChar { c -> c.uppercase() } },
+            accentSubtitle = true,
         )
         if (state.rules.isEmpty()) {
             Text(stringResource(R.string.checkin_no_rules), style = MaterialTheme.typography.bodyLarge)
-            Button(onClick = onEditRules, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.checkin_write_rules)) }
+            PrimaryButton(stringResource(R.string.checkin_write_rules), onClick = onEditRules, modifier = Modifier.fillMaxWidth())
         } else {
             Text(stringResource(R.string.checkin_question), style = MaterialTheme.typography.bodyLarge)
             InfoCard {
@@ -76,8 +79,8 @@ internal fun CheckInScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth().toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle(rule.id) }),
                     ) {
-                        Checkbox(checked = checked, onCheckedChange = null)
-                        Text(rule.text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 8.dp, top = 12.dp, bottom = 12.dp))
+                        CompletionIndicator(done = checked, size = 24.dp)
+                        Text(rule.text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp))
                     }
                 }
             }
@@ -85,9 +88,7 @@ internal fun CheckInScreen(
                 pluralStringResource(R.plurals.checkin_kept_summary, state.rules.size, state.keptCount, state.rules.size),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            Button(onClick = onSave, enabled = !state.saving && (state.dirty || !state.checkedIn), modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                Text(stringResource(if (state.checkedIn) R.string.checkin_update else R.string.checkin_save))
-            }
+            PrimaryButton(stringResource(if (state.checkedIn) R.string.checkin_update else R.string.checkin_save), onClick = onSave, enabled = !state.saving && (state.dirty || !state.checkedIn), modifier = Modifier.fillMaxWidth())
             if (state.checkedIn && !state.dirty) {
                 Text(
                     stringResource(if (state.justSaved) R.string.checkin_saved else R.string.checkin_already_done),
@@ -95,11 +96,14 @@ internal fun CheckInScreen(
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
-            Text(stringResource(R.string.checkin_no_penalty), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedButton(onClick = onEditRules, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.checkin_edit_rules)) }
+            Text(stringResource(R.string.checkin_no_penalty), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SecondaryButton(stringResource(R.string.checkin_edit_rules), onClick = onEditRules, modifier = Modifier.fillMaxWidth())
         }
         InfoCard {
-            Text(stringResource(R.string.checkin_day_xp, state.todayXp), style = MaterialTheme.typography.titleMedium)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                IconBadge(ArmorPieceIcons.Breastplate, size = 36.dp, accent = state.todayXp > 0)
+                Text(stringResource(R.string.checkin_day_xp, state.todayXp), style = MaterialTheme.typography.titleMedium)
+            }
         }
         TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.liferules_action_back)) }
     }

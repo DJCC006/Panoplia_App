@@ -1,5 +1,6 @@
 package com.panoplia.feature.memorization.review
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,11 +14,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,6 +36,11 @@ import com.panoplia.feature.memorization.R
 import com.panoplia.feature.memorization.common.ComparisonText
 import com.panoplia.feature.memorization.common.gradeLabel
 import com.panoplia.feature.memorization.common.intervalLabel
+import com.panoplia.core.ui.component.PrimaryButton
+import com.panoplia.core.ui.component.SecondaryButton
+import com.panoplia.core.ui.component.XpProgressBar
+import com.panoplia.core.ui.component.PanopliaTextField
+import com.panoplia.core.ui.theme.PanopliaSpacing
 
 @Composable
 internal fun ReviewRoute(onFinish: () -> Unit, viewModel: ReviewViewModel = hiltViewModel()) {
@@ -66,8 +69,8 @@ internal fun ReviewScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(horizontal = PanopliaSpacing.ScreenHorizontal, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(PanopliaSpacing.BetweenCards),
     ) {
         when (state) {
             ReviewUiState.Loading -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -91,17 +94,18 @@ private fun CardContent(
         title = stringResource(R.string.review_title),
         subtitle = stringResource(R.string.review_counter, state.position, state.total),
     )
-    LinearProgressIndicator(progress = { (state.position - 1).toFloat() / state.total }, modifier = Modifier.fillMaxWidth())
+    XpProgressBar(progress = (state.position - 1).toFloat() / state.total, modifier = Modifier.fillMaxWidth())
 
     val verse = state.item.verse
     if (state.mode == RecallMode.REFERENCE_TO_TEXT) {
         Text(stringResource(R.string.review_prompt_text), style = MaterialTheme.typography.bodyLarge)
         InfoCard { Text(verse.reference, style = MaterialTheme.typography.headlineMedium) }
         if (!state.revealed) {
-            OutlinedTextField(
+            PanopliaTextField(
                 value = state.answer,
+                singleLine = false,
                 onValueChange = onAnswerChange,
-                label = { Text(stringResource(R.string.review_answer_label)) },
+                label = stringResource(R.string.review_answer_label),
                 minLines = 3,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -115,15 +119,15 @@ private fun CardContent(
     if (!state.revealed) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (state.mode == RecallMode.REFERENCE_TO_TEXT && state.hint == null) {
-                OutlinedButton(onClick = onHint, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.review_hint)) }
+                SecondaryButton(stringResource(R.string.review_hint), onClick = onHint, modifier = Modifier.weight(1f))
             }
-            Button(onClick = onReveal, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.review_reveal)) }
+            PrimaryButton(stringResource(R.string.review_reveal), onClick = onReveal, modifier = Modifier.weight(1f))
         }
         return
     }
 
     InfoCard(highlighted = true) {
-        Text(verse.reference, style = MaterialTheme.typography.titleMedium)
+        Text(verse.reference, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
         Text(verse.text, style = MaterialTheme.typography.bodyLarge)
     }
     state.comparison?.let { InfoCard { ComparisonText(it) } }
@@ -149,11 +153,29 @@ private fun GradeButton(grade: Grade, interval: Int?, enabled: Boolean, onClick:
             if (interval != null) Text(intervalLabel(interval), style = MaterialTheme.typography.labelSmall)
         }
     }
+    // «Bien» es la respuesta esperada: dorada y rellena. «Otra vez» va neutra; el resto con borde dorado.
+    val colors = MaterialTheme.colorScheme
     val padding = ButtonDefaults.TextButtonContentPadding
-    if (grade == Grade.AGAIN) {
-        OutlinedButton(onClick = onClick, enabled = enabled, modifier = modifier.height(64.dp), contentPadding = padding) { content() }
+    val shape = MaterialTheme.shapes.medium
+    if (grade == Grade.GOOD) {
+        Button(
+            onClick = onClick,
+            enabled = enabled,
+            shape = shape,
+            colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
+            modifier = modifier.height(64.dp),
+            contentPadding = padding,
+        ) { content() }
     } else {
-        FilledTonalButton(onClick = onClick, enabled = enabled, modifier = modifier.height(64.dp), contentPadding = padding) { content() }
+        OutlinedButton(
+            onClick = onClick,
+            enabled = enabled,
+            shape = shape,
+            border = BorderStroke(1.dp, if (grade == Grade.AGAIN) colors.outline else colors.primary),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = if (grade == Grade.AGAIN) colors.onSurface else colors.primary),
+            modifier = modifier.height(64.dp),
+            contentPadding = padding,
+        ) { content() }
     }
 }
 
@@ -176,5 +198,5 @@ private fun SummaryContent(state: ReviewUiState.Summary, onFinish: () -> Unit) {
             }
         }
     }
-    Button(onClick = onFinish, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.memorization_action_done)) }
+    PrimaryButton(stringResource(R.string.memorization_action_done), onClick = onFinish, modifier = Modifier.fillMaxWidth())
 }

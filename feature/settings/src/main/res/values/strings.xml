@@ -12,6 +12,8 @@
     <string name="plan_one_year_description">De 3 a 4 capítulos por día, de Génesis a Apocalipsis.</string>
     <string name="plan_book_selected">%1$s (%2$d capítulos)</string>
     <string name="goal_unit">versículos por semana</string>
+    <string name="goal_decrease">Bajar la meta</string>
+    <string name="goal_increase">Subir la meta</string>
 
     <string name="settings_title">Ajustes</string>
     <string name="settings_plan">Plan de lectura</string>

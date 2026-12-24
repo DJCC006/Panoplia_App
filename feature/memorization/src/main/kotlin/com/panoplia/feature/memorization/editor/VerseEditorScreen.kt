@@ -7,16 +7,12 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,6 +28,10 @@ import com.panoplia.core.model.VerseCategory
 import com.panoplia.core.ui.component.ScreenHeader
 import com.panoplia.feature.memorization.R
 import com.panoplia.feature.memorization.common.categoryLabel
+import com.panoplia.core.ui.component.PanopliaTextField
+import com.panoplia.core.ui.component.PrimaryButton
+import com.panoplia.core.ui.theme.PanopliaSpacing
+import com.panoplia.core.ui.component.ChoiceChip
 
 @Composable
 internal fun VerseEditorRoute(
@@ -87,7 +87,7 @@ internal fun VerseEditorScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
+            .padding(horizontal = PanopliaSpacing.ScreenHorizontal, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         TextButton(onClick = onBack) { Text(stringResource(R.string.memorization_action_back)) }
@@ -95,51 +95,46 @@ internal fun VerseEditorScreen(
             title = stringResource(if (state.isNew) R.string.editor_title_new else R.string.editor_title_edit),
             subtitle = stringResource(R.string.editor_subtitle),
         )
-        OutlinedTextField(
+        PanopliaTextField(
             value = state.reference,
             onValueChange = onReferenceChange,
-            label = { Text(stringResource(R.string.editor_reference)) },
-            placeholder = { Text(stringResource(R.string.editor_reference_placeholder)) },
+            label = stringResource(R.string.editor_reference),
+            placeholder = stringResource(R.string.editor_reference_placeholder),
             singleLine = true,
             isError = EditorField.REFERENCE in state.missingFields,
-            supportingText = if (EditorField.REFERENCE in state.missingFields) ({ Text(required) }) else null,
+            supportingText = if (EditorField.REFERENCE in state.missingFields) required else null,
             modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedTextField(
+        PanopliaTextField(
             value = state.text,
             onValueChange = onTextChange,
-            label = { Text(stringResource(R.string.editor_text)) },
+            label = stringResource(R.string.editor_text),
+            singleLine = false,
             minLines = 4,
             isError = EditorField.TEXT in state.missingFields,
-            supportingText = if (EditorField.TEXT in state.missingFields) ({ Text(required) }) else null,
+            supportingText = if (EditorField.TEXT in state.missingFields) required else null,
             modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedTextField(
+        PanopliaTextField(
             value = state.version,
             onValueChange = onVersionChange,
-            label = { Text(stringResource(R.string.editor_version)) },
+            label = stringResource(R.string.editor_version),
             singleLine = true,
             isError = EditorField.VERSION in state.missingFields,
-            supportingText = if (EditorField.VERSION in state.missingFields) ({ Text(required) }) else null,
+            supportingText = if (EditorField.VERSION in state.missingFields) required else null,
             modifier = Modifier.fillMaxWidth(),
         )
         Text(stringResource(R.string.editor_category), style = MaterialTheme.typography.titleMedium)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             VerseCategory.entries.forEach { category ->
-                FilterChip(
+                ChoiceChip(
+                    text = categoryLabel(category),
                     selected = state.category == category,
                     onClick = { onCategoryChange(category) },
-                    label = { Text(categoryLabel(category)) },
                 )
             }
         }
-        Button(
-            onClick = onSave,
-            enabled = !state.saving,
-            modifier = Modifier.fillMaxWidth().height(52.dp).padding(top = 4.dp),
-        ) {
-            Text(stringResource(R.string.editor_save))
-        }
+        PrimaryButton(stringResource(R.string.editor_save), onClick = onSave, enabled = !state.saving, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
         if (!state.isNew) {
             TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.editor_delete), color = MaterialTheme.colorScheme.error)

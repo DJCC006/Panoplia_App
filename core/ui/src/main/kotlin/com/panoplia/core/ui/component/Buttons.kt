@@ -37,8 +37,9 @@ fun PrimaryButton(
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
-            disabledContainerColor = MaterialTheme.colorScheme.outline,
-            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            // Desactivado: dorado apagado, para que no pese más que el resto de la tarjeta.
+            disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+            disabledContentColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
         ),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
     ) { ButtonContent(text, icon) }
