@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 /** Botón primario (CTA): fondo dorado, texto oscuro en negrita, alto mínimo 48 dp, radio 12. */
@@ -64,6 +65,31 @@ fun SecondaryButton(
         colors = ButtonDefaults.outlinedButtonColors(contentColor = accent, disabledContentColor = colors.onSurfaceVariant),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
     ) { ButtonContent(text, icon) }
+}
+
+/** Botón dorado compacto para la cabecera de una pantalla («+ Añadir» en Memorizar). */
+@Composable
+fun CompactPrimaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.defaultMinSize(minHeight = 36.dp),
+        shape = MaterialTheme.shapes.small,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+        ),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
+            Text(text, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold))
+        }
+    }
 }
 
 @Composable

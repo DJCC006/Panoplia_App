@@ -8,9 +8,9 @@
 
 | | |
 | --- | --- |
-| **Fase** | **Nuevo UI (RPG oscuro y dorado, D-065): bloque 1 hecho** (sistema de diseño en `:core:ui`, barra inferior, ventana oscura); faltan las pantallas según los mock-ups de `ref_assets/`. **Fase 3 (pulido), primera parte hecha:** revisión semanal completa y recordatorio de la noche (D-062 a D-064). Por decisión del usuario, el calendario de constancia, las estadísticas, la pantalla Progreso y el tema visual quedan para decidir con el uso. **Fase 2.5 (Modo Monje web): desarrollo completo** (sitios bloqueados, sesiones de enfoque, intentos registrados, día sin distracciones → Coraza). **Fase 2 (armadura): desarrollo completo** (bloques 1 a 4: XP, niveles, rango, Armadura; reglas de vida y cierre del día; bonus de misiones y XP del Modo Monje; diario de oración; servicio y reflexión semanal). Pendiente: su criterio de salida (las reglas de XP se sienten justas tras 2 semanas). Fases 1 y 1.5: pendiente probarlas en el teléfono real y el criterio de salida (2 semanas de uso diario). |
+| **Fase** | **Nuevo UI (RPG oscuro y dorado, D-065 y D-066): bloques 1 y 2 hechos** (sistema de diseño en `:core:ui`, barra inferior, ventana oscura; Hoy, Leer y Memorizar según los mock-ups). Faltan el bloque 3 (Armadura y Ajustes) y el 4 (pantallas sin mock-up). **Fase 3 (pulido), primera parte hecha:** revisión semanal completa y recordatorio de la noche (D-062 a D-064). Por decisión del usuario, el calendario de constancia, las estadísticas, la pantalla Progreso y el tema visual quedan para decidir con el uso. **Fase 2.5 (Modo Monje web): desarrollo completo** (sitios bloqueados, sesiones de enfoque, intentos registrados, día sin distracciones → Coraza). **Fase 2 (armadura): desarrollo completo** (bloques 1 a 4: XP, niveles, rango, Armadura; reglas de vida y cierre del día; bonus de misiones y XP del Modo Monje; diario de oración; servicio y reflexión semanal). Pendiente: su criterio de salida (las reglas de XP se sienten justas tras 2 semanas). Fases 1 y 1.5: pendiente probarlas en el teléfono real y el criterio de salida (2 semanas de uso diario). |
 | **Build** | `./gradlew assembleDebug test` verde, sin warnings del compilador. |
-| **Pruebas** | 233 pasando (dominio 112, común 1, datos 38, features 58, notificaciones 14, arquitectura 10). |
+| **Pruebas** | 235 pasando (dominio 114, común 1, datos 38, features 58, notificaciones 14, arquitectura 10). |
 | **Base de datos** | Room v9 (migraciones automáticas v1→…→v9, probadas; v9 añade `planned_verses` y el recordatorio de la noche, D-064; v8 añade sitios, sesiones de enfoque e intentos, D-061). El XP se calcula desde `progress_events` (D-043); v5 añade las reglas de vida (D-049, D-050), v6 el diario de oración (D-052) y v7 las semanas (D-054). |
 | **APK** | `app/build/outputs/apk/debug/app-debug.apk` (versión 0.10.0). Verificado en el emulador `panoplia` (Android 16, API 36). No probado en un teléfono real. |
 | **Git** | Rama `master`. La Fase 1.5 está en `3c15ee4` ("trabajos en fase 2"). El bloque 1 de la Fase 2 está en `09df0fe` ("pending things"). Los bloques 2, 3 y 4, el ajuste del historial y la Fase 2.5 tienen commit (hasta `0cbf626`). La primera parte de la Fase 3 está **sin commit** (incluye `schemas/.../9.json`). |
@@ -79,6 +79,16 @@ Después (según el roadmap del spec):
 - Sin icono propio de la app. La ventana ya usa `Theme.Panoplia` (fondo oscuro desde el arranque).
 
 ## Registro de trabajo
+
+### 2026-12-24: nuevo UI, bloque 2 (Hoy, Leer y Memorizar)
+
+- **Pedido del usuario:** seguir con el bloque 2. El usuario dejó el retrato `ref_assets/profile-1.jpg` (caballero con corona de espinas), que ahora es el avatar.
+- **`:core:ui`:** `RingedAvatar` (retrato en anillo de avance dorado con brillo suave; imagen `core_ui_avatar_knight.jpg`), `ArmorPieceIcons` (siete íconos de trazo dibujados a mano: cinturón, coraza, calzado, escudo, yelmo, espada y vela para la oración), `PanopliaTextField` (fondo de tarjeta, borde dorado al enfocar), `IconBadge` (ícono en recuadro), `CompactPrimaryButton` («+ Añadir»).
+- **Dominio:** `ArmorStatus.rankProgress` (avance al siguiente rango contando el XP dentro de cada nivel; S = lleno). 2 pruebas.
+- **Hoy:** fecha dorada bajo el título; retrato con el anillo de rango, etiqueta «Rango E · Nv. 1,0» y XP de hoy; cuadrícula «STATS» con el nivel de las siete piezas; misión que toca en dorado (la misma que abre «Empezar sesión»); botón dorado justo después de las misiones; cierre del día y semana debajo. Todo el bloque superior abre Armadura. `TodaySummary` gana `pieceLevels` y `rankProgress`.
+- **Leer:** subtítulo «Lectura y Quest», tarjeta del plan con ícono de libro, campos `PanopliaTextField`, botón dorado con marca; tarjeta de lectura hecha con indicador.
+- **Memorizar:** «+ Añadir» compacto en la cabecera; tarjeta de repasos con ícono de premio y botón dorado (o marca neutra si está al día); meta semanal con `XpProgressBar`; versículos en `InfoCard` con etiquetas (categoría, etapa, próximo repaso, elegido para la semana) y botón secundario para aprender. Los elegidos para la semana se destacan en dorado.
+- **Verificado en el emulador:** las tres pantallas siguen los mock-ups; sin cierres. 235 pruebas en verde, sin warnings.
 
 ### 2026-12-24: nuevo UI, bloque 1 (sistema de diseño)
 

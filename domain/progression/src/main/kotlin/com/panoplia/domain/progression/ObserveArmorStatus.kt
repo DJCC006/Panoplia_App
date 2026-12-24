@@ -42,6 +42,19 @@ data class ArmorStatus(
         get() = pieces.minWithOrNull(compareBy<PieceStatus> { weekXp[it.id] ?: 0 }.thenBy { it.totalXp })
             ?.takeIf { it != strongestThisWeek }
 
+    /**
+     * Avance (0–1) del rango actual al siguiente. Cuenta el XP dentro de cada nivel para que el
+     * avance se note antes de subir de nivel; en el rango S siempre vale 1.
+     */
+    val rankProgress: Float
+        get() {
+            val next = Rank.entries.getOrNull(rank.ordinal + 1) ?: return 1f
+            if (pieces.isEmpty()) return 0f
+            val effective = pieces.map { it.progress.level + it.progress.fraction.toDouble() }.average()
+            val from = rank.minAverageLevel
+            return ((effective - from) / (next.minAverageLevel - from)).toFloat().coerceIn(0f, 1f)
+        }
+
     companion object {
         const val HISTORY_SIZE = 5
     }

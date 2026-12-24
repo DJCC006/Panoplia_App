@@ -2,7 +2,7 @@
 
 > Documento vivo. Describe la arquitectura **tal como está implementada**. Se actualiza en cada cambio que añada, quite o reorganice módulos, interfaces, entidades o reglas. La especificación de producto está en [PANOPLIA_SPEC.md](PANOPLIA_SPEC.md), el registro de trabajo en [HANDOFF.md](HANDOFF.md) y las decisiones puntuales en [docs/decisions.md](docs/decisions.md).
 
-Última actualización: 2026-12-24 (nuevo UI, bloque 1: sistema de diseño oscuro y dorado en `:core:ui` y barra inferior).
+Última actualización: 2026-12-24 (nuevo UI, bloque 2: Hoy, Leer y Memorizar según los mock-ups).
 
 ## 1. Principios
 
@@ -58,7 +58,7 @@ panoplia_app/
 | `:core:common` | JVM | Utilidades transversales inyectables | `TimeProvider` / `SystemTimeProvider` (`observeToday()` y `observeMinute()` emiten al cambiar el día o el minuto), `stopwatch()`, `localNow()`, `DispatcherProvider` / `DefaultDispatcherProvider`, `LocalDate.weekStart()` / `weekEnd()` (semanas de lunes a domingo) |
 | `:core:testing` | JVM | Dobles de prueba compartidos por las features | `FakeVerseRepository`, `FakeReadingRepository`, `FakeSettingsRepository`, `FakeWeeklyGoalRepository`, `FakeReviewLogRepository`, `FakeBackupRepository`, `FakePrayerRepository`, `FakeMonkModeRepository`, `FakeProgressEventRepository`, `FakeLifeRuleRepository`, `FakePrayerJournalRepository`, `FakeWeeklyEntryRepository`, `TestDispatcherProvider`, `FakeCircuitStep`, `FakeBlockerController`, `FakeProgressEventSink`, `FixedTimeProvider`, `MainDispatcherRule` |
 | `:core:database` | Android lib | Room, implementaciones de repositorio, respaldo JSON | `PanopliaDatabase` (v9), `PanopliaMigrations`, 20 entidades + `VerseWithCardRelation`, 12 DAOs, `Mappers.kt`, `repository/` (`RoomVerseRepository`, `RoomReviewLogRepository`, `RoomReadingRepository`, `RoomSettingsRepository`, `RoomWeeklyGoalRepository`, `RoomPrayerRepository`, `RoomMonkModeRepository`, `RoomProgressEventSink`, `RoomProgressEventRepository`, `RoomLifeRuleRepository`, `RoomPrayerJournalRepository`, `RoomWeeklyEntryRepository`), `backup/` (`BackupFormat.kt`, `RoomBackupRepository`) |
-| `:core:ui` | Android lib + Compose | Sistema de diseño (RPG oscuro y dorado, `ref_assets/panoplia_ui_design_system.md`, D-065) y componentes reutilizables | `PanopliaTheme`, `PanopliaVisualStyle` (`SOLO_LEVELING` = oscuro y dorado, el de la app; `SOBER` como alternativa), `PanopliaPalette` (tokens), `PanopliaTypography`, `PanopliaShapes`, `PanopliaSpacing`, `PanopliaIcons` (único punto de acceso a los íconos); `InfoCard` (`PanopliaCard`, variante destacada), `PrimaryButton`, `SecondaryButton`, `XpProgressBar`, `TagChip`, `MissionCard` (estado activo), `StatPill`, `CompletionIndicator`, `ScreenHeader`, `SectionHeader`, `TimerCard`, `TimeSelectDialog`, `formatDate()` / `rememberAppLocale()` |
+| `:core:ui` | Android lib + Compose | Sistema de diseño (RPG oscuro y dorado, `ref_assets/panoplia_ui_design_system.md`, D-065) y componentes reutilizables | `PanopliaTheme`, `PanopliaVisualStyle` (`SOLO_LEVELING` = oscuro y dorado, el de la app; `SOBER` como alternativa), `PanopliaPalette` (tokens), `PanopliaTypography`, `PanopliaShapes`, `PanopliaSpacing`, `PanopliaIcons` (único punto de acceso a los íconos), `ArmorPieceIcons` (las siete piezas, dibujadas a mano, D-066); `RingedAvatar` (retrato del caballero en anillo de avance), `PanopliaTextField`, `IconBadge`, `CompactPrimaryButton`, `InfoCard` (`PanopliaCard`, variante destacada), `PrimaryButton`, `SecondaryButton`, `XpProgressBar`, `TagChip`, `MissionCard` (estado activo), `StatPill`, `CompletionIndicator`, `ScreenHeader`, `SectionHeader`, `TimerCard`, `TimeSelectDialog`, `formatDate()` / `rememberAppLocale()` |
 | `:domain:srs` | JVM | Repaso espaciado, control de carga, ejercicios de recuerdo | `Scheduler`, `Sm2Scheduler`, `Sm2Config`, `isDue()`, `becameMastered()`; `NewVersePolicy`, `NewVersePolicyConfig`, `NewVerseDecision`; `ObserveWeeklyGoalStatus` + `WeeklyGoalStatus`; `recall/`: `VerseTokens`, `ClozeGenerator`, `ClozeSegment`, `FirstLetters`, `TextComparator`, `ComparisonResult`, `WordStatus`, `LearningStep`, `LearningConfig`, `RecallModePicker` |
 | `:domain:reading` | JVM | Plan de lectura | `BibleBooks` (66 libros, 1189 capítulos), `BibleBook`, `ChapterRef`, `ReadingPlanner`, `PlanSuggestion`, `PassageRange` |
 | `:domain:monkmode` | JVM | Cuándo hay bloqueo y qué se bloquea | `BlockPolicy` (apps y sitios), `BlockReason` (`MorningLock`, `Schedule`, `Focus`), `ObserveLockStatus`, `LockStatus`, `CircuitStepStatus`, `SiteMatcher`, `ObserveFocusSession`, `RecordBlockFreeDays` |
@@ -173,7 +173,7 @@ La prueba lee los `build.gradle.kts` y reconoce `project(":a:b")` y los accesore
 | Bloqueo | `BlockerController` (permiso y apps instaladas) | `:platform:blocker` | `:feature:monkmode`, `RecordBlockFreeDays` | Implementado (apps, sitios, sesiones de enfoque, intentos) |
 | Piezas de la armadura | `ArmorPieceId` (value class), `ArmorPieces.ALL` (orden) | Datos | Progresión, Armadura | Implementado; los textos de cada pieza viven en `:feature:armor` (`ArmorLabels.kt`) |
 | Fuente de texto bíblico | `VerseSource` | — | Memorización | Contrato definido; la Fase 1 usa entrada manual directa en el editor |
-| Tema visual | `PanopliaVisualStyle`, `PanopliaPalette`, `PanopliaIcons` | `:core:ui` | Toda la UI | Implementado; la app usa `SOLO_LEVELING` (oscuro y dorado, D-065). Las pantallas se ajustan a los mock-ups de `ref_assets/` por bloques |
+| Tema visual | `PanopliaVisualStyle`, `PanopliaPalette`, `PanopliaIcons` | `:core:ui` | Toda la UI | Implementado; la app usa `SOLO_LEVELING` (oscuro y dorado, D-065). Las pantallas se ajustan a los mock-ups de `ref_assets/` por bloques: hechas Hoy, Leer y Memorizar (D-066); faltan Armadura, Ajustes y las pantallas sin mock-up |
 | Algoritmo de repaso | `Scheduler` | `Sm2Scheduler` | `CompleteLearningUseCase`, `GradeReviewUseCase` | Implementado |
 | Plan de lectura | `ReadingPlanConfig` + `ReadingPlanner` | `:domain:reading` | Leer, Ajustes | Implementado |
 
@@ -408,7 +408,7 @@ Las implementaciones fuera de `:app` usan solo `@Inject constructor` (javax.inje
 | `:feature:settings` | `SettingsTest` (9) | `:core:testing` |
 | `:tests:architecture` | `ModuleDependencyRulesTest` (10) | JUnit sobre archivos del repositorio |
 
-Total: 233. Comando: `./gradlew test`. No hay todavía pruebas de UI (Compose), instrumentadas ni automáticas de `:platform:blocker`; la UI se verifica a mano en el emulador `panoplia` con `tools/emulator-shot.sh` (D-032).
+Total: 235. Comando: `./gradlew test`. No hay todavía pruebas de UI (Compose), instrumentadas ni automáticas de `:platform:blocker`; la UI se verifica a mano en el emulador `panoplia` con `tools/emulator-shot.sh` (D-032).
 
 ## 11. Receta: añadir una feature nueva
 

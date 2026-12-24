@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="reading_title">Leer</string>
+    <string name="reading_subtitle">Lectura y Quest</string>
     <string name="reading_plan_label">Plan de lectura</string>
     <string name="reading_plan_free">Lectura libre: elige tu pasaje.</string>
     <string name="reading_plan_completed">¡Plan terminado! Elige otro en Ajustes.</string>

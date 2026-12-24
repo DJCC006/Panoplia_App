@@ -68,6 +68,8 @@ class ObserveTodayUseCase @Inject constructor(
                 reflectionDone = weekEntry.reflectionDone,
                 reviewDay = today.dayOfWeek == DayOfWeek.SUNDAY,
                 nextWeekPlanned = nextWeekPlanned,
+                pieceLevels = armor.pieces.map { PieceLevel(it.id, it.progress.level) },
+                rankProgress = armor.rankProgress,
             )
         }
     }

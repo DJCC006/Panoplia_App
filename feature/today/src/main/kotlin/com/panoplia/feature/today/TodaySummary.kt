@@ -1,5 +1,6 @@
 package com.panoplia.feature.today
 
+import com.panoplia.core.model.ArmorPieceId
 import com.panoplia.domain.progression.Rank
 import com.panoplia.domain.srs.NewVerseDecision
 import java.time.LocalDate
@@ -31,7 +32,13 @@ data class TodaySummary(
     val reviewDay: Boolean = false,
     /** La próxima semana ya tiene meta: la revisión está hecha. */
     val nextWeekPlanned: Boolean = false,
+    /** Nivel de cada pieza, en el orden de la armadura (cuadrícula «Stats»). */
+    val pieceLevels: List<PieceLevel> = emptyList(),
+    /** Avance (0–1) hacia el siguiente rango, contando el XP dentro de cada nivel (anillo del avatar). */
+    val rankProgress: Float = 0f,
 )
+
+data class PieceLevel(val id: ArmorPieceId, val level: Int)
 
 /** Check-in nocturno de las reglas de vida. Sin reglas, Hoy no muestra el cierre. */
 data class ClosingStatus(val total: Int = 0, val checkedIn: Boolean = false, val kept: Int = 0)

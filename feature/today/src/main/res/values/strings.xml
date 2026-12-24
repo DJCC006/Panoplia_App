@@ -3,7 +3,9 @@
     <string name="today_title">Hoy</string>
     <string name="today_armor_rank">Rango %1$s · Nivel %2$s</string>
     <string name="today_armor_xp">+%1$d XP hoy</string>
-    <string name="today_armor_open">Armadura</string>
+    <string name="today_rank_chip">Rango %1$s · Nv. %2$s</string>
+    <string name="today_stats_heading">STATS</string>
+    <string name="today_piece_level">Nv. %1$d</string>
     <string name="today_closing_heading">Cierre del día</string>
     <string name="today_week_heading">Esta semana</string>
     <string name="today_week_title">Servicio y reflexión</string>

@@ -2,7 +2,8 @@ package com.panoplia.feature.memorization.library
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,13 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,8 +30,17 @@ import com.panoplia.core.model.CardStage
 import com.panoplia.core.model.Verse
 import com.panoplia.core.model.VerseCategory
 import com.panoplia.core.model.VerseWithCard
+import com.panoplia.core.ui.component.CompactPrimaryButton
+import com.panoplia.core.ui.component.IconBadge
 import com.panoplia.core.ui.component.InfoCard
+import com.panoplia.core.ui.component.PrimaryButton
 import com.panoplia.core.ui.component.ScreenHeader
+import com.panoplia.core.ui.component.SecondaryButton
+import com.panoplia.core.ui.component.SectionHeader
+import com.panoplia.core.ui.component.TagChip
+import com.panoplia.core.ui.component.XpProgressBar
+import com.panoplia.core.ui.icon.PanopliaIcons
+import com.panoplia.core.ui.theme.PanopliaSpacing
 import com.panoplia.core.ui.theme.PanopliaTheme
 import com.panoplia.domain.srs.NewVerseDecision
 import com.panoplia.domain.srs.WeeklyGoalStatus
@@ -70,14 +75,16 @@ internal fun LibraryScreen(
         LibraryUiState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         is LibraryUiState.Ready -> LazyColumn(
             modifier = modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(horizontal = PanopliaSpacing.ScreenHorizontal, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(PanopliaSpacing.BetweenCards),
         ) {
             item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    ScreenHeader(title = stringResource(R.string.library_title), modifier = Modifier.weight(1f))
-                    Button(onClick = onAddVerse) { Text(stringResource(R.string.library_add)) }
-                }
+                ScreenHeader(
+                    title = stringResource(R.string.library_title),
+                    actions = {
+                        CompactPrimaryButton(text = stringResource(R.string.library_add), onClick = onAddVerse, icon = PanopliaIcons.Add)
+                    },
+                )
             }
             item { ReviewCard(state.dueCount, onReview) }
             item { WeeklyGoalCard(state.weeklyStatus) }
@@ -92,7 +99,7 @@ internal fun LibraryScreen(
                 }
             } else {
                 item {
-                    Text(stringResource(R.string.library_verses_heading), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
+                    SectionHeader(stringResource(R.string.library_verses_heading), Modifier.padding(top = 12.dp))
                 }
                 items(state.verses, key = { it.verse.id }) { item ->
                     VerseItem(
@@ -112,13 +119,21 @@ internal fun LibraryScreen(
 @Composable
 private fun ReviewCard(dueCount: Int, onReview: () -> Unit) {
     InfoCard(highlighted = dueCount > 0) {
-        Text(
-            text = if (dueCount == 0) stringResource(R.string.library_review_none)
-            else pluralStringResource(R.plurals.library_review_due, dueCount, dueCount),
-            style = MaterialTheme.typography.titleMedium,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            IconBadge(if (dueCount > 0) PanopliaIcons.Award else PanopliaIcons.Check, accent = dueCount > 0, size = 36.dp)
+            Text(
+                text = if (dueCount == 0) stringResource(R.string.library_review_none)
+                else pluralStringResource(R.plurals.library_review_due, dueCount, dueCount),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+        }
         if (dueCount > 0) {
-            Button(onClick = onReview, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.library_review_start)) }
+            PrimaryButton(
+                text = stringResource(R.string.library_review_start),
+                onClick = onReview,
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            )
         }
     }
 }
@@ -126,13 +141,14 @@ private fun ReviewCard(dueCount: Int, onReview: () -> Unit) {
 @Composable
 private fun WeeklyGoalCard(status: WeeklyGoalStatus) {
     InfoCard {
+        Text(stringResource(R.string.weekly_goal_label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             stringResource(R.string.weekly_goal_progress, status.learned, status.target),
             style = MaterialTheme.typography.titleMedium,
         )
-        LinearProgressIndicator(
-            progress = { (status.learned.toFloat() / status.target).coerceIn(0f, 1f) },
-            modifier = Modifier.fillMaxWidth(),
+        XpProgressBar(
+            progress = if (status.target == 0) 1f else status.learned.toFloat() / status.target,
+            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         )
         Text(
             text = stringResource(
@@ -142,12 +158,13 @@ private fun WeeklyGoalCard(status: WeeklyGoalStatus) {
                     NewVerseDecision.TOO_MANY_PENDING_REVIEWS -> R.string.weekly_goal_paused
                 },
             ),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun VerseItem(
     item: VerseWithCard,
@@ -157,34 +174,40 @@ private fun VerseItem(
     onClick: () -> Unit,
     onLearn: () -> Unit,
 ) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(item.verse.reference, style = MaterialTheme.typography.titleMedium)
-            Text(
-                item.verse.text,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            val details = listOfNotNull(
-                categoryLabel(item.verse.category),
-                stageLabel(item.card.stage),
-                nextReviewLabel(item.card, today),
-            ).joinToString(" · ")
-            Text(details, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (planned && (item.card.stage == CardStage.NEW || item.card.stage == CardStage.LEARNING)) {
-                Text(stringResource(R.string.library_planned), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            }
-            if (item.card.stage == CardStage.NEW || item.card.stage == CardStage.LEARNING) {
-                if (canLearn) {
-                    FilledTonalButton(onClick = onLearn, modifier = Modifier.padding(top = 4.dp)) {
-                        Text(stringResource(if (item.card.stage == CardStage.NEW) R.string.library_learn else R.string.library_continue_learning))
-                    }
-                } else {
-                    OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.padding(top = 4.dp)) {
-                        Text(stringResource(R.string.library_learn_paused))
-                    }
-                }
+    val learning = item.card.stage == CardStage.NEW || item.card.stage == CardStage.LEARNING
+    InfoCard(onClick = onClick, highlighted = planned && learning) {
+        Text(item.verse.reference, style = MaterialTheme.typography.titleMedium)
+        Text(
+            item.verse.text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(top = 4.dp),
+        ) {
+            TagChip(categoryLabel(item.verse.category), icon = PanopliaIcons.Tag)
+            TagChip(stageLabel(item.card.stage), icon = PanopliaIcons.Review, accent = item.card.stage != CardStage.NEW)
+            nextReviewLabel(item.card, today)?.let { TagChip(it, icon = PanopliaIcons.Calendar) }
+            if (planned && learning) TagChip(stringResource(R.string.library_planned), icon = PanopliaIcons.MemorizeSelected)
+        }
+        if (learning) {
+            if (canLearn) {
+                SecondaryButton(
+                    text = stringResource(if (item.card.stage == CardStage.NEW) R.string.library_learn else R.string.library_continue_learning),
+                    onClick = onLearn,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            } else {
+                SecondaryButton(
+                    text = stringResource(R.string.library_learn_paused),
+                    onClick = {},
+                    enabled = false,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
             }
         }
     }

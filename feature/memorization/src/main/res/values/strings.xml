@@ -56,7 +56,8 @@
         <item quantity="other">%1$d versículos por repasar</item>
     </plurals>
     <string name="library_review_start">Repasar ahora</string>
-    <string name="weekly_goal_progress">Meta semanal: %1$d de %2$d versículos nuevos</string>
+    <string name="weekly_goal_label">Meta semanal</string>
+    <string name="weekly_goal_progress">%1$d de %2$d versículos nuevos</string>
     <string name="weekly_goal_allowed">Puedes aprender un versículo nuevo.</string>
     <string name="weekly_goal_reached">Meta cumplida esta semana. Aprender más es opcional.</string>
     <string name="weekly_goal_paused">Tienes más de 20 repasos pendientes: ponte al día antes de aprender versículos nuevos.</string>

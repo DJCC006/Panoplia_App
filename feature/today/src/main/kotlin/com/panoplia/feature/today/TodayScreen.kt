@@ -7,16 +7,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -24,22 +20,35 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.panoplia.core.model.ArmorPieceId
 import com.panoplia.domain.srs.NewVerseDecision
 import com.panoplia.core.ui.component.MissionCard
+import com.panoplia.core.ui.component.PrimaryButton
+import com.panoplia.core.ui.component.RingedAvatar
+import com.panoplia.core.ui.component.ScreenHeader
+import com.panoplia.core.ui.component.SectionHeader
 import com.panoplia.core.ui.component.StatPill
+import com.panoplia.core.ui.component.TagChip
 import com.panoplia.core.ui.component.formatDate
 import com.panoplia.core.ui.component.rememberAppLocale
+import com.panoplia.core.ui.icon.ArmorPieceIcons
+import com.panoplia.core.ui.icon.PanopliaIcons
+import com.panoplia.core.ui.theme.PanopliaSpacing
 import com.panoplia.core.ui.theme.PanopliaTheme
 import com.panoplia.core.ui.theme.PanopliaVisualStyle
 import java.time.LocalDate
@@ -126,30 +135,26 @@ private fun TodayContent(
     val summary = state.summary
     val doneLabel = stringResource(R.string.today_state_done)
     val pendingLabel = stringResource(R.string.today_state_pending)
+    val next = state.nextAction
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = PanopliaSpacing.ScreenHorizontal, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(PanopliaSpacing.BetweenCards),
     ) {
-        Text(
-            text = stringResource(R.string.today_title),
-            style = MaterialTheme.typography.headlineLarge,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(
-            text = formatDate(summary.date, FormatStyle.FULL),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        ScreenHeader(
+            title = stringResource(R.string.today_title),
+            subtitle = formatDate(summary.date, FormatStyle.FULL).replaceFirstChar { it.uppercase() },
+            accentSubtitle = true,
         )
 
-        ArmorSummaryCard(summary, onOpenArmor)
+        HeroSection(summary, onOpenArmor)
 
         Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             StatPill(
                 value = summary.streakDays.toString(),
@@ -169,18 +174,17 @@ private fun TodayContent(
         }
 
         if (summary.streakAtRisk) {
-            Text(
-                text = stringResource(R.string.today_streak_at_risk),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(PanopliaIcons.Streak, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                Text(
+                    text = stringResource(R.string.today_streak_at_risk),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
 
-        Text(
-            text = stringResource(R.string.today_missions_heading),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
-        )
+        SectionHeader(stringResource(R.string.today_missions_heading), Modifier.padding(top = 12.dp))
 
         MissionCard(
             title = stringResource(R.string.today_mission_read),
@@ -190,6 +194,7 @@ private fun TodayContent(
             done = summary.readingDone,
             stateDescription = if (summary.readingDone) doneLabel else pendingLabel,
             onClick = onOpenReading,
+            active = next == TodayAction.READ,
         )
         MissionCard(
             title = stringResource(R.string.today_mission_review),
@@ -201,6 +206,7 @@ private fun TodayContent(
             done = summary.dueReviews == 0,
             stateDescription = if (summary.dueReviews == 0) doneLabel else pendingLabel,
             onClick = onOpenReview,
+            active = next == TodayAction.REVIEW,
         )
         MissionCard(
             title = stringResource(R.string.today_mission_pray),
@@ -212,6 +218,7 @@ private fun TodayContent(
             done = summary.prayerMinutes > 0,
             stateDescription = if (summary.prayerMinutes > 0) doneLabel else pendingLabel,
             onClick = onOpenPrayer,
+            active = next == TodayAction.PRAY,
         )
 
         if (state.offerNewVerse) {
@@ -221,22 +228,34 @@ private fun TodayContent(
                 done = false,
                 stateDescription = stringResource(R.string.today_state_optional),
                 onClick = onLearnNew,
+                active = next == TodayAction.LEARN_NEW,
             )
         } else if (summary.newVerseDecision == NewVerseDecision.TOO_MANY_PENDING_REVIEWS) {
             Text(
                 text = stringResource(R.string.today_new_verse_paused),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 
+        PrimaryButton(
+            text = stringResource(if (next == null) R.string.today_all_done else R.string.today_start_session),
+            onClick = {
+                when (next) {
+                    TodayAction.READ -> onOpenReading()
+                    TodayAction.REVIEW -> onOpenReview()
+                    TodayAction.PRAY -> onOpenPrayer()
+                    TodayAction.LEARN_NEW -> onLearnNew()
+                    null -> Unit
+                }
+            },
+            enabled = next != null,
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+        )
+
         val closing = summary.closing
         if (closing.total > 0) {
-            Text(
-                text = stringResource(R.string.today_closing_heading),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(top = 8.dp).semantics { heading() },
-            )
+            SectionHeader(stringResource(R.string.today_closing_heading), Modifier.padding(top = 12.dp))
             MissionCard(
                 title = stringResource(R.string.today_closing_title),
                 detail = if (closing.checkedIn) {
@@ -250,11 +269,7 @@ private fun TodayContent(
             )
         }
 
-        Text(
-            text = stringResource(R.string.today_week_heading),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
-        )
+        SectionHeader(stringResource(R.string.today_week_heading), Modifier.padding(top = 12.dp))
         val weekDone = summary.serviceDone && summary.reflectionDone
         MissionCard(
             title = stringResource(R.string.today_week_title),
@@ -274,54 +289,80 @@ private fun TodayContent(
                 done = summary.nextWeekPlanned,
                 stateDescription = if (summary.nextWeekPlanned) doneLabel else pendingLabel,
                 onClick = onOpenWeek,
+                active = !summary.nextWeekPlanned,
             )
         }
+    }
+}
 
-        Spacer(Modifier.height(8.dp))
-        val next = state.nextAction
-        Button(
-            onClick = {
-                when (next) {
-                    TodayAction.READ -> onOpenReading()
-                    TodayAction.REVIEW -> onOpenReview()
-                    TodayAction.PRAY -> onOpenPrayer()
-                    TodayAction.LEARN_NEW -> onLearnNew()
-                    null -> Unit
-                }
+/** Retrato con el anillo de avance de rango y la cuadrícula de niveles de las piezas; abre Armadura. */
+@Composable
+private fun HeroSection(summary: TodaySummary, onOpenArmor: () -> Unit) {
+    val level = String.format(rememberAppLocale(), "%.1f", summary.averageLevel)
+    val description = stringResource(R.string.today_armor_rank, summary.rank.name, level) + ". " +
+        stringResource(R.string.today_armor_xp, summary.todayXp)
+    Surface(
+        onClick = onOpenArmor,
+        color = Color.Transparent,
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                contentDescription = description
             },
-            enabled = next != null,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
+    ) {
+        Row(
+            modifier = Modifier.padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            Text(stringResource(if (next == null) R.string.today_all_done else R.string.today_start_session))
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                RingedAvatar(progress = summary.rankProgress, size = 120.dp)
+                TagChip(text = stringResource(R.string.today_rank_chip, summary.rank.name, level))
+                Text(
+                    text = stringResource(R.string.today_armor_xp, summary.todayXp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = stringResource(R.string.today_stats_heading),
+                    style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.5.sp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                summary.pieceLevels.chunked(2).forEach { pair ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        pair.forEach { piece -> PieceStat(piece, Modifier.weight(1f)) }
+                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun ArmorSummaryCard(summary: TodaySummary, onClick: () -> Unit) {
-    val level = String.format(rememberAppLocale(), "%.1f", summary.averageLevel)
-    Card(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(52.dp)) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(summary.rank.name, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
-                }
-            }
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.today_armor_rank, summary.rank.name, level), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.today_armor_xp, summary.todayXp), style = MaterialTheme.typography.bodyMedium)
-            }
-            Text(stringResource(R.string.today_armor_open), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        }
+private fun PieceStat(piece: PieceLevel, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(pieceIcon(piece.id), contentDescription = null, tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f), modifier = Modifier.size(22.dp))
+        Text(
+            text = stringResource(R.string.today_piece_level, piece.level),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+        )
     }
+}
+
+private fun pieceIcon(id: ArmorPieceId): ImageVector = when (id) {
+    ArmorPieceId.BELT_OF_TRUTH -> ArmorPieceIcons.Belt
+    ArmorPieceId.BREASTPLATE_OF_RIGHTEOUSNESS -> ArmorPieceIcons.Breastplate
+    ArmorPieceId.GOSPEL_OF_PEACE -> ArmorPieceIcons.Shoes
+    ArmorPieceId.SHIELD_OF_FAITH -> ArmorPieceIcons.Shield
+    ArmorPieceId.HELMET_OF_SALVATION -> ArmorPieceIcons.Helmet
+    ArmorPieceId.SWORD_OF_THE_SPIRIT -> ArmorPieceIcons.Sword
+    else -> ArmorPieceIcons.Prayer
 }
 
 /** Lectura, repaso y oración. */

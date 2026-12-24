@@ -3,17 +3,15 @@ package com.panoplia.feature.reading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -30,9 +29,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.panoplia.core.model.ReadingLog
+import com.panoplia.core.ui.component.CompletionIndicator
+import com.panoplia.core.ui.component.IconBadge
 import com.panoplia.core.ui.component.InfoCard
+import com.panoplia.core.ui.component.PanopliaTextField
+import com.panoplia.core.ui.component.PrimaryButton
 import com.panoplia.core.ui.component.ScreenHeader
 import com.panoplia.core.ui.component.TimerCard
+import com.panoplia.core.ui.icon.PanopliaIcons
+import com.panoplia.core.ui.theme.PanopliaSpacing
 import com.panoplia.core.ui.theme.PanopliaTheme
 import com.panoplia.domain.reading.PlanSuggestion
 import java.time.LocalDate
@@ -74,10 +79,10 @@ fun ReadingScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(horizontal = PanopliaSpacing.ScreenHorizontal, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(PanopliaSpacing.BetweenCards),
     ) {
-        ScreenHeader(title = stringResource(R.string.reading_title))
+        ScreenHeader(title = stringResource(R.string.reading_title), subtitle = stringResource(R.string.reading_subtitle))
         PlanCard(state.suggestion)
 
         val log = state.todayLog
@@ -92,28 +97,45 @@ fun ReadingScreen(
 @Composable
 private fun PlanCard(suggestion: PlanSuggestion) {
     InfoCard {
-        Text(stringResource(R.string.reading_plan_label), style = MaterialTheme.typography.labelLarge)
-        when (suggestion) {
-            PlanSuggestion.Free -> Text(stringResource(R.string.reading_plan_free), style = MaterialTheme.typography.bodyLarge)
-            PlanSuggestion.Completed -> Text(stringResource(R.string.reading_plan_completed), style = MaterialTheme.typography.bodyLarge)
-            is PlanSuggestion.Read -> {
-                Text(suggestion.passage.label(), style = MaterialTheme.typography.titleLarge)
-                Text(
-                    stringResource(R.string.reading_plan_day, suggestion.dayNumber, suggestion.totalDays),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(R.string.reading_plan_label), style = MaterialTheme.typography.titleMedium)
+                when (suggestion) {
+                    PlanSuggestion.Free -> PlanDetail(stringResource(R.string.reading_plan_free))
+                    PlanSuggestion.Completed -> PlanDetail(stringResource(R.string.reading_plan_completed))
+                    is PlanSuggestion.Read -> {
+                        Text(suggestion.passage.label(), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                        PlanDetail(stringResource(R.string.reading_plan_day, suggestion.dayNumber, suggestion.totalDays))
+                    }
+                }
             }
+            IconBadge(PanopliaIcons.Book)
         }
     }
 }
 
 @Composable
+private fun PlanDetail(text: String) {
+    Text(text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
 private fun DoneCard(log: ReadingLog) {
     InfoCard(highlighted = true) {
-        Text(stringResource(R.string.reading_done_title), style = MaterialTheme.typography.titleLarge)
-        Text(stringResource(R.string.reading_done_detail, log.passage, log.minutes), style = MaterialTheme.typography.bodyLarge)
-        log.note?.let { Text("“$it”", style = MaterialTheme.typography.bodyLarge) }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            CompletionIndicator(done = true, size = 28.dp)
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.reading_done_title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.reading_done_detail, log.passage, log.minutes),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        log.note?.let {
+            Text("“$it”", style = MaterialTheme.typography.bodyLarge, fontStyle = FontStyle.Italic, modifier = Modifier.padding(top = 4.dp))
+        }
     }
 }
 
@@ -126,15 +148,12 @@ private fun ReadingForm(
     onToggleTimer: () -> Unit,
     onMarkAsRead: () -> Unit,
 ) {
-    OutlinedTextField(
+    PanopliaTextField(
         value = state.passage,
         onValueChange = onPassageChange,
-        label = { Text(stringResource(R.string.reading_passage_label)) },
-        singleLine = true,
+        label = stringResource(R.string.reading_passage_label),
         isError = state.error == ReadingError.PASSAGE_REQUIRED,
-        supportingText = if (state.error == ReadingError.PASSAGE_REQUIRED) {
-            { Text(stringResource(R.string.reading_error_passage)) }
-        } else null,
+        supportingText = if (state.error == ReadingError.PASSAGE_REQUIRED) stringResource(R.string.reading_error_passage) else null,
         modifier = Modifier.fillMaxWidth(),
     )
 
@@ -152,35 +171,31 @@ private fun ReadingForm(
         Text(stringResource(R.string.reading_error_timer), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
     }
 
-    OutlinedTextField(
+    PanopliaTextField(
         value = state.minutes,
         onValueChange = onMinutesChange,
-        label = { Text(stringResource(R.string.reading_minutes_label)) },
-        singleLine = true,
+        label = stringResource(R.string.reading_minutes_label),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
         isError = state.error == ReadingError.MINUTES_INVALID,
-        supportingText = if (state.error == ReadingError.MINUTES_INVALID) {
-            { Text(stringResource(R.string.reading_error_minutes)) }
-        } else null,
+        supportingText = if (state.error == ReadingError.MINUTES_INVALID) stringResource(R.string.reading_error_minutes) else null,
         modifier = Modifier.fillMaxWidth(),
     )
 
-    OutlinedTextField(
+    PanopliaTextField(
         value = state.note,
         onValueChange = onNoteChange,
-        label = { Text(stringResource(R.string.reading_note_label)) },
-        supportingText = { Text(stringResource(R.string.reading_note_hint)) },
-        singleLine = true,
+        label = stringResource(R.string.reading_note_label),
+        placeholder = stringResource(R.string.reading_note_hint),
         modifier = Modifier.fillMaxWidth(),
     )
 
-    Button(
+    PrimaryButton(
+        text = stringResource(R.string.reading_mark_read),
         onClick = onMarkAsRead,
         enabled = !state.saving,
-        modifier = Modifier.fillMaxWidth().height(52.dp),
-    ) {
-        Text(stringResource(R.string.reading_mark_read))
-    }
+        icon = PanopliaIcons.Check,
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+    )
 }
 
 @Preview(showBackground = true)

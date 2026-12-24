@@ -283,3 +283,26 @@ class XpPhase25Test {
         assertEquals(15, awards.filter { it.piece == ArmorPieceId.BREASTPLATE_OF_RIGHTEOUSNESS }.sumOf { it.amount })
     }
 }
+
+class RankProgressTest {
+    private fun status(level: Int, into: Int, rank: Rank) = ArmorStatus(
+        pieces = ArmorPieces.ALL.map { PieceStatus(it, 0, LevelProgress(level, into, 100)) },
+        rank = rank,
+        averageLevel = level.toDouble(),
+        totalXp = 0,
+        todayXp = 0,
+        history = emptyList(),
+    )
+
+    @Test
+    fun `cuenta el XP dentro del nivel hacia el siguiente rango`() {
+        // Promedio efectivo 1,5; de E (1) a D (5) hay 4 niveles.
+        assertEquals(0.125f, status(level = 1, into = 50, rank = Rank.E).rankProgress, 0.0001f)
+        assertEquals(0f, status(level = 1, into = 0, rank = Rank.E).rankProgress, 0.0001f)
+    }
+
+    @Test
+    fun `en el rango S el anillo esta lleno`() {
+        assertEquals(1f, status(level = 30, into = 0, rank = Rank.S).rankProgress, 0.0001f)
+    }
+}
