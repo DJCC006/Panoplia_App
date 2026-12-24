@@ -5,13 +5,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.ui.graphics.Color
+import com.panoplia.core.ui.icon.PanopliaIcons
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -71,12 +70,12 @@ import com.panoplia.platform.blocker.BlockedApp
 import kotlinx.coroutines.launch
 
 /** Destinos de la barra inferior. */
-private enum class TopLevelDestination(val route: String, @param:StringRes val label: Int, val icon: ImageVector) {
-    TODAY(TODAY_ROUTE, R.string.nav_today, Icons.Filled.Home),
-    READING(READING_ROUTE, R.string.nav_reading, Icons.AutoMirrored.Filled.List),
-    MEMORIZATION(MemorizationDestinations.LIBRARY, R.string.nav_memorization, Icons.Filled.Star),
-    ARMOR(ARMOR_ROUTE, R.string.nav_armor, Icons.Filled.Person),
-    SETTINGS(SETTINGS_ROUTE, R.string.nav_settings, Icons.Filled.Settings),
+private enum class TopLevelDestination(val route: String, @param:StringRes val label: Int, val icon: ImageVector, val selectedIcon: ImageVector) {
+    TODAY(TODAY_ROUTE, R.string.nav_today, PanopliaIcons.Today, PanopliaIcons.TodaySelected),
+    READING(READING_ROUTE, R.string.nav_reading, PanopliaIcons.Reading, PanopliaIcons.ReadingSelected),
+    MEMORIZATION(MemorizationDestinations.LIBRARY, R.string.nav_memorization, PanopliaIcons.Memorize, PanopliaIcons.MemorizeSelected),
+    ARMOR(ARMOR_ROUTE, R.string.nav_armor, PanopliaIcons.Armor, PanopliaIcons.ArmorSelected),
+    SETTINGS(SETTINGS_ROUTE, R.string.nav_settings, PanopliaIcons.Settings, PanopliaIcons.SettingsSelected),
 }
 
 /**
@@ -120,15 +119,26 @@ fun PanopliaApp(showOnboarding: Boolean, locked: Boolean, blockedApp: BlockedApp
             snackbarHost = { SnackbarHost(snackbarHostState) },
             bottomBar = {
                 if (showBottomBar) {
-                    NavigationBar {
-                        TopLevelDestination.entries.forEach { destination ->
-                            val selected = currentDestination?.hierarchy?.any { it.route == destination.route } == true
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = { navController.navigateToTopLevel(destination.route) },
-                                icon = { Icon(destination.icon, contentDescription = null) },
-                                label = { Text(stringResource(destination.label)) },
-                            )
+                    // Barra del sistema de diseño: fondo de la app, borde superior fino, activo en dorado y sin píldora.
+                    Column {
+                        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
+                        NavigationBar(containerColor = MaterialTheme.colorScheme.background, tonalElevation = 0.dp) {
+                            TopLevelDestination.entries.forEach { destination ->
+                                val selected = currentDestination?.hierarchy?.any { it.route == destination.route } == true
+                                NavigationBarItem(
+                                    selected = selected,
+                                    onClick = { navController.navigateToTopLevel(destination.route) },
+                                    icon = { Icon(if (selected) destination.selectedIcon else destination.icon, contentDescription = null, modifier = Modifier.size(24.dp)) },
+                                    label = { Text(stringResource(destination.label), style = MaterialTheme.typography.labelSmall) },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = Color.Transparent,
+                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    ),
+                                )
+                            }
                         }
                     }
                 }
@@ -194,11 +204,11 @@ private fun isCircuitStep(route: String?): Boolean =
 
 @Composable
 private fun LockedBanner(onClick: () -> Unit) {
-    Surface(onClick = onClick, color = MaterialTheme.colorScheme.tertiaryContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(onClick = onClick, color = MaterialTheme.colorScheme.primary, modifier = Modifier.fillMaxWidth()) {
         Text(
             stringResource(R.string.locked_banner),
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onTertiaryContainer,
+            color = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
         )
     }

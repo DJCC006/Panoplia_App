@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| **Fase** | **Fase 3 (pulido), primera parte hecha:** revisión semanal completa y recordatorio de la noche (D-062 a D-064). Por decisión del usuario, el calendario de constancia, las estadísticas, la pantalla Progreso y el tema visual quedan para decidir con el uso. **Fase 2.5 (Modo Monje web): desarrollo completo** (sitios bloqueados, sesiones de enfoque, intentos registrados, día sin distracciones → Coraza). **Fase 2 (armadura): desarrollo completo** (bloques 1 a 4: XP, niveles, rango, Armadura; reglas de vida y cierre del día; bonus de misiones y XP del Modo Monje; diario de oración; servicio y reflexión semanal). Pendiente: su criterio de salida (las reglas de XP se sienten justas tras 2 semanas). Fases 1 y 1.5: pendiente probarlas en el teléfono real y el criterio de salida (2 semanas de uso diario). |
+| **Fase** | **Nuevo UI (RPG oscuro y dorado, D-065): bloque 1 hecho** (sistema de diseño en `:core:ui`, barra inferior, ventana oscura); faltan las pantallas según los mock-ups de `ref_assets/`. **Fase 3 (pulido), primera parte hecha:** revisión semanal completa y recordatorio de la noche (D-062 a D-064). Por decisión del usuario, el calendario de constancia, las estadísticas, la pantalla Progreso y el tema visual quedan para decidir con el uso. **Fase 2.5 (Modo Monje web): desarrollo completo** (sitios bloqueados, sesiones de enfoque, intentos registrados, día sin distracciones → Coraza). **Fase 2 (armadura): desarrollo completo** (bloques 1 a 4: XP, niveles, rango, Armadura; reglas de vida y cierre del día; bonus de misiones y XP del Modo Monje; diario de oración; servicio y reflexión semanal). Pendiente: su criterio de salida (las reglas de XP se sienten justas tras 2 semanas). Fases 1 y 1.5: pendiente probarlas en el teléfono real y el criterio de salida (2 semanas de uso diario). |
 | **Build** | `./gradlew assembleDebug test` verde, sin warnings del compilador. |
 | **Pruebas** | 233 pasando (dominio 112, común 1, datos 38, features 58, notificaciones 14, arquitectura 10). |
 | **Base de datos** | Room v9 (migraciones automáticas v1→…→v9, probadas; v9 añade `planned_verses` y el recordatorio de la noche, D-064; v8 añade sitios, sesiones de enfoque e intentos, D-061). El XP se calcula desde `progress_events` (D-043); v5 añade las reglas de vida (D-049, D-050), v6 el diario de oración (D-052) y v7 las semanas (D-054). |
@@ -59,7 +59,7 @@ Después (según el roadmap del spec):
 
 ## Pendientes y deuda conocida
 
-- **Verificación visual solo en emulador** con tema claro; el tema oscuro y el estilo Solo Leveling no se han visto en pantalla real. No se probó con textos muy largos ni con el teclado abierto sobre campos bajos.
+- **Verificación visual solo en emulador.** El nuevo tema oscuro y dorado no se ha visto en pantalla real. No se probó con textos muy largos ni con el teclado abierto sobre campos bajos.
 - La pantalla de arranque del sistema muestra el icono genérico de Android unos segundos (no hay icono ni splash propios).
 - **Sin pruebas de UI** (Compose) ni instrumentadas.
 - Si el teléfono está apagado a la hora del recordatorio, ese día no hay aviso.
@@ -76,9 +76,16 @@ Después (según el roadmap del spec):
 - **Reglas de vida:** no se pueden reordenar. El bonus de misiones solo se registra con la app abierta (D-047). Los eventos con fecha futura (de las pruebas con la hora cambiada en el emulador) aparecen en el historial.
 - El icono de la pestaña Armadura es una persona (no hay escudo en `material-icons-core`, D-046). Falta la figura con las siete piezas del mock-up (`ref_assets/ui_mock-up.jpeg`).
 - Migración a AGP 9 / Gradle 9 pendiente (D-001).
-- Sin icono propio de la app ni tema de ventana (se usa `Theme.Material.NoActionBar`).
+- Sin icono propio de la app. La ventana ya usa `Theme.Panoplia` (fondo oscuro desde el arranque).
 
 ## Registro de trabajo
+
+### 2026-12-24: nuevo UI, bloque 1 (sistema de diseño)
+
+- **Pedido del usuario:** rediseñar el UI con los mock-ups y la especificación de `ref_assets/` (RPG oscuro y dorado).
+- **`:core:ui`:** `PanopliaPalette` (tokens), esquema de color oscuro y dorado como estilo por defecto (`SOLO_LEVELING`), `PanopliaTypography`, `PanopliaShapes`, `PanopliaSpacing`, `PanopliaIcons` (con `material-icons-extended`). Componentes rehechos: `InfoCard` (borde fino, variante destacada dorada, clic opcional), `MissionCard` (estado activo, tachado al terminar), `StatPill`, `ScreenHeader` (subtítulo dorado opcional y acciones), `TimerCard` (centrado). Nuevos: `PrimaryButton`, `SecondaryButton`, `XpProgressBar`, `TagChip`, `SectionHeader`.
+- **`:app`:** barra inferior con borde superior, activo en dorado sin píldora, íconos de trazo / relleno (casa, libro, estrella, escudo, engrane); banner de bloqueo dorado; `Theme.Panoplia` y barras del sistema oscuras.
+- **Verificado en el emulador:** arranque sin destello claro; Hoy, Leer, Memorizar, Armadura y Ajustes ya en el estilo oscuro y dorado. Pendiente por pantalla: cabeceras y detalles de los mock-ups (rango con emblema en Hoy, tarjetas de Leer con ícono, «Añadir» y chips en Memorizar, tarjetas de piezas en Armadura, botones del sistema en Ajustes). 233 pruebas en verde, sin warnings.
 
 ### 2026-12-24: Fase 3, revisión semanal y recordatorio de la noche
 

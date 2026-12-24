@@ -12,16 +12,17 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Círculo vacío (pendiente) o relleno con una marca (hecho). Sin dependencia de iconos. */
+/** Círculo vacío (pendiente; dorado si es la misión activa) o relleno dorado con una marca (hecho). */
 @Composable
 fun CompletionIndicator(
     done: Boolean,
     modifier: Modifier = Modifier,
     size: Dp = 28.dp,
+    active: Boolean = false,
 ) {
     val color = MaterialTheme.colorScheme.primary
     val onColor = MaterialTheme.colorScheme.onPrimary
-    val outline = MaterialTheme.colorScheme.outline
+    val outline = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
     Canvas(modifier = modifier.size(size)) {
         val stroke = this.size.minDimension * 0.08f
         val radius = this.size.minDimension / 2f - stroke

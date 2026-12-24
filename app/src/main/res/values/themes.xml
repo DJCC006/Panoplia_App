@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ventana oscura desde el arranque (antes de Compose), con el fondo del sistema de diseño (D-065). -->
+    <style name="Theme.Panoplia" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/panoplia_background</item>
+        <item name="android:colorBackground">@color/panoplia_background</item>
+        <item name="android:colorAccent">@color/panoplia_gold</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>
