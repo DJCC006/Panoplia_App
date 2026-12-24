@@ -12,7 +12,7 @@
 | **Build** | `./gradlew assembleDebug test` verde, sin warnings del compilador. |
 | **Pruebas** | 235 pasando (dominio 114, común 1, datos 38, features 58, notificaciones 14, arquitectura 10). |
 | **Base de datos** | Room v9 (migraciones automáticas v1→…→v9, probadas; v9 añade `planned_verses` y el recordatorio de la noche, D-064; v8 añade sitios, sesiones de enfoque e intentos, D-061). El XP se calcula desde `progress_events` (D-043); v5 añade las reglas de vida (D-049, D-050), v6 el diario de oración (D-052) y v7 las semanas (D-054). |
-| **APK** | `app/build/outputs/apk/debug/app-debug.apk` (versión 0.10.0). Verificado en el emulador `panoplia` (Android 16, API 36). No probado en un teléfono real. |
+| **APK** | `dist/panoplia-0.11.0.apk` (copia de `app/build/outputs/apk/debug/app-debug.apk`, versión 0.11.0). Verificado en el emulador `panoplia` (Android 16, API 36). No probado en un teléfono real. |
 | **Git** | Rama `master`. La Fase 1.5 está en `3c15ee4` ("trabajos en fase 2"). El bloque 1 de la Fase 2 está en `09df0fe` ("pending things"). Los bloques 2, 3 y 4, el ajuste del historial y la Fase 2.5 tienen commit (hasta `0cbf626`). La primera parte de la Fase 3 está **sin commit** (incluye `schemas/.../9.json`). |
 | **Pantallas funcionales** | Primera vez (con reglas de vida), Hoy (con rango, XP del día y cierre del día), Reglas de vida, Cierre del día, Leer, Memorizar (biblioteca, editor, aprendizaje, repaso), Armadura, Ajustes (plan, meta, recordatorio diario y de la noche, versión, respaldo), Orar, Diario de oración (peticiones, gratitud, historial), Revisión semanal (resumen con retención y piezas, servicio, reflexión, intentos, plan de la próxima semana), Modo Monje (circuito, app o sitio en pausa, ajustes con sesión de enfoque y sitios web). |
 
@@ -79,6 +79,13 @@ Después (según el roadmap del spec):
 - Sin icono propio de la app. La ventana ya usa `Theme.Panoplia` (fondo oscuro desde el arranque).
 
 ## Registro de trabajo
+
+### 2026-12-24: versión 0.11.0, APK y README
+
+- **Versión:** `versionCode 11`, `versionName "0.11.0"` (nuevo diseño visual e ícono).
+- **APK listo para el teléfono:** `dist/panoplia-0.11.0.apk` (debug, firmado con la clave de depuración: se instala encima de 0.10.0 sin perder datos). `dist/` está en `.gitignore`. Permisos verificados con `aapt`: notificaciones, arranque, alarma exacta; sin internet.
+- **README reescrito como ficha técnica:** ficha rápida, propósito y principios, funcionalidades por área, sistema de progresión (rango y cómo sube cada pieza), stack con versiones, módulos, diseño, privacidad, calidad, estado por fase, instalación en el teléfono (batería, ajustes restringidos, respaldo semanal) y comandos.
+- 235 pruebas en verde, sin warnings.
 
 ### 2026-12-24: nuevo UI, bloque 4 (pantallas sin mock-up)
 
