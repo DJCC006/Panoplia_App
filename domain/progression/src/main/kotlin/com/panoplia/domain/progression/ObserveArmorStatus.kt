@@ -2,6 +2,7 @@ package com.panoplia.domain.progression
 
 import com.panoplia.core.common.DispatcherProvider
 import com.panoplia.core.common.TimeProvider
+import com.panoplia.core.common.weekStart
 import com.panoplia.core.model.ArmorPieceId
 import com.panoplia.core.model.repository.ProgressEventRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -26,8 +27,20 @@ data class ArmorStatus(
     val todayXp: Int,
     /** Solo los últimos [HISTORY_SIZE] premios de XP, del más reciente al más antiguo (D-057). */
     val history: List<XpAward>,
+    /** XP ganado por cada pieza en la semana actual (lunes a hoy); siempre las siete. */
+    val weekXp: Map<ArmorPieceId, Int> = emptyMap(),
 ) {
     fun piece(id: ArmorPieceId): PieceStatus = pieces.first { it.id == id }
+
+    /** La pieza que más XP ganó esta semana, o null si ninguna ganó (revisión semanal). */
+    val strongestThisWeek: PieceStatus?
+        get() = pieces.filter { (weekXp[it.id] ?: 0) > 0 }
+            .maxWithOrNull(compareBy<PieceStatus> { weekXp[it.id] ?: 0 }.thenBy { it.totalXp })
+
+    /** La que menos ganó esta semana; a igualdad, la de menos XP total. */
+    val weakestThisWeek: PieceStatus?
+        get() = pieces.minWithOrNull(compareBy<PieceStatus> { weekXp[it.id] ?: 0 }.thenBy { it.totalXp })
+            ?.takeIf { it != strongestThisWeek }
 
     companion object {
         const val HISTORY_SIZE = 5
@@ -58,6 +71,9 @@ class ObserveArmorStatus @Inject constructor(
             totalXp = awards.sumOf { it.amount },
             todayXp = awards.filter { it.date == today }.sumOf { it.amount },
             history = awards.takeLast(ArmorStatus.HISTORY_SIZE).asReversed(),
+            weekXp = awards.filter { it.date >= today.weekStart() && it.date <= today }
+                .groupBy { it.piece }.mapValues { (_, list) -> list.sumOf { it.amount } }
+                .let { week -> ArmorPieces.ALL.associateWith { week[it] ?: 0 } },
         )
     }
         // Recalcula todo el registro: fuera del hilo de la interfaz para que no trabe (D-057).

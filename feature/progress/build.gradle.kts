@@ -8,4 +8,5 @@ android {
 
 dependencies {
     implementation(projects.domain.srs)
+    implementation(projects.domain.progression)
 }

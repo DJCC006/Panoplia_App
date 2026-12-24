@@ -90,6 +90,8 @@ fun SettingsRoute(
         onReminderEnabledChange = viewModel::setReminderEnabled,
         onReminderTimeChange = viewModel::setReminderTime,
         onReminderHabitChange = viewModel::setReminderHabit,
+        onEveningEnabledChange = viewModel::setEveningReminderEnabled,
+        onEveningTimeChange = viewModel::setEveningReminderTime,
         onOpenMonkMode = onOpenMonkMode,
         onOpenLifeRules = onOpenLifeRules,
         onExport = { exportLauncher.launch("panoplia-respaldo-${LocalDate.now()}.json") },
@@ -129,6 +131,8 @@ internal fun SettingsScreen(
     onReminderEnabledChange: (Boolean) -> Unit,
     onReminderTimeChange: (LocalTime) -> Unit,
     onReminderHabitChange: (String) -> Unit,
+    onEveningEnabledChange: (Boolean) -> Unit,
+    onEveningTimeChange: (LocalTime) -> Unit,
     onOpenMonkMode: () -> Unit,
     onOpenLifeRules: () -> Unit,
     onExport: () -> Unit,
@@ -178,6 +182,12 @@ internal fun SettingsScreen(
             onEnabledChange = onReminderEnabledChange,
             onTimeChange = onReminderTimeChange,
             onHabitChange = onReminderHabitChange,
+        )
+
+        EveningReminderCard(
+            reminder = state.settings.eveningReminder,
+            onEnabledChange = onEveningEnabledChange,
+            onTimeChange = onEveningTimeChange,
         )
 
         InfoCard {

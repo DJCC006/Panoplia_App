@@ -8,13 +8,13 @@
 
 | | |
 | --- | --- |
-| **Fase** | **Fase 2.5 (Modo Monje web): desarrollo completo** (sitios bloqueados, sesiones de enfoque, intentos registrados, día sin distracciones → Coraza). **Fase 2 (armadura): desarrollo completo** (bloques 1 a 4: XP, niveles, rango, Armadura; reglas de vida y cierre del día; bonus de misiones y XP del Modo Monje; diario de oración; servicio y reflexión semanal). Pendiente: su criterio de salida (las reglas de XP se sienten justas tras 2 semanas). Fases 1 y 1.5: pendiente probarlas en el teléfono real y el criterio de salida (2 semanas de uso diario). |
+| **Fase** | **Fase 3 (pulido), primera parte hecha:** revisión semanal completa y recordatorio de la noche (D-062 a D-064). Por decisión del usuario, el calendario de constancia, las estadísticas, la pantalla Progreso y el tema visual quedan para decidir con el uso. **Fase 2.5 (Modo Monje web): desarrollo completo** (sitios bloqueados, sesiones de enfoque, intentos registrados, día sin distracciones → Coraza). **Fase 2 (armadura): desarrollo completo** (bloques 1 a 4: XP, niveles, rango, Armadura; reglas de vida y cierre del día; bonus de misiones y XP del Modo Monje; diario de oración; servicio y reflexión semanal). Pendiente: su criterio de salida (las reglas de XP se sienten justas tras 2 semanas). Fases 1 y 1.5: pendiente probarlas en el teléfono real y el criterio de salida (2 semanas de uso diario). |
 | **Build** | `./gradlew assembleDebug test` verde, sin warnings del compilador. |
-| **Pruebas** | 214 pasando (dominio 108, común 1, datos 34, features 53, notificaciones 8, arquitectura 10). |
-| **Base de datos** | Room v8 (migraciones automáticas v1→…→v8, probadas; v8 añade sitios, sesiones de enfoque e intentos, D-061). El XP se calcula desde `progress_events` (D-043); v5 añade las reglas de vida (D-049, D-050), v6 el diario de oración (D-052) y v7 las semanas (D-054). |
-| **APK** | `app/build/outputs/apk/debug/app-debug.apk` (versión 0.9.0). Verificado en el emulador `panoplia` (Android 16, API 36). No probado en un teléfono real. |
-| **Git** | Rama `master`. La Fase 1.5 está en `3c15ee4` ("trabajos en fase 2"). El bloque 1 de la Fase 2 está en `09df0fe` ("pending things"). Los bloques 2, 3 y 4, el ajuste del historial y la Fase 2.5 están **sin commit** (incluyen `schemas/.../5.json` a `8.json`). |
-| **Pantallas funcionales** | Primera vez (con reglas de vida), Hoy (con rango, XP del día y cierre del día), Reglas de vida, Cierre del día, Leer, Memorizar (biblioteca, editor, aprendizaje, repaso), Armadura, Ajustes (plan, meta, recordatorio, versión, respaldo), Orar, Diario de oración (peticiones, gratitud, historial), Esta semana (servicio y reflexión), Modo Monje (circuito, app o sitio en pausa, ajustes con sesión de enfoque y sitios web). |
+| **Pruebas** | 233 pasando (dominio 112, común 1, datos 38, features 58, notificaciones 14, arquitectura 10). |
+| **Base de datos** | Room v9 (migraciones automáticas v1→…→v9, probadas; v9 añade `planned_verses` y el recordatorio de la noche, D-064; v8 añade sitios, sesiones de enfoque e intentos, D-061). El XP se calcula desde `progress_events` (D-043); v5 añade las reglas de vida (D-049, D-050), v6 el diario de oración (D-052) y v7 las semanas (D-054). |
+| **APK** | `app/build/outputs/apk/debug/app-debug.apk` (versión 0.10.0). Verificado en el emulador `panoplia` (Android 16, API 36). No probado en un teléfono real. |
+| **Git** | Rama `master`. La Fase 1.5 está en `3c15ee4` ("trabajos en fase 2"). El bloque 1 de la Fase 2 está en `09df0fe` ("pending things"). Los bloques 2, 3 y 4, el ajuste del historial y la Fase 2.5 tienen commit (hasta `0cbf626`). La primera parte de la Fase 3 está **sin commit** (incluye `schemas/.../9.json`). |
+| **Pantallas funcionales** | Primera vez (con reglas de vida), Hoy (con rango, XP del día y cierre del día), Reglas de vida, Cierre del día, Leer, Memorizar (biblioteca, editor, aprendizaje, repaso), Armadura, Ajustes (plan, meta, recordatorio diario y de la noche, versión, respaldo), Orar, Diario de oración (peticiones, gratitud, historial), Revisión semanal (resumen con retención y piezas, servicio, reflexión, intentos, plan de la próxima semana), Modo Monje (circuito, app o sitio en pausa, ajustes con sesión de enfoque y sitios web). |
 
 ## Entorno de desarrollo
 
@@ -34,7 +34,7 @@
 
 Para cerrar la Fase 1:
 
-1. [x] ~~Commit del cierre de la Fase 1~~ (`7cdb057`). [x] ~~Commit de la Fase 1.5~~ (`3c15ee4`, incluye `4.json`). [x] ~~Commit del bloque 1 de la Fase 2~~ (`09df0fe`). [ ] Commit de los bloques 2, 3 y 4, el ajuste del historial y la Fase 2.5.
+1. [x] ~~Commit del cierre de la Fase 1~~ (`7cdb057`). [x] ~~Commit de la Fase 1.5~~ (`3c15ee4`, incluye `4.json`). [x] ~~Commit del bloque 1 de la Fase 2~~ (`09df0fe`). [x] ~~Commit de los bloques 2, 3 y 4, el ajuste del historial y la Fase 2.5~~ (`0cbf626`). [ ] Commit de la primera parte de la Fase 3.
 2. [x] ~~Probar en emulador~~ (hecho: primera vez, editor, 5 pasos de aprendizaje, Hoy, lectura con temporizador, repaso al día siguiente, exportar e importar respaldo).
    [ ] Probar en el teléfono real (`adb install -r app\build\outputs\apk\debug\app-debug.apk`), sobre todo el selector de archivos del respaldo, el teclado y que el recordatorio llegue con el ahorro de batería del fabricante.
 3. [x] ~~Recordatorio diario~~ (hecho, D-033 y D-034).
@@ -52,7 +52,10 @@ Después (según el roadmap del spec):
    - [ ] Ajustar el balance de `XpRules` con el uso real (anotar aquí qué se siente injusto).
 7. [x] ~~**Fase 2.5, Modo Monje web:** bloqueo de sitios, sesiones de enfoque, registro de intentos y "día sin abrir apps bloqueadas → Coraza"~~ (D-058 a D-061).
    [ ] Probar en el teléfono real con Chrome (y el navegador que se use): que se lea la barra de direcciones, el bloqueo al escribir una dirección y al volver al navegador, y que el aviso del permiso de accesibilidad (ahora puede leer la pantalla de los navegadores) se entienda.
-8. [ ] **Fase 3, pulido:** calendario de constancia, retención, revisión del domingo completa (ampliar «Esta semana» en `:feature:progress`: pieza más fuerte y más débil, elegir versículos), recordatorio del check-in nocturno, icono y splash propios, tema visual del mock-up (`ref_assets/ui_mock-up.jpeg`).
+8. **Fase 3, pulido:**
+   - [x] ~~Revisión semanal completa (retención, pieza más fuerte y más débil, plan de la próxima semana con meta y versículos) y recordatorio de la noche (cierre del día y revisión del domingo)~~ (D-062 a D-064).
+   - [ ] Probar el recordatorio de la noche en el teléfono real (ahorro de batería del fabricante).
+   - [ ] **A decidir por el usuario con el uso:** calendario de constancia, estadísticas, pantalla Progreso (dónde va: la barra ya tiene 5 pestañas), icono y splash propios, tema visual del mock-up (`ref_assets/ui_mock-up.jpeg`).
 
 ## Pendientes y deuda conocida
 
@@ -63,19 +66,29 @@ Después (según el roadmap del spec):
 - El selector de hora de Material muestra AM/PM y textos de accesibilidad en el idioma del teléfono, no en el de la app.
 - `combine` en los casos de uso puede emitir un estado intermedio (un fotograma) cuando dos flujos del mismo origen cambian a la vez.
 - `VerseSource` no se usa todavía: el editor guarda directamente lo que el usuario pega.
-- La revisión semanal del domingo, el calendario de constancia y las estadísticas son de la Fase 3 (`:feature:progress` vacío).
+- El calendario de constancia y las estadísticas no existen (pendientes de decisión del usuario).
+- **Revisión semanal:** se puede planificar la próxima semana cualquier día, no solo el domingo; la tarjeta de Hoy solo aparece los domingos. La revisión no da XP (D-062). Elegir versículos no impide aprender otros (D-064).
 - El Modo Monje no tiene pruebas automáticas del servicio de accesibilidad; se verificó a mano en el emulador.
 - Ir al circuito desde la barra «Bloqueo matutino activo» cierra Leer u Orar y descarta un temporizador en marcha, igual que «atrás».
-- `:app` aún no depende de `:feature:progress` (vacío, Fase 3).
 - **Armadura:** el XP se recalcula de todo el registro en cada cambio (unos 25 ms en el PC con 5 años de eventos; ya corre fuera del hilo de la interfaz, D-057). El historial muestra solo las últimas 5 actividades. El Calzado solo gana XP dominando versículos de paz hasta el bloque 4.
 - **Modo Monje web:** solo se probó con el WebView Shell del emulador (no hay Chrome). Leer la barra depende del diseño de cada navegador (D-058). Las sesiones de enfoque no se pueden cancelar, ni siquiera con la salida de emergencia (esa es solo del bloqueo matutino). El día sin distracciones solo evalúa ayer (D-060).
 - **Diario de oración:** marcar «respondida» no se deshace (D-052); borrar una entrada de gratitud no quita su XP (D-053); las peticiones no se pueden editar.
-- **Reglas de vida:** no hay recordatorio por la noche para el check-in (el recordatorio diario es uno solo). No se pueden reordenar. El bonus de misiones solo se registra con la app abierta (D-047). Los eventos con fecha futura (de las pruebas con la hora cambiada en el emulador) aparecen en el historial.
+- **Reglas de vida:** no se pueden reordenar. El bonus de misiones solo se registra con la app abierta (D-047). Los eventos con fecha futura (de las pruebas con la hora cambiada en el emulador) aparecen en el historial.
 - El icono de la pestaña Armadura es una persona (no hay escudo en `material-icons-core`, D-046). Falta la figura con las siete piezas del mock-up (`ref_assets/ui_mock-up.jpeg`).
 - Migración a AGP 9 / Gradle 9 pendiente (D-001).
 - Sin icono propio de la app ni tema de ventana (se usa `Theme.Material.NoActionBar`).
 
 ## Registro de trabajo
+
+### 2026-12-24: Fase 3, revisión semanal y recordatorio de la noche
+
+- **Pedido del usuario:** de la Fase 3, solo la revisión semanal y los recordatorios. El resto (calendario, estadísticas, pantalla Progreso, icono, tema visual) lo decidirá con el uso.
+- **Dominio:** `ArmorStatus.weekXp` con `strongestThisWeek` / `weakestThisWeek`; `Retention` en `:domain:srs`. 4 pruebas.
+- **Datos:** Room v9 con `planned_verses` y `settings.evening_reminder_*`; `ReviewLogRepository.observeBetween`; `WeeklyGoalRepository.observePlannedVerses` / `planWeek`; respaldo ampliado y validado; fakes actualizados. 4 pruebas (incluida la migración 8 → 9).
+- **Revisión semanal** (`:feature:progress`): la pantalla pasa a «Revisión semanal» con tarjeta de resumen (versículos, retención, pieza más fuerte y más débil con sugerencia) y tarjeta «Próxima semana» (meta con − / +, elegir hasta esa cantidad de versículos nuevos o en aprendizaje, guardar). 2 pruebas.
+- **Biblioteca:** los versículos elegidos para la semana van primero con «Elegido para esta semana». 1 prueba. **Hoy:** tarjeta «Revisión del domingo» solo los domingos. 2 pruebas.
+- **Recordatorio de la noche** (`:platform:notifications`): `EveningReminder` con alarma propia, canal propio y texto según lo pendiente; tarjeta en Ajustes (apagado por defecto, 21:00); `ReminderRescheduleReceiver` reprograma ambos. 6 pruebas.
+- **Verificado en el emulador:** actualización 0.9.0 → 0.10.0 con datos; resumen (retención 100 %, Cinturón +50 como más fuerte, Espada +15 como más débil); plan del 28 de diciembre con meta 2 y Josué 1:9; recordatorio activado con dos alarmas independientes (6:00 y 21:00); a las 21:00 del jueves llegó «Haz el check-in…»; el domingo 3 de enero (sin plan para la semana siguiente) llegó el texto con check-in y revisión, Hoy mostró «Revisión del domingo» y la meta 0/2, y la biblioteca marcó Josué 1:9 como elegido. Reloj del emulador restaurado. Sin cierres. 233 pruebas en verde, sin warnings.
 
 ### 2026-12-22: Fase 2.5, Modo Monje web
 

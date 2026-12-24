@@ -13,6 +13,7 @@ import com.panoplia.core.database.entity.ReadingLogEntity
 import com.panoplia.core.database.entity.ReviewLogEntity
 import com.panoplia.core.database.entity.VerseEntity
 import com.panoplia.core.model.AppSettings
+import com.panoplia.core.model.EveningReminderConfig
 import com.panoplia.core.model.ArmorPieceId
 import com.panoplia.core.model.BlockAttempt
 import com.panoplia.core.model.BlockRule
@@ -131,6 +132,10 @@ internal fun SettingsEntity.toModel() = AppSettings(
         time = minuteToTime(reminderMinuteOfDay),
         habit = reminderHabit,
     ),
+    eveningReminder = EveningReminderConfig(
+        enabled = eveningReminderEnabled,
+        time = minuteToTime(eveningReminderMinuteOfDay),
+    ),
 )
 
 internal fun AppSettings.toEntity() = SettingsEntity(
@@ -143,6 +148,8 @@ internal fun AppSettings.toEntity() = SettingsEntity(
     reminderEnabled = reminder.enabled,
     reminderMinuteOfDay = reminder.time.toMinute(),
     reminderHabit = reminder.habit,
+    eveningReminderEnabled = eveningReminder.enabled,
+    eveningReminderMinuteOfDay = eveningReminder.time.toMinute(),
 )
 
 internal fun PrayerLogEntity.toModel() = PrayerLog(id = id, date = LocalDate.ofEpochDay(epochDay), minutes = minutes, note = note)

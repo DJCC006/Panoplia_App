@@ -13,4 +13,10 @@
         <item quantity="one">te esperan la lectura de hoy y %1$d repaso.</item>
         <item quantity="other">te esperan la lectura de hoy y %1$d repasos.</item>
     </plurals>
+
+    <string name="notifications_channel_evening">Recordatorio de la noche</string>
+    <string name="notifications_evening_title">Cierra tu día</string>
+    <string name="notifications_evening_closing">Haz el check-in de tus reglas de vida antes de dormir.</string>
+    <string name="notifications_evening_review">Es domingo: dedica 5 minutos a la revisión semanal y planifica la próxima semana.</string>
+    <string name="notifications_evening_both">Haz el check-in de tus reglas de vida y la revisión semanal (5 minutos) antes de dormir.</string>
 </resources>

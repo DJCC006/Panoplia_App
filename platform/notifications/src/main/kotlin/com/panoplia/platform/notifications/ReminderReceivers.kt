@@ -18,14 +18,29 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) = runAsync(dispatchers) { reminder.onAlarm() }
 }
 
-/** Reinicio, actualización de la app o cambio de hora o zona horaria. */
+/** La alarma del recordatorio de la noche llegó. */
+@AndroidEntryPoint
+class EveningAlarmReceiver : BroadcastReceiver() {
+    @Inject lateinit var reminder: EveningReminder
+    @Inject lateinit var dispatchers: DispatcherProvider
+
+    override fun onReceive(context: Context, intent: Intent) = runAsync(dispatchers) { reminder.onAlarm() }
+}
+
+/** Reinicio, actualización de la app o cambio de hora o zona horaria: reprograma ambos avisos. */
 @AndroidEntryPoint
 class ReminderRescheduleReceiver : BroadcastReceiver() {
     @Inject lateinit var reminder: DailyReminder
+    @Inject lateinit var evening: EveningReminder
     @Inject lateinit var dispatchers: DispatcherProvider
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action in ACTIONS) runAsync(dispatchers) { reminder.reschedule() }
+        if (intent.action in ACTIONS) {
+            runAsync(dispatchers) {
+                reminder.reschedule()
+                evening.reschedule()
+            }
+        }
     }
 
     private companion object {

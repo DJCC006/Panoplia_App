@@ -31,8 +31,6 @@ class DailyReminder @Inject constructor(
     private val timeProvider: TimeProvider,
     private val notifier: ReminderNotifier,
 ) {
-    private val alarmManager get() = context.getSystemService(AlarmManager::class.java)
-
     /** Mantiene la alarma al día con los ajustes (también al importar un respaldo). No termina. */
     suspend fun keepInSync() {
         settingsRepository.observe().map { it.reminder.enabled to it.reminder.time }.distinctUntilChanged().collect { (enabled, time) ->
@@ -57,25 +55,44 @@ class DailyReminder @Inject constructor(
 
     private suspend fun currentConfig(): ReminderConfig = settingsRepository.observe().first().reminder
 
-    private fun schedule(enabled: Boolean, time: LocalTime) {
-        val intent = PendingIntent.getBroadcast(
-            context,
-            0,
-            Intent(context, ReminderAlarmReceiver::class.java),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-        if (enabled) {
-            val next = nextReminder(timeProvider.now().atZone(timeProvider.zone()), time)
-            val triggerAt = next.toInstant().toEpochMilli()
-            // Una alarma inexacta puede llegar hasta una hora tarde: solo se usa si el usuario quitó el permiso.
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()) {
-                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, intent)
-            } else {
-                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, intent)
-            }
+    private fun schedule(enabled: Boolean, time: LocalTime) =
+        scheduleDailyAlarm(context, REQUEST_CODE, ReminderAlarmReceiver::class.java, enabled, time, timeProvider)
+
+    private companion object {
+        const val REQUEST_CODE = 0
+    }
+}
+
+/**
+ * Programa (o cancela) la próxima alarma diaria a la hora [time]. Cada recordatorio usa su
+ * propio [requestCode] y receptor, así que repetir la llamada reemplaza la misma alarma.
+ */
+internal fun scheduleDailyAlarm(
+    context: Context,
+    requestCode: Int,
+    receiver: Class<*>,
+    enabled: Boolean,
+    time: LocalTime,
+    timeProvider: TimeProvider,
+) {
+    val alarmManager = context.getSystemService(AlarmManager::class.java)
+    val intent = PendingIntent.getBroadcast(
+        context,
+        requestCode,
+        Intent(context, receiver),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+    if (enabled) {
+        val next = nextReminder(timeProvider.now().atZone(timeProvider.zone()), time)
+        val triggerAt = next.toInstant().toEpochMilli()
+        // Una alarma inexacta puede llegar hasta una hora tarde: solo se usa si el usuario quitó el permiso.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()) {
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, intent)
         } else {
-            alarmManager.cancel(intent)
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, intent)
         }
+    } else {
+        alarmManager.cancel(intent)
     }
 }
 

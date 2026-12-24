@@ -11,6 +11,9 @@
     <string name="today_week_done">hecho</string>
     <string name="today_week_done_f">hecha</string>
     <string name="today_week_pending">pendiente</string>
+    <string name="today_review_title">Revisión del domingo</string>
+    <string name="today_review_pending">5 minutos: mira tu semana y planifica la próxima.</string>
+    <string name="today_review_done">Hecha: la próxima semana ya tiene plan.</string>
     <string name="today_closing_title">Reglas de vida</string>
     <string name="today_closing_pending">Check-in de la noche pendiente</string>
     <plurals name="today_closing_done">

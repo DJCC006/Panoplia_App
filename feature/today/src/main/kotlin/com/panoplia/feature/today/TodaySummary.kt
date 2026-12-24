@@ -27,6 +27,10 @@ data class TodaySummary(
     /** Acción de servicio y reflexión de esta semana. */
     val serviceDone: Boolean = false,
     val reflectionDone: Boolean = false,
+    /** Domingo: toca la revisión semanal (sección 7). */
+    val reviewDay: Boolean = false,
+    /** La próxima semana ya tiene meta: la revisión está hecha. */
+    val nextWeekPlanned: Boolean = false,
 )
 
 /** Check-in nocturno de las reglas de vida. Sin reglas, Hoy no muestra el cierre. */

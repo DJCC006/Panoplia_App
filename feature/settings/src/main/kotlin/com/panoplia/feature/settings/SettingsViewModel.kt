@@ -90,6 +90,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setReminderTime(time: LocalTime) = updateSettings { it.copy(reminder = it.reminder.copy(time = time)) }
 
+    fun setEveningReminderEnabled(enabled: Boolean) = updateSettings { it.copy(eveningReminder = it.eveningReminder.copy(enabled = enabled)) }
+
+    fun setEveningReminderTime(time: LocalTime) = updateSettings { it.copy(eveningReminder = it.eveningReminder.copy(time = time)) }
+
     fun setReminderHabit(value: String) =
         updateSettings { it.copy(reminder = it.reminder.copy(habit = value.replace('\n', ' ').take(REMINDER_HABIT_MAX_LENGTH))) }
 

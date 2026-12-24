@@ -165,6 +165,39 @@ class ObserveArmorStatusTest {
             assertEquals(today, status.history.first().date)
         }
     }
+
+    @Test
+    fun `XP de la semana por pieza con la mas fuerte y la mas debil`() = runTest {
+        // today es miércoles 14; la semana empieza el lunes 12.
+        val repo = FakeEvents()
+        repo.events.value = listOf(
+            ProgressEvent.ServiceActionDone(today.minusDays(9)),
+            ProgressEvent.ServiceActionDone(today.minusDays(1)),
+            ProgressEvent.GratitudeLogged(today.minusDays(2)),
+            ProgressEvent.GratitudeLogged(today),
+        )
+        ObserveArmorStatus(repo, XpCalculator(), LevelCurve(), FixedClock(today), SameThread)().test {
+            val status = awaitItem()
+            assertEquals(7, status.weekXp.size)
+            assertEquals(40, status.weekXp[ArmorPieceId.GOSPEL_OF_PEACE])
+            assertEquals(80, status.piece(ArmorPieceId.GOSPEL_OF_PEACE).totalXp)
+            assertEquals(10, status.weekXp[ArmorPieceId.SHIELD_OF_FAITH])
+            assertEquals(ArmorPieceId.GOSPEL_OF_PEACE, status.strongestThisWeek?.id)
+            assertEquals(0, status.weekXp[status.weakestThisWeek!!.id])
+        }
+    }
+
+    @Test
+    fun `sin XP esta semana no hay pieza mas fuerte`() = runTest {
+        val repo = FakeEvents()
+        repo.events.value = listOf(ProgressEvent.ServiceActionDone(today.minusDays(9)))
+        ObserveArmorStatus(repo, XpCalculator(), LevelCurve(), FixedClock(today), SameThread)().test {
+            val status = awaitItem()
+            assertEquals(null, status.strongestThisWeek)
+            // A igualdad de XP semanal, la más débil es la de menos XP total (no el Calzado).
+            assertTrue(status.weakestThisWeek!!.id != ArmorPieceId.GOSPEL_OF_PEACE)
+        }
+    }
 }
 
 class XpBlock2Test {

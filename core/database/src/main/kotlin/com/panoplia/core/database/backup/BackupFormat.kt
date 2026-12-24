@@ -9,6 +9,7 @@ import com.panoplia.core.database.entity.EmergencyExitEntity
 import com.panoplia.core.database.entity.GratitudeEntryEntity
 import com.panoplia.core.database.entity.LifeRuleEntity
 import com.panoplia.core.database.entity.MonkModeEntity
+import com.panoplia.core.database.entity.PlannedVerseEntity
 import com.panoplia.core.database.entity.PrayerLogEntity
 import com.panoplia.core.database.entity.PrayerRequestEntity
 import com.panoplia.core.database.entity.ProgressEventEntity
@@ -50,6 +51,7 @@ internal data class BackupFile(
     val siteRules: List<SiteRuleDto> = emptyList(),
     val focusSessions: List<FocusSessionDto> = emptyList(),
     val blockAttempts: List<BlockAttemptDto> = emptyList(),
+    val plannedVerses: List<PlannedVerseDto> = emptyList(),
 ) {
     companion object {
         const val FORMAT_ID = "panoplia-backup"
@@ -86,7 +88,11 @@ internal data class SettingsDto(
     val bibleVersion: String, val planType: String, val planBookId: Int? = null,
     val planStartEpochDay: Long? = null, val weeklyGoalDefault: Int, val onboardingCompleted: Boolean,
     val reminderEnabled: Boolean = false, val reminderMinuteOfDay: Int = SettingsEntity.DEFAULT_REMINDER_MINUTE, val reminderHabit: String = "",
+    val eveningReminderEnabled: Boolean = false, val eveningReminderMinuteOfDay: Int = SettingsEntity.DEFAULT_EVENING_MINUTE,
 )
+
+@Serializable
+internal data class PlannedVerseDto(val weekStartEpochDay: Long, val verseId: Long, val position: Int)
 
 @Serializable
 internal data class WeeklyGoalDto(val weekStartEpochDay: Long, val target: Int, val serviceActionDone: Boolean = false)
@@ -160,13 +166,17 @@ internal fun ReadingLogDto.toEntity() = ReadingLogEntity(id, epochDay, passage, 
 
 internal fun SettingsEntity.toDto() = SettingsDto(
     bibleVersion, planType, planBookId, planStartEpochDay, weeklyGoalDefault, onboardingCompleted,
-    reminderEnabled, reminderMinuteOfDay, reminderHabit,
+    reminderEnabled, reminderMinuteOfDay, reminderHabit, eveningReminderEnabled, eveningReminderMinuteOfDay,
 )
 internal fun SettingsDto.toEntity() = SettingsEntity(
     bibleVersion = bibleVersion, planType = planType, planBookId = planBookId,
     planStartEpochDay = planStartEpochDay, weeklyGoalDefault = weeklyGoalDefault, onboardingCompleted = onboardingCompleted,
     reminderEnabled = reminderEnabled, reminderMinuteOfDay = reminderMinuteOfDay, reminderHabit = reminderHabit,
+    eveningReminderEnabled = eveningReminderEnabled, eveningReminderMinuteOfDay = eveningReminderMinuteOfDay,
 )
+
+internal fun PlannedVerseEntity.toDto() = PlannedVerseDto(weekStartEpochDay, verseId, position)
+internal fun PlannedVerseDto.toEntity() = PlannedVerseEntity(weekStartEpochDay, verseId, position)
 
 internal fun WeeklyGoalEntity.toDto() = WeeklyGoalDto(weekStartEpochDay, target, serviceActionDone)
 internal fun WeeklyGoalDto.toEntity() = WeeklyGoalEntity(weekStartEpochDay, target, serviceActionDone)

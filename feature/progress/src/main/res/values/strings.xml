@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="week_title">Esta semana</string>
+    <string name="week_title">Revisión semanal</string>
     <string name="week_range">Del %1$s al %2$s</string>
     <string name="week_goal">Versículos nuevos: %1$d de %2$d</string>
 
@@ -33,4 +33,33 @@
     <string name="week_attempts_private">Cada día sin intentos suma XP a la Coraza de la justicia. Estos datos no salen del teléfono.</string>
     <string name="week_footer">Cada semana, la acción de servicio y la reflexión suman XP una vez. Puedes corregirlas cuando quieras.</string>
     <string name="week_action_back">Atrás</string>
+
+    <string name="week_summary_title">Resumen de la semana</string>
+    <string name="week_retention">Retención: %1$d %% (%2$d de %3$d repasos en Bien o Fácil)</string>
+    <string name="week_retention_none">Retención: aún no hay repasos esta semana.</string>
+    <string name="week_pieces_none">Ninguna pieza de la armadura ha ganado XP esta semana.</string>
+    <string name="week_piece_strongest">Pieza más fuerte: %1$s (+%2$d XP)</string>
+    <string name="week_piece_weakest">Pieza más débil: %1$s (+%2$d XP)</string>
+    <string name="week_piece_belt">Cinturón de la verdad</string>
+    <string name="week_piece_breastplate">Coraza de la justicia</string>
+    <string name="week_piece_shoes">Calzado de la paz</string>
+    <string name="week_piece_shield">Escudo de la fe</string>
+    <string name="week_piece_helmet">Yelmo de la salvación</string>
+    <string name="week_piece_sword">Espada del Espíritu</string>
+    <string name="week_piece_prayer">Oración</string>
+    <string name="week_tip_belt">Para fortalecerla: lee el pasaje del día y escribe la nota.</string>
+    <string name="week_tip_breastplate">Para fortalecerla: haz el cierre del día con tus reglas de vida.</string>
+    <string name="week_tip_shoes">Para fortalecerla: haz tu acción de servicio de la semana.</string>
+    <string name="week_tip_shield">Para fortalecerla: anota gratitud y marca las peticiones respondidas.</string>
+    <string name="week_tip_helmet">Para fortalecerla: escribe la reflexión semanal.</string>
+    <string name="week_tip_sword">Para fortalecerla: haz tus repasos y aprende un versículo nuevo.</string>
+    <string name="week_tip_prayer">Para fortalecerla: registra tus sesiones de oración.</string>
+
+    <string name="week_plan_title">Próxima semana</string>
+    <string name="week_plan_goal">Meta de versículos nuevos</string>
+    <string name="week_plan_choose">Elige qué versículos aprender: %1$d de %2$d.</string>
+    <string name="week_plan_no_verses">No tienes versículos sin aprender. Agrega alguno en Memorizar para elegirlo aquí.</string>
+    <string name="week_plan_save">Guardar plan</string>
+    <string name="week_plan_update">Guardar cambios</string>
+    <string name="week_plan_done">Plan guardado. Los versículos elegidos aparecerán primero en tu biblioteca.</string>
 </resources>

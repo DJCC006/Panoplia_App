@@ -9,6 +9,7 @@ App personal para Android que une lectura diaria, memorización de versículos y
 - **Fase 1.5** (Modo Monje base): bloqueo matutino hasta completar el circuito, apps bloqueadas por horario, válvulas de seguridad y registro básico de oración. Desarrollo completo; falta probarlo en un teléfono real.
 - **Fase 2** (armadura): desarrollo completo; falta su criterio de salida (2 semanas de uso). Incluye: XP calculado desde los eventos de progreso, niveles, siete piezas, rango E-S, pantalla Armadura, reglas de vida con cierre del día, bonus de las tres misiones, XP del Modo Monje, diario de oración (peticiones, gratitud, historial) y servicio y reflexión semanal.
 - **Fase 2.5** (Modo Monje web): desarrollo completo. Sitios web bloqueados por horario (leyendo la barra de direcciones de los navegadores conocidos), sesiones de enfoque que no se pueden cancelar, intentos registrados y XP por día sin distracciones. Falta probarlo con Chrome en un teléfono real.
+- **Fase 3** (pulido): en curso. Hecho: revisión semanal completa (retención, pieza más fuerte y más débil, plan de la próxima semana con meta y versículos) y recordatorio de la noche (cierre del día y revisión del domingo). El calendario de constancia, las estadísticas y el tema visual se decidirán con el uso.
 
 El detalle está en [HANDOFF.md](HANDOFF.md).
 

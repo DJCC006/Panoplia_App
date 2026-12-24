@@ -16,6 +16,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,6 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import android.content.Context
+import com.panoplia.core.model.ArmorPieceId
 import com.panoplia.core.model.BlockTargetKind
 import com.panoplia.core.model.ServiceKind
 import com.panoplia.core.model.WeeklyEntry
@@ -60,6 +62,9 @@ fun WeekRoute(onBack: () -> Unit, viewModel: WeekViewModel = hiltViewModel()) {
         onSaveService = viewModel::saveService,
         onReflectionChange = viewModel::onReflectionChange,
         onSaveReflection = viewModel::saveReflection,
+        onPlanTarget = viewModel::changePlanTarget,
+        onTogglePlanned = viewModel::togglePlannedVerse,
+        onSavePlan = viewModel::savePlan,
         onBack = onBack,
     )
 }
@@ -73,6 +78,9 @@ internal fun WeekScreen(
     onSaveService: () -> Unit,
     onReflectionChange: (String) -> Unit,
     onSaveReflection: () -> Unit,
+    onPlanTarget: (Int) -> Unit,
+    onTogglePlanned: (Long) -> Unit,
+    onSavePlan: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -91,15 +99,7 @@ internal fun WeekScreen(
             subtitle = stringResource(R.string.week_range, formatDate(week, FormatStyle.MEDIUM), formatDate(week.plusDays(6), FormatStyle.MEDIUM)),
         )
 
-        InfoCard {
-            Text(stringResource(R.string.week_goal, state.learned, state.target), style = MaterialTheme.typography.titleMedium)
-            LinearProgressIndicator(
-                progress = { if (state.target == 0) 0f else (state.learned.toFloat() / state.target).coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth(),
-                trackColor = MaterialTheme.colorScheme.surface,
-                drawStopIndicator = {},
-            )
-        }
+        SummaryCard(state)
 
         InfoCard(highlighted = saved.serviceDone) {
             Text(stringResource(R.string.week_service_title), style = MaterialTheme.typography.titleMedium)
@@ -155,9 +155,114 @@ internal fun WeekScreen(
 
         AttemptsCard(state)
 
+        PlanCard(state.plan, onPlanTarget, onTogglePlanned, onSavePlan)
+
         Text(stringResource(R.string.week_footer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.week_action_back)) }
     }
+}
+
+/** Resumen de la semana: versículos contra la meta, retención y piezas (sección 7). */
+@Composable
+private fun SummaryCard(state: WeekUiState) {
+    InfoCard {
+        Text(stringResource(R.string.week_summary_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.week_goal, state.learned, state.target), style = MaterialTheme.typography.bodyLarge)
+        LinearProgressIndicator(
+            progress = { if (state.target == 0) 0f else (state.learned.toFloat() / state.target).coerceIn(0f, 1f) },
+            modifier = Modifier.fillMaxWidth(),
+            trackColor = MaterialTheme.colorScheme.surface,
+            drawStopIndicator = {},
+        )
+        val percent = state.retention.percent
+        Text(
+            if (percent == null) {
+                stringResource(R.string.week_retention_none)
+            } else {
+                stringResource(R.string.week_retention, percent, state.retention.successful, state.retention.total)
+            },
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        val strongest = state.strongest
+        val weakest = state.weakest
+        if (strongest == null) {
+            Text(stringResource(R.string.week_pieces_none), style = MaterialTheme.typography.bodyMedium)
+        } else {
+            Text(stringResource(R.string.week_piece_strongest, stringResource(pieceName(strongest.id)), strongest.weekXp), style = MaterialTheme.typography.bodyMedium)
+        }
+        weakest?.let {
+            Text(stringResource(R.string.week_piece_weakest, stringResource(pieceName(it.id)), it.weekXp), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(pieceTip(it.id)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** Último paso de la revisión: meta y versículos de la próxima semana. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PlanCard(plan: NextWeekPlan, onTarget: (Int) -> Unit, onToggle: (Long) -> Unit, onSave: () -> Unit) {
+    val next = plan.weekStart ?: return
+    InfoCard(highlighted = plan.saved && !plan.dirty) {
+        Text(stringResource(R.string.week_plan_title), style = MaterialTheme.typography.titleMedium)
+        Text(
+            stringResource(R.string.week_range, formatDate(next, FormatStyle.MEDIUM), formatDate(next.plusDays(6), FormatStyle.MEDIUM)),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.week_plan_goal), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            OutlinedIconButton(onClick = { onTarget(-1) }, enabled = plan.target > plan.minTarget) {
+                Text("−", style = MaterialTheme.typography.titleMedium)
+            }
+            Text(plan.target.toString(), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 16.dp))
+            OutlinedIconButton(onClick = { onTarget(1) }, enabled = plan.target < plan.maxTarget) {
+                Text("+", style = MaterialTheme.typography.titleMedium)
+            }
+        }
+        if (plan.candidates.isEmpty()) {
+            Text(stringResource(R.string.week_plan_no_verses), style = MaterialTheme.typography.bodyMedium)
+        } else {
+            Text(stringResource(R.string.week_plan_choose, plan.selected.size, plan.target), style = MaterialTheme.typography.bodyMedium)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                plan.candidates.forEach { verse ->
+                    val chosen = verse.verseId in plan.selected
+                    FilterChip(
+                        selected = chosen,
+                        onClick = { onToggle(verse.verseId) },
+                        enabled = chosen || plan.selected.size < plan.target,
+                        label = { Text(verse.reference) },
+                    )
+                }
+            }
+        }
+        Button(onClick = onSave, enabled = plan.dirty, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(if (plan.saved) R.string.week_plan_update else R.string.week_plan_save))
+        }
+        if (plan.saved && !plan.dirty) {
+            Text(stringResource(R.string.week_plan_done), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+private fun pieceName(id: ArmorPieceId): Int = when (id) {
+    ArmorPieceId.BELT_OF_TRUTH -> R.string.week_piece_belt
+    ArmorPieceId.BREASTPLATE_OF_RIGHTEOUSNESS -> R.string.week_piece_breastplate
+    ArmorPieceId.GOSPEL_OF_PEACE -> R.string.week_piece_shoes
+    ArmorPieceId.SHIELD_OF_FAITH -> R.string.week_piece_shield
+    ArmorPieceId.HELMET_OF_SALVATION -> R.string.week_piece_helmet
+    ArmorPieceId.SWORD_OF_THE_SPIRIT -> R.string.week_piece_sword
+    else -> R.string.week_piece_prayer // ArmorPieceId.PRAYER
+}
+
+/** Qué hacer la próxima semana para fortalecer la pieza más débil. */
+private fun pieceTip(id: ArmorPieceId): Int = when (id) {
+    ArmorPieceId.BELT_OF_TRUTH -> R.string.week_tip_belt
+    ArmorPieceId.BREASTPLATE_OF_RIGHTEOUSNESS -> R.string.week_tip_breastplate
+    ArmorPieceId.GOSPEL_OF_PEACE -> R.string.week_tip_shoes
+    ArmorPieceId.SHIELD_OF_FAITH -> R.string.week_tip_shield
+    ArmorPieceId.HELMET_OF_SALVATION -> R.string.week_tip_helmet
+    ArmorPieceId.SWORD_OF_THE_SPIRIT -> R.string.week_tip_sword
+    else -> R.string.week_tip_prayer // ArmorPieceId.PRAYER
 }
 
 /** Intentos de abrir apps o sitios bloqueados (sección 8.5). Los datos no salen del teléfono. */
@@ -206,7 +311,7 @@ private fun WeekPreview() {
                 saved = WeeklyEntry(monday, ServiceKind.SERVE, serviceDoneOn = monday.plusDays(1)),
                 serviceKind = ServiceKind.SERVE, reflection = "",
             ),
-            {}, {}, {}, {}, {}, {},
+            {}, {}, {}, {}, {}, {}, {}, {}, {},
         )
     }
 }

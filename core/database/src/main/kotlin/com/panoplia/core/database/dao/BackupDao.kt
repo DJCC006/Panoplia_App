@@ -20,6 +20,7 @@ import com.panoplia.core.database.entity.ReviewLogEntity
 import com.panoplia.core.database.entity.RuleCheckEntity
 import com.panoplia.core.database.entity.SettingsEntity
 import com.panoplia.core.database.entity.VerseEntity
+import com.panoplia.core.database.entity.PlannedVerseEntity
 import com.panoplia.core.database.entity.WeeklyEntryEntity
 import com.panoplia.core.database.entity.WeeklyGoalEntity
 
@@ -42,6 +43,7 @@ interface BackupDao {
     @Query("SELECT * FROM prayer_requests ORDER BY id") suspend fun prayerRequests(): List<PrayerRequestEntity>
     @Query("SELECT * FROM gratitude_entries ORDER BY id") suspend fun gratitudeEntries(): List<GratitudeEntryEntity>
     @Query("SELECT * FROM weekly_entries ORDER BY week_start") suspend fun weeklyEntries(): List<WeeklyEntryEntity>
+    @Query("SELECT * FROM planned_verses ORDER BY week_start, position") suspend fun plannedVerses(): List<PlannedVerseEntity>
     @Query("SELECT * FROM site_rules ORDER BY id") suspend fun siteRules(): List<SiteRuleEntity>
     @Query("SELECT * FROM focus_sessions ORDER BY id") suspend fun focusSessions(): List<FocusSessionEntity>
     @Query("SELECT * FROM block_attempts ORDER BY id") suspend fun blockAttempts(): List<BlockAttemptEntity>
@@ -62,6 +64,7 @@ interface BackupDao {
     @Insert suspend fun insertPrayerRequests(items: List<PrayerRequestEntity>)
     @Insert suspend fun insertGratitudeEntries(items: List<GratitudeEntryEntity>)
     @Insert suspend fun insertWeeklyEntries(items: List<WeeklyEntryEntity>)
+    @Insert suspend fun insertPlannedVerses(items: List<PlannedVerseEntity>)
     @Insert suspend fun insertSiteRules(items: List<SiteRuleEntity>)
     @Insert suspend fun insertFocusSessions(items: List<FocusSessionEntity>)
     @Insert suspend fun insertBlockAttempts(items: List<BlockAttemptEntity>)
@@ -82,6 +85,7 @@ interface BackupDao {
     @Query("DELETE FROM prayer_requests") suspend fun clearPrayerRequests()
     @Query("DELETE FROM gratitude_entries") suspend fun clearGratitudeEntries()
     @Query("DELETE FROM weekly_entries") suspend fun clearWeeklyEntries()
+    @Query("DELETE FROM planned_verses") suspend fun clearPlannedVerses()
     @Query("DELETE FROM site_rules") suspend fun clearSiteRules()
     @Query("DELETE FROM focus_sessions") suspend fun clearFocusSessions()
     @Query("DELETE FROM block_attempts") suspend fun clearBlockAttempts()

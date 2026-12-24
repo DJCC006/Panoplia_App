@@ -267,6 +267,15 @@ private fun TodayContent(
             stateDescription = if (weekDone) doneLabel else pendingLabel,
             onClick = onOpenWeek,
         )
+        if (summary.reviewDay) {
+            MissionCard(
+                title = stringResource(R.string.today_review_title),
+                detail = stringResource(if (summary.nextWeekPlanned) R.string.today_review_done else R.string.today_review_pending),
+                done = summary.nextWeekPlanned,
+                stateDescription = if (summary.nextWeekPlanned) doneLabel else pendingLabel,
+                onClick = onOpenWeek,
+            )
+        }
 
         Spacer(Modifier.height(8.dp))
         val next = state.nextAction

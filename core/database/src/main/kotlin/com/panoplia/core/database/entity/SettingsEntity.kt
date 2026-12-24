@@ -19,9 +19,13 @@ data class SettingsEntity(
     @ColumnInfo(name = "reminder_enabled", defaultValue = "0") val reminderEnabled: Boolean = false,
     @ColumnInfo(name = "reminder_minute_of_day", defaultValue = "420") val reminderMinuteOfDay: Int = DEFAULT_REMINDER_MINUTE,
     @ColumnInfo(name = "reminder_habit", defaultValue = "") val reminderHabit: String = "",
+    // Añadidas en la versión 9: recordatorio de la noche.
+    @ColumnInfo(name = "evening_reminder_enabled", defaultValue = "0") val eveningReminderEnabled: Boolean = false,
+    @ColumnInfo(name = "evening_reminder_minute_of_day", defaultValue = "1260") val eveningReminderMinuteOfDay: Int = DEFAULT_EVENING_MINUTE,
 ) {
     companion object {
         const val SINGLETON_ID = 1
         const val DEFAULT_REMINDER_MINUTE = 7 * 60
+        const val DEFAULT_EVENING_MINUTE = 21 * 60
     }
 }

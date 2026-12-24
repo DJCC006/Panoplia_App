@@ -170,4 +170,26 @@ class MigrationTest {
             }
         }
     }
+
+    @Test
+    fun migrate8To9_conservaAjustesConRecordatorioNocturnoApagado() {
+        helper.createDatabase(dbName, 8).apply {
+            execSQL("INSERT INTO settings (id, bible_version, plan_type, plan_book_id, plan_start_date, weekly_goal_default, onboarding_completed, reminder_enabled, reminder_minute_of_day, reminder_habit) VALUES (1, 'NVI', 'FREE', NULL, NULL, 3, 1, 1, 400, 'Café')")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 9, true, *PanopliaMigrations.ALL)
+
+        db.query("SELECT reminder_enabled, reminder_minute_of_day, evening_reminder_enabled, evening_reminder_minute_of_day FROM settings").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(1, c.getInt(0))
+            assertEquals(400, c.getInt(1))
+            assertEquals(0, c.getInt(2))
+            assertEquals(1260, c.getInt(3))
+        }
+        db.query("SELECT COUNT(*) FROM planned_verses").use { c ->
+            c.moveToFirst()
+            assertEquals(0, c.getInt(0))
+        }
+    }
 }

@@ -129,4 +129,5 @@
         <item quantity="one">%1$d versículo dominado</item>
         <item quantity="other">%1$d versículos dominados</item>
     </plurals>
+    <string name="library_planned">Elegido para esta semana</string>
 </resources>

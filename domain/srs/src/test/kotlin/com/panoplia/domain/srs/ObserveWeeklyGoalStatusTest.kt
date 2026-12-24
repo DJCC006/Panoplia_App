@@ -70,6 +70,8 @@ class ObserveWeeklyGoalStatusTest {
         val targets = MutableStateFlow<Map<LocalDate, Int>>(emptyMap())
         override fun observeTarget(weekStart: LocalDate): Flow<Int?> = targets.map { it[weekStart] }
         override suspend fun setTarget(weekStart: LocalDate, target: Int) { targets.value = targets.value + (weekStart to target) }
+        override fun observePlannedVerses(weekStart: LocalDate): Flow<List<Long>> = MutableStateFlow(emptyList())
+        override suspend fun planWeek(weekStart: LocalDate, target: Int, verseIds: List<Long>) = setTarget(weekStart, target)
     }
 
     private class FakeSettings : SettingsRepository {

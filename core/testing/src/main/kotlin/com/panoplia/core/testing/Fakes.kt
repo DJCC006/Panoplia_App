@@ -59,6 +59,12 @@ class FakeWeeklyGoalRepository : WeeklyGoalRepository {
     val targets = MutableStateFlow<Map<java.time.LocalDate, Int>>(emptyMap())
     override fun observeTarget(weekStart: java.time.LocalDate): Flow<Int?> = targets.map { it[weekStart] }
     override suspend fun setTarget(weekStart: java.time.LocalDate, target: Int) { targets.value = targets.value + (weekStart to target) }
+    val planned = MutableStateFlow<Map<java.time.LocalDate, List<Long>>>(emptyMap())
+    override fun observePlannedVerses(weekStart: java.time.LocalDate): Flow<List<Long>> = planned.map { it[weekStart].orEmpty() }
+    override suspend fun planWeek(weekStart: java.time.LocalDate, target: Int, verseIds: List<Long>) {
+        setTarget(weekStart, target)
+        planned.value = planned.value + (weekStart to verseIds.distinct())
+    }
 }
 
 class FakeProgressEventSink : ProgressEventSink {
@@ -72,9 +78,12 @@ class FakeProgressEventRepository : ProgressEventRepository {
 }
 
 class FakeReviewLogRepository : ReviewLogRepository {
-    val logs = mutableListOf<ReviewLog>()
-    override suspend fun log(entry: ReviewLog): Long { logs += entry; return logs.size.toLong() }
+    val state = MutableStateFlow<List<ReviewLog>>(emptyList())
+    val logs: List<ReviewLog> get() = state.value
+    override suspend fun log(entry: ReviewLog): Long { state.value = state.value + entry; return state.value.size.toLong() }
     override suspend fun logsForCard(cardId: Long): List<ReviewLog> = logs.filter { it.cardId == cardId }
+    override fun observeBetween(fromEpochMillis: Long, toEpochMillis: Long): Flow<List<ReviewLog>> =
+        state.map { list -> list.filter { it.reviewedAtEpochMillis in fromEpochMillis until toEpochMillis } }
 }
 
 class FakeBackupRepository : BackupRepository {

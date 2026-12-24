@@ -224,4 +224,15 @@ class MemorizationTest {
         assertEquals(listOf("Vencido", "Nuevo", "Dominado"), sorted.map { it.verse.reference })
         assertEquals(newOne, sorted[1].verse.id)
     }
+
+    @Test
+    fun `los versiculos elegidos para la semana van antes que los demas nuevos`() = runTest {
+        val first = addVerse("Nuevo 1")
+        val chosen = addVerse("Elegido")
+        val due = addVerse("Vencido")
+        verses.updateCard(verses.getVerseWithCard(due)!!.card.copy(stage = CardStage.REVIEW, dueDate = today))
+        val sorted = LibraryViewModel.sortForLibrary(verses.all, today, planned = setOf(chosen, due))
+        assertEquals(listOf("Vencido", "Elegido", "Nuevo 1"), sorted.map { it.verse.reference })
+        assertEquals(first, sorted[2].verse.id)
+    }
 }

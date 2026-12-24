@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.panoplia.core.model.EveningReminderConfig
 import com.panoplia.core.model.ReminderConfig
 import com.panoplia.core.ui.component.InfoCard
 import com.panoplia.core.ui.component.TimeSelectDialog
@@ -40,6 +41,55 @@ internal fun ReminderCard(
     onEnabledChange: (Boolean) -> Unit,
     onTimeChange: (LocalTime) -> Unit,
     onHabitChange: (String) -> Unit,
+) {
+    ReminderCardBase(
+        title = stringResource(R.string.settings_reminder),
+        description = stringResource(R.string.settings_reminder_description),
+        dialogTitle = stringResource(R.string.settings_reminder_time_dialog),
+        enabled = reminder.enabled,
+        time = reminder.time,
+        onEnabledChange = onEnabledChange,
+        onTimeChange = onTimeChange,
+    ) {
+        SettingsTextField(
+            value = reminder.habit,
+            onValueChange = onHabitChange,
+            maxLength = SettingsViewModel.REMINDER_HABIT_MAX_LENGTH,
+            label = stringResource(R.string.settings_reminder_habit),
+            supportingText = stringResource(R.string.settings_reminder_habit_hint),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+/** Recordatorio de la noche: cierre del día y, los domingos, revisión semanal (D-063). */
+@Composable
+internal fun EveningReminderCard(
+    reminder: EveningReminderConfig,
+    onEnabledChange: (Boolean) -> Unit,
+    onTimeChange: (LocalTime) -> Unit,
+) {
+    ReminderCardBase(
+        title = stringResource(R.string.settings_evening_reminder),
+        description = stringResource(R.string.settings_evening_reminder_description),
+        dialogTitle = stringResource(R.string.settings_evening_reminder_time_dialog),
+        enabled = reminder.enabled,
+        time = reminder.time,
+        onEnabledChange = onEnabledChange,
+        onTimeChange = onTimeChange,
+    )
+}
+
+@Composable
+private fun ReminderCardBase(
+    title: String,
+    description: String,
+    dialogTitle: String,
+    enabled: Boolean,
+    time: LocalTime,
+    onEnabledChange: (Boolean) -> Unit,
+    onTimeChange: (LocalTime) -> Unit,
+    extra: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
     var notificationsAllowed by remember { mutableStateOf(true) }
@@ -58,22 +108,22 @@ internal fun ReminderCard(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .toggleable(value = reminder.enabled, role = Role.Switch) { enabled ->
-                    onEnabledChange(enabled)
-                    if (enabled && !notificationsAllowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                .toggleable(value = enabled, role = Role.Switch) { checked ->
+                    onEnabledChange(checked)
+                    if (checked && !notificationsAllowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
                 },
         ) {
-            Text(stringResource(R.string.settings_reminder), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            Switch(checked = reminder.enabled, onCheckedChange = null)
+            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Switch(checked = enabled, onCheckedChange = null)
         }
         Text(
-            stringResource(R.string.settings_reminder_description),
+            description,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        if (reminder.enabled) {
+        if (enabled) {
             if (!notificationsAllowed) {
                 Text(
                     stringResource(R.string.settings_reminder_blocked),
@@ -90,24 +140,17 @@ internal fun ReminderCard(
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.settings_reminder_time), modifier = Modifier.weight(1f))
-                Text(formatTime(reminder.time), style = MaterialTheme.typography.titleMedium)
+                Text(formatTime(time), style = MaterialTheme.typography.titleMedium)
                 TextButton(onClick = { choosingTime = true }) { Text(stringResource(R.string.settings_reminder_change_time)) }
             }
-            SettingsTextField(
-                value = reminder.habit,
-                onValueChange = onHabitChange,
-                maxLength = SettingsViewModel.REMINDER_HABIT_MAX_LENGTH,
-                label = stringResource(R.string.settings_reminder_habit),
-                supportingText = stringResource(R.string.settings_reminder_habit_hint),
-                modifier = Modifier.fillMaxWidth(),
-            )
+            extra()
         }
     }
 
     if (choosingTime) {
         TimeSelectDialog(
-            title = stringResource(R.string.settings_reminder_time_dialog),
-            initial = reminder.time,
+            title = dialogTitle,
+            initial = time,
             onConfirm = {
                 choosingTime = false
                 onTimeChange(it)

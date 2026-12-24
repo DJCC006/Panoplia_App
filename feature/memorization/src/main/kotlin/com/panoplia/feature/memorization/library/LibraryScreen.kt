@@ -98,6 +98,7 @@ internal fun LibraryScreen(
                     VerseItem(
                         item = item,
                         today = state.today,
+                        planned = item.verse.id in state.planned,
                         canLearn = state.weeklyStatus.decision != NewVerseDecision.TOO_MANY_PENDING_REVIEWS,
                         onClick = { onEditVerse(item.verse.id) },
                         onLearn = { onLearn(item.verse.id) },
@@ -151,6 +152,7 @@ private fun WeeklyGoalCard(status: WeeklyGoalStatus) {
 private fun VerseItem(
     item: VerseWithCard,
     today: LocalDate,
+    planned: Boolean,
     canLearn: Boolean,
     onClick: () -> Unit,
     onLearn: () -> Unit,
@@ -170,6 +172,9 @@ private fun VerseItem(
                 nextReviewLabel(item.card, today),
             ).joinToString(" · ")
             Text(details, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (planned && (item.card.stage == CardStage.NEW || item.card.stage == CardStage.LEARNING)) {
+                Text(stringResource(R.string.library_planned), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            }
             if (item.card.stage == CardStage.NEW || item.card.stage == CardStage.LEARNING) {
                 if (canLearn) {
                     FilledTonalButton(onClick = onLearn, modifier = Modifier.padding(top = 4.dp)) {

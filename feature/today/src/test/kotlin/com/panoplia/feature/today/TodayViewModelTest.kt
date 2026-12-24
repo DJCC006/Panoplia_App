@@ -43,14 +43,15 @@ class TodayViewModelTest {
     private val reading = FakeReadingRepository()
     private val verses = FakeVerseRepository()
     private val prayers = FakePrayerRepository()
-    private val weekly = ObserveWeeklyGoalStatus(verses, FakeWeeklyGoalRepository(), FakeSettingsRepository(), NewVersePolicy(), time)
+    private val goals = FakeWeeklyGoalRepository()
+    private val weekly = ObserveWeeklyGoalStatus(verses, goals, FakeSettingsRepository(), NewVersePolicy(), time)
 
     private val events = FakeProgressEventRepository()
     private val lifeRules = FakeLifeRuleRepository()
     private val weeklyEntries = FakeWeeklyEntryRepository()
     private val armor = ObserveArmorStatus(events, XpCalculator(), LevelCurve(), time, TestDispatcherProvider())
 
-    private fun viewModel() = TodayViewModel(ObserveTodayUseCase(reading, prayers, lifeRules, weeklyEntries, weekly, StreakCalculator(), armor, time))
+    private fun viewModel() = TodayViewModel(ObserveTodayUseCase(reading, prayers, lifeRules, weeklyEntries, goals, weekly, StreakCalculator(), armor, time))
 
     private suspend fun addDueVerse() {
         val id = verses.addVerse(Verse(reference = "Juan 3:16", text = "Porque de tal manera", version = "RVR1960", category = VerseCategory.PROMISE))
@@ -137,6 +138,27 @@ class TodayViewModelTest {
             assertEquals(ClosingStatus(total = 2), awaitReadyState().summary.closing)
             lifeRules.saveChecks(today, mapOf(a to true))
             assertEquals(ClosingStatus(total = 2, checkedIn = true, kept = 1), (expectMostRecentItem() as TodayUiState.Ready).summary.closing)
+        }
+    }
+
+    @Test
+    fun `el domingo muestra la revision semanal hasta planificar la proxima semana`() = runTest {
+        // El 20 de diciembre de 2026 es domingo.
+        viewModel().uiState.test {
+            var state = awaitReadyState()
+            assertTrue(state.summary.reviewDay)
+            assertFalse(state.summary.nextWeekPlanned)
+            goals.planWeek(today.plusDays(1), 2, emptyList())
+            state = awaitReadyState { it.summary.nextWeekPlanned }
+            assertTrue(state.summary.reviewDay)
+        }
+    }
+
+    @Test
+    fun `entre semana no toca la revision`() = runTest {
+        time.date = today.plusDays(3)
+        viewModel().uiState.test {
+            assertFalse(awaitReadyState().summary.reviewDay)
         }
     }
 }

@@ -10,6 +10,7 @@ data class AppSettings(
     val weeklyGoalDefault: Int = 2,
     val onboardingCompleted: Boolean = false,
     val reminder: ReminderConfig = ReminderConfig(),
+    val eveningReminder: EveningReminderConfig = EveningReminderConfig(),
 ) {
     companion object {
         const val DEFAULT_BIBLE_VERSION = "RVR1960"
@@ -22,4 +23,13 @@ data class ReminderConfig(
     val time: LocalTime = LocalTime.of(7, 0),
     /** Hábito al que se ata, por ejemplo "Después del café". Vacío si no hay ninguno. */
     val habit: String = "",
+)
+
+/**
+ * Recordatorio de la noche (Fase 3): avisa del cierre del día si hay reglas de vida sin
+ * check-in y, los domingos, de la revisión semanal si la próxima semana no está planificada.
+ */
+data class EveningReminderConfig(
+    val enabled: Boolean = false,
+    val time: LocalTime = LocalTime.of(21, 0),
 )

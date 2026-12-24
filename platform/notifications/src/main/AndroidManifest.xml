@@ -14,6 +14,10 @@
             android:name=".ReminderAlarmReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".EveningAlarmReceiver"
+            android:exported="false" />
+
         <!-- Android borra las alarmas al reiniciar, y la hora calculada cambia con el reloj o la zona. -->
         <receiver
             android:name=".ReminderRescheduleReceiver"

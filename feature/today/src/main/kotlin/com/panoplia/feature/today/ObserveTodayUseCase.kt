@@ -6,6 +6,8 @@ import com.panoplia.core.model.repository.LifeRuleRepository
 import com.panoplia.core.model.repository.PrayerRepository
 import com.panoplia.core.model.repository.ReadingRepository
 import com.panoplia.core.model.repository.WeeklyEntryRepository
+import com.panoplia.core.model.repository.WeeklyGoalRepository
+import java.time.DayOfWeek
 import com.panoplia.domain.progression.ObserveArmorStatus
 import com.panoplia.domain.progression.StreakCalculator
 import com.panoplia.domain.srs.ObserveWeeklyGoalStatus
@@ -21,6 +23,7 @@ class ObserveTodayUseCase @Inject constructor(
     private val prayerRepository: PrayerRepository,
     private val lifeRuleRepository: LifeRuleRepository,
     private val weeklyEntryRepository: WeeklyEntryRepository,
+    private val weeklyGoalRepository: WeeklyGoalRepository,
     private val observeWeeklyGoalStatus: ObserveWeeklyGoalStatus,
     private val streakCalculator: StreakCalculator,
     private val observeArmorStatus: ObserveArmorStatus,
@@ -33,14 +36,18 @@ class ObserveTodayUseCase @Inject constructor(
             val ids = rules.map { it.id }.toSet()
             ClosingStatus(total = rules.size, checkedIn = checks.keys.any { it in ids }, kept = checks.count { it.key in ids && it.value })
         }
-        val weekly = combine(observeWeeklyGoalStatus(), weeklyEntryRepository.observe(today.weekStart())) { goal, entry -> goal to entry }
+        val weekly = combine(
+            observeWeeklyGoalStatus(),
+            weeklyEntryRepository.observe(today.weekStart()),
+            weeklyGoalRepository.observeTarget(today.weekStart().plusWeeks(1)),
+        ) { goal, entry, nextTarget -> Triple(goal, entry, nextTarget != null) }
         combine(
             reading,
             weekly,
             prayerRepository.observeLogs(today),
             observeArmorStatus(),
             closing,
-        ) { (log, readingDates), (weekly, weekEntry), prayers, armor, closingStatus ->
+        ) { (log, readingDates), (weekly, weekEntry, nextWeekPlanned), prayers, armor, closingStatus ->
             val streak = streakCalculator.calculate(readingDates, today)
             TodaySummary(
                 date = today,
@@ -59,6 +66,8 @@ class ObserveTodayUseCase @Inject constructor(
                 closing = closingStatus,
                 serviceDone = weekEntry.serviceDone,
                 reflectionDone = weekEntry.reflectionDone,
+                reviewDay = today.dayOfWeek == DayOfWeek.SUNDAY,
+                nextWeekPlanned = nextWeekPlanned,
             )
         }
     }

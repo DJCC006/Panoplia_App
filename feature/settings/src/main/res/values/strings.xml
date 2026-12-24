@@ -30,6 +30,9 @@
     <string name="settings_reminder_habit_hint">Por ejemplo: Después del café</string>
     <string name="settings_reminder_blocked">Las notificaciones de Panoplia están desactivadas en el teléfono: el recordatorio no se mostrará.</string>
     <string name="settings_reminder_open_system">Activar en el teléfono</string>
+    <string name="settings_evening_reminder">Recordatorio de la noche</string>
+    <string name="settings_evening_reminder_description">Un aviso si te falta el cierre del día (reglas de vida) y, los domingos, si aún no hiciste la revisión semanal.</string>
+    <string name="settings_evening_reminder_time_dialog">Hora del recordatorio de la noche</string>
     <string name="settings_monkmode">Modo Monje</string>
     <string name="settings_monkmode_description">Bloquea el teléfono por la mañana hasta leer, orar y repasar, y las apps que te distraen en ciertos horarios.</string>
     <string name="settings_monkmode_open">Configurar</string>

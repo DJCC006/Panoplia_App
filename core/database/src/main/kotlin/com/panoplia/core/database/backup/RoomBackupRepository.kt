@@ -40,6 +40,7 @@ class RoomBackupRepository @Inject constructor(
                 prayerRequests = dao.prayerRequests().map { it.toDto() },
                 gratitudeEntries = dao.gratitudeEntries().map { it.toDto() },
                 weeklyEntries = dao.weeklyEntries().map { it.toDto() },
+                plannedVerses = dao.plannedVerses().map { it.toDto() },
                 siteRules = dao.siteRules().map { it.toDto() },
                 focusSessions = dao.focusSessions().map { it.toDto() },
                 blockAttempts = dao.blockAttempts().map { it.toDto() },
@@ -52,6 +53,7 @@ class RoomBackupRepository @Inject constructor(
         val file = parse(json)
         validateReferences(file)
         db.withTransaction {
+            dao.clearPlannedVerses()
             dao.clearReviewLogs()
             dao.clearCards()
             dao.clearVerses()
@@ -91,6 +93,7 @@ class RoomBackupRepository @Inject constructor(
             dao.insertSiteRules(file.siteRules.map { it.toEntity() })
             dao.insertFocusSessions(file.focusSessions.map { it.toEntity() })
             dao.insertBlockAttempts(file.blockAttempts.map { it.toEntity() })
+            dao.insertPlannedVerses(file.plannedVerses.map { it.toEntity() })
         }
     }
 
@@ -115,6 +118,7 @@ class RoomBackupRepository @Inject constructor(
         val cardIds = file.cards.map { it.id }.toSet()
         if (file.cards.any { it.verseId !in verseIds }) throw InvalidBackupException("Hay tarjetas sin versículo")
         if (file.reviewLogs.any { it.cardId !in cardIds }) throw InvalidBackupException("Hay repasos sin tarjeta")
+        if (file.plannedVerses.any { it.verseId !in verseIds }) throw InvalidBackupException("Hay versículos planificados que no existen")
         val ruleIds = file.lifeRules.map { it.id }.toSet()
         if (file.ruleChecks.any { it.ruleId !in ruleIds }) throw InvalidBackupException("Hay check-ins sin regla de vida")
     }
